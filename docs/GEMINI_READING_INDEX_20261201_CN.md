@@ -2,6 +2,8 @@
 
 **改稿任务请从 [Gemini SDE 论文修改任务书](GEMINI_SDE_WRITING_BRIEF_20261201_CN.md) 开始**（[独立 TXT 附件](gemini_20261201/00_GEMINI_SDE_WRITING_BRIEF_CN.txt)）。它说明具体方法逻辑和结果位置，并要求连接两个 USTC 项目，基于当前初稿直接完成修改、回传和编译。
 
+**网页 Gemini 无终端时改用 [分段润色任务](GEMINI_WEB_REVISION_20261201_CN.md)及 [04 英文全文与证据单附件](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)**。先审阅英文摘要与引言，由 Codex 校验与同步；不再依赖模型自行打开仓库链接或登录 USTC。
+
 当前任务是 **日前 24 h、15 min 分辨率的功率空间神经 SDE 概率轨迹预测**。11 月 19–21 日以前的 55 场、0–6 h 确定性研究属于历史路线，不能与本轮拼接指标或贡献。
 
 ## 先读这五项
@@ -44,6 +46,7 @@
 - [01 论文与关键证据全文](gemini_20261201/01_paper_and_evidence.txt)
 - [02 当前实验源码全文](gemini_20261201/02_source_code.txt)
 - [03 汇总结果原文](gemini_20261201/03_aggregate_results.txt)
+- [04 网页 Gemini 专用：润色任务、英文全文、文献和关键 JSON](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)
 - [文件清单及 SHA-256](gemini_20261201/manifest.json)
 
 每段包含仓库路径与原文件哈希，正文保留原始字节对应的 UTF-8 文本。某些历史诊断 JSON 含非标准 `NaN`，保留原样并在清单中标记，不把它改成零。
