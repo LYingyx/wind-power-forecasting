@@ -1,0 +1,3320 @@
+SDE research snapshot 2026-12-01. Both USTC online manuscripts have been synchronized and compiled; see manuscripts/ONLINE_SYNC_20261201.json.
+
+===== BEGIN FILE docs/GEMINI_WEB_REVISION_20261201_CN.md =====
+SHA256: 82c8f679f842b8392e0f2aeff010362b74b7777057c7d4c8843aacf39f876cf9
+BYTES: 8833
+
+# 网页 Gemini：基于实际英文稿分段润色
+
+本任务供没有终端和 USTC 登录工具的网页 Gemini 使用。**你负责阅读附件、提出并写出可替换的英文段落；Codex 负责核查、合并、回传 latex.ustc.edu.cn 和编译。** 无须请求登录 token，也不要声称已经更新在线项目。
+
+请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
+
+2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c`。本文不把 Gemini 此前返回的片段应用到论文。
+
+## 1. 为什么退回上一份回答
+
+上一份回答坦诚说明没有网站编辑工具，这一点可以接受。问题在于没有交付基于当前完整论文的可靠修改。它声称完整阅读证据，但最后列出的主要是被截断的摘要、旧的 151 任务/0–6 h 路线和未说明关联的 MS-CADM 材料，没有确认读过当前 `main.tex`。这不足以支持“已完成论文修订”的说法。
+
+对照当前稿和实现，可确认下列问题：
+
+| 上次的改动或表述 | 问题 | 本轮处理 |
+|---|---|---|
+| `dV = -lambda V dt + gamma V dB` | 把加性噪声改成乘性噪声。给定 `V(0)=0`，该线性 SDE 的解始终为零，再令 `X(0)=0` 就没有慢偏移 | 原样保留当前稿的 `\gamma_V\,\dd B`，下标不能变成相乘 |
+| “prediction (00:00 UTC issue time)” | 混淆气象初始化时刻和功率预测时刻 | Pangu 为 UTC 00:00；功率为 UTC 15:00/北京 23:00，天气年龄 15 h |
+| “without compromising marginal accuracy” / “不损害边际评分” | 差异不显著不等于证明没有损害，也不是非劣效检验 | 写“边际评分差异尚未明确” |
+| 摘要的 “+0.68% improvement” | 未交代开发+评价合并口径，并把对照/CAR 分母的数写成相对对照改善 | 若保留数字，写“合并分析中，去掉慢偏移后的日均 CRPS 高 0.68%”，或在摘要只作定性说明 |
+| “robust tool for risk-aware operations” | 没有调度、储能收益或在线运行实验 | 作为应用动机或潜在用途，不写已验证效果 |
+| “ERA5 仅在训练期使用” | 漏掉 Pangu 的 ERA5 初值及评价样本的 ERA5 辅助事后 QC | 区分模型推理输入、后报来源和样本筛选 |
+| “短时扩散刻画局地波动” | 功率评分不能识别随机项的唯一物理来源 | 写条件功率不确定性，不归因于特定局地天气 |
+| 用短片段替换完整章节 | 丢失引文、公式标签、训练方法、协议和限定，且长公式可能双栏溢出 | 针对原段落提出替换，保留 LaTeX 结构与引用 |
+
+原任务书用 `γV` 省略下标的纯文本写法可能诱发第一项误读，现已改为 `gamma_V` 并明确参数含义。判断应以实际稿件公式和实现为准。
+
+上一份回复的“先讲轨迹和持续不确定性，再讲模型”的方向合理，但当前初稿已经采用该结构。这不算新增的叙事修复。请在真实原文上具体指出哪些句子冗长、哪些过渡缺失，然后改善它们。
+
+## 2. 本轮只做摘要和引言
+
+先完整阅读附件中的英文 `main.tex`，理解全文；**这次只修改 abstract 和 Introduction**。通过核查后再进入 Method、Experiments，最后同步中文。无需重写全部章节，也不要自行设计新实验。
+
+当前英文题目是 *Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty*。希望保留的主线为：
+
+> 日前决策需要路径分布 → 相同边际可对应不同的持续偏差 → 用天气条件化动力学从实测功率出发 → 短时创新传播，并由慢水平偏移补充持续不确定性 → 分别检验边际、校准、时间依赖和日均评分。
+
+改善可读性不等于增加修饰词。摘要避免 “comprehensive”“robust”“profoundly”“strict” 等无具体支撑的加强语。引言保持科学问题、建模动机、已有路径与贡献之间的连接，不要写成模块清单或免责声明清单。方法与结果细节放相应章节，必要的结论边界用短句说明。
+
+## 3. 必须保持不变的数学与事实
+
+数学事实，以附件原稿的 `eq:car` 为准：
+
+```latex
+\dd V = -\lambda_V V\,\dd t + \gamma_V\,\dd B,
+\qquad \dd X = \kappa(V-X)\,\dd t,
+\qquad V(0)=X(0)=0.
+```
+
+`\gamma_V` 是一个参数，不是 `\gamma` 乘以状态 `V`。本轮虽然不改方法，摘要和引言中的解释也必须与它一致。短时扩散会影响日均不确定性；快慢作用不互斥。CAR 的零初值过程有平稳极限，但起报时不平稳。与 OU 的精度差异不明确，不能将 CAR 形式写成已确立的独立提升。
+
+关键协议：吉林 53 站共享训练/18 站评价，福建 37 站训练与评价；2022–2023 训练，2024 偶数月开发/奇数月指定评价；旧研究已使用过 2024，不能称全年全局盲测。功率预测为 24 h、96 个 15 min 点，窗口为北京 23:15 至次日 23:00。Pangu 为 ERA5 初值后报。推理不使用未来 ERA5，但事后样本筛选用到 ERA5 辅助诊断，主表针对清洗样本。
+
+关键结果的相对差定义为 `100 * (comparator_score / CAR_score - 1)`。正值表示对照更差，不能将数字原样换成以对照为分母的降幅。
+
+| 结果 | 允许的表达 | 附件内定位 |
+|---|---|---|
+| 强 Gaussian+copula，吉林奇数月，20 seeds | 对照 CRPS 高 1.42%，95% CI [0.72, 2.13] | `pool20.json["JL_odd"]["HET"]["all"]` |
+| 同一比较，福建奇数月 | 高 0.36%，CI [−0.58, 1.28]；差异未明确，不等于已证明等效 | `pool20.json["FJ_odd"]["HET"]["all"]` |
+| 去短扩散，15 seeds | 两省两期 CRPS 高约 1.1%–2.7%，四个区间均不含零；仅限已测设定 | `pool20.json` 各省期的 `nb/all` |
+| 去慢偏移，20 seeds，开发+评价合并 | VS 高 0.41% [0.09, 0.75]，日均 CRPS 高 0.68% [0.07, 1.36] | `pool20c.json["noU"]["avg4"]` |
+| 同一合并，15 min CRPS | 高 0.17% [−0.10, 0.45]，差异未明确；不能声称“保证不退化” | `pool20c.json["noU"]["avg4"]["CRPS"]` |
+| 仅奇数月，去慢偏移的日均 CRPS | 高 0.47% [−0.32, 1.35]；不具有上述合并显著性 | `pool20c.json["noU"]["avg_odd"]["day_CRPS"]` |
+
+区间重抽样对象为种子与风场，并非未来年份。不得把旧 0–6 h 的 W0/TF/区域实况、151 个任务或 MS-CADM 当作本论文结果。
+
+## 4. 回复格式
+
+请在一次回复中依次完成：
+
+1. **读取确认**：列出实际读到的 BEGIN/END 文件名；从原稿引用一句引言原句，列出两个实际使用的 citation key，并确认 `eq:car` 中的噪声项。若附件不完整，具体说缺了哪些部分，不宣称读过未提供的来源。
+2. **诊断**：最多五条，每条包含原句或段落位置、具体问题、修改目的。不要重复任务书作为自己的发现。
+3. **可应用修改**：给出完整的 `abstract` 环境，以及从 `\section{Introduction}` 到 `\section{Related Work}` 之前的替换正文。也可以给 unified diff，但必须能定位到附件原文，不用省略号占位。保留现有有效的 `\cite{...}` 键和贡献列表；如确需删改引用，解释理由。
+4. **事实复核**：列出是否改变任何数字、公式或贡献强度；正文新增的事实须有附件证据。允许减少不必要细节，不允许无声地提升论断强度。
+
+`refs.bib` 中部分条目有 `% VERIFY`，提供文件不等于文献元数据已核验。只用现有且适合原句的引用，不编造条目。若要新增文献，单独给可核验的来源，不直接假定已发表信息。
+
+## 5. 用户可以直接复制的指令
+
+> 上次回答未通过核查：慢过程被改成了乘性噪声，功率起报与天气初始化混淆，且“不损害边际评分”超出证据。本次请只使用我上传的 04_WEB_ENGLISH_EDITING_PACKET.txt，其中含当前英文论文全文、文献和两份原始结果 JSON。按附件开头的要求先确认实际读到原稿，再基于原句修改 abstract 和 Introduction，保留引用、数字、公式和证据强度。不要连接网站，不要重写其他章节；返回可直接替换的 LaTeX，由 Codex 核查并同步。不要再根据旧任务摘要补写一份新论文。
+
+===== END FILE =====
+
+===== BEGIN FILE manuscripts/wpf_powerspace_sde_en/main.tex =====
+SHA256: b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c
+BYTES: 34912
+
+% Editorial revision, 2026-12-01; based on the freshly downloaded USTC online manuscript. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
+% Numbers: project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md, sections 25-28
+%   (main tables: designated 2024 odd-month evaluation; seeds 0-4 unless stated; pooled analyses: 28.4-28.6).
+% Lines marked "% TODO" need input from the authors.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+% float placement: allow more and larger floats per page so that figures stay in the body
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{4}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+
+\title{Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty}
+
+\author{\IEEEauthorblockN{\todo{Authors}}
+\IEEEauthorblockA{\todo{Affiliation}\\
+\todo{Email}}}
+
+\maketitle
+
+\begin{abstract}
+Day-ahead wind power decisions depend on how uncertainty persists across a forecast trajectory, not only on the prediction interval at each time. Hourly weather forecasts constrain the broad evolution of power but leave both local fluctuations and sustained deviations unresolved. We model this conditional uncertainty directly in power space with a weather-driven neural stochastic differential equation. Every simulated trajectory starts from the observed power. State-dependent dynamics propagate short-time stochastic innovations, while a mean-reverting, smoothly varying level offset adds persistent deviations without assigning them to an unobserved physical cause. The model is trained across farms using transition and trajectory scoring objectives. Experiments in Jilin and Fujian evaluate 18 and 37 farms, respectively, at 15-min resolution over 24 hours. On the designated 2024 odd-month evaluation, the model improves probabilistic scores over the implemented deterministic-plus-residual and generative baselines. Against the strongest Gaussian--copula baseline, the 20-seed comparison favors the model in Jilin but is inconclusive in Fujian. Removing short-time diffusion worsens CRPS by 1.1--2.7\% across the two provinces and development/evaluation periods. The additional slow offset mainly improves temporal dependence and daily-mean uncertainty; its marginal-score gains are small. These results support modeling uncertainty as a power trajectory with memory, while distinguishing strong evidence for stochastic evolution from the more modest benefit of an explicit slow component.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+probabilistic wind power forecasting, neural stochastic differential equations, day-ahead forecasting, trajectory forecasting, data-driven weather forecasts
+\end{IEEEkeywords}
+
+% =====================================================================================================
+\section{Introduction}
+A wind power forecast can give a well-calibrated interval at every quarter-hour and still describe the next day poorly. Two forecasts may have the same marginal distributions, yet one represents brief deviations around the expected output and the other allows an entire afternoon of low generation. These scenarios have different implications for reserve deployment, storage and energy delivery. Day-ahead forecasting therefore requires the joint distribution of the power trajectory, including how deviations persist across time \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.
+
+The available information has a different resolution from this decision problem. Recent power measurements describe the farm's current state, while gridded weather forecasts describe the atmospheric evolution at hourly resolution. Pangu-Weather provides a useful example of such large-scale predictive information \cite{bi2023pangu}. Interpolation makes its values available on a finer time grid, but does not recover atmospheric variability that was never resolved. Power also depends on local flow, turbine response and operating conditions \cite{yan2022uncovering,yan2019uncertainty}. Consequently, even a fixed weather forecast is compatible with several plausible power trajectories.
+
+Our data suggest that this remaining uncertainty has memory. In a Jilin diagnostic, departures from a weather-supported power level tend to persist for several hours. Forecast residuals show a rapid initial decay of autocorrelation together with a weaker tail at 12--18~h. A single exponential fitted to the short-lag decay does not capture that tail. This observation motivates an additional persistent stochastic component; it does not identify the physical source of the residuals or prove that every single-diffusion nonlinear model is inadequate. Comparisons with ERA5 likewise quantify association with resolved weather error, rather than a causal division between atmospheric and operational uncertainty.
+
+There are two complementary ways to build a trajectory distribution. A marginal model can be coupled with a copula that specifies dependence across forecast times \cite{pinson2009scenarios}. Alternatively, a stochastic dynamical model can evolve each scenario from the observed state, allowing innovations at one time to influence later outcomes \cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both can represent temporal dependence. We investigate the second approach because it gives a direct description of the initial condition, weather response and persistence of uncertainty in the same power variable that is evaluated.
+
+Our model combines a weather-conditioned neural SDE with a smooth, mean-reverting offset of the power level. The short-time diffusion generates innovations throughout the forecast; their effects propagate through the dynamics. The offset represents an additional possibility of sustained over- or under-production. These are statistical time-scale components, not separately observed causes. In particular, short-time innovations also affect daily energy, so the two components need not have disjoint effects.
+
+The contributions are:
+\begin{enumerate}
+\item \textbf{A weather-conditioned trajectory model in power space.} The model evolves from measured power under a continuous representation of the forecast weather. A split drift distinguishes response to changes in the weather representation from evolution under its current level, providing a readable parameterization of the conditional dynamics.
+\item \textbf{An explicit representation of persistent uncertainty.} A mean-reverting power-level offset supplements local stochastic innovations. Its purpose is to represent sustained deviations without requiring an identifiable weather or operating-state explanation.
+\item \textbf{An evaluation that separates marginal and trajectory skill.} Across two provinces, probabilistic baselines and component ablations are compared using marginal scores, calibration, temporal dependence and daily-mean scores. Seed-pooled results show strong support for short-time diffusion and more limited, scale-specific support for the slow offset; they do not establish the superiority of every architectural choice.
+\end{enumerate}
+
+% =====================================================================================================
+
+\section{Related Work}
+
+\subsection{Stochastic differential equations for wind power}
+SDE models have long been used to generate temporally dependent wind power trajectories. M{\o}ller et al.~\cite{moller2016probabilistic} develop bounded wind power models; Iversen et al. model forecast-driven wind speed and its conversion through a dynamic power curve \cite{iversen2016windspeed,iversen2017leveraging}; Caballero et al.~\cite{caballero2021quantifying} study a derivative-tracking model of forecast error. At turbine scale, Langevin power curves describe stochastic evolution around a wind-dependent operating level \cite{gottschall2008improve,anahua2008markovian}. These studies motivate state-dependent dynamics but do not make an SDE itself a new contribution. Here, the focus is a learned, weather-conditioned trajectory distribution at farm scale and the empirical value of supplementing its diffusion with a persistent power-level offset.
+
+\subsection{Neural differential equations}
+Neural ODEs \cite{chen2018neural} learn continuous-time vector fields, and neural controlled differential equations \cite{kidger2020neural} condition evolution on an input path. Neural SDEs add learned stochastic dynamics \cite{li2020scalable,kidger2021neuralsde}. This framework supplies a natural interface between hourly weather inputs and quarter-hourly power outputs. Continuous time is a modeling choice here: a finer numerical grid alone supplies no new meteorological information, and the experiments must distinguish the value of stochastic evolution from that of a particular weather interpolation or drift decomposition.
+
+\subsection{Probabilistic and scenario forecasting}
+Quantile regression \cite{koenker1978regression} and heteroscedastic parametric networks estimate marginal distributions; copulas couple them across forecast times \cite{pinson2009scenarios}. Autoregressive models such as DeepAR \cite{salinas2020deepar} generate dependent trajectories sequentially. Residual diffusion models offer another generative alternative. Deterministic forecasters, including Transformer, TCN, TFT and TiDE \cite{vaswani2017attention,bai2018tcn,lim2021tft,das2023tide}, can also be paired with a residual probability model. Our comparisons include these alternatives with common observed inputs. Their differences concern where and how uncertainty enters the forecast, rather than the presence or absence of temporal dependence in general.
+
+% =====================================================================================================
+
+\section{Method}
+
+\subsection{Problem setting}
+Let $t_0$ be the power forecast origin and $C$ the installed capacity. We predict 96 values at $t_0+k/4$~h, $k=1,\ldots,96$, conditional on the previous 24~h of power, the available weather forecast and farm identity. The internal state uses $u=P/(1.05C)\in[0,1]$; reported power scores use $P/C=1.05u$. The forecast is an ensemble of trajectories, each initialized at the last measured power.
+
+In the daily evaluation, $t_0$ is 23:00 Beijing time (15:00 UTC). The Pangu forecast is initialized at 00:00 UTC that day, so it is already 15~h old at the power origin. Hourly weather nodes cover meteorological leads 15--39~h and are sampled at each farm by bilinear interpolation from four surrounding $0.25^\circ$ grid points. The target window is exactly $(t_0,t_0+24\,\mathrm{h}]$, rather than midnight-to-midnight. This is an ERA5-initialized hindcast experiment; the archive timing should not be interpreted as a live operational weather service.
+
+\subsection{Continuous weather path and history encoding}
+The weather encoder maps the hourly forecast features to latent nodes and a continuous path $H(t)$. The past power sequence is summarized by a context vector $c$. Both quantities are available at forecast issue: the future weather path consists of forecasts, not future observations.
+
+The implementation uses a bidirectional recurrent encoder, a Hermite spline through its hourly nodes and a gated residual between nodes. The residual vanishes at each node, preserving the encoded hourly values. This construction provides a smooth control path for integration; it is not a claim to reconstruct unobserved intra-hour weather. A plain-spline ablation tests whether its extra flexibility improves the forecasts. Farm and seasonal information condition the encoder, while explicit forecast-lead and clock-time variables enter the drift separately.
+
+\subsection{Power-space stochastic dynamics}
+The latent power state $w$ and the observed power $u$ follow
+\begin{align}
+\dd w &= \big[F(w,H,c)\,\tfrac{\dd H}{\dd t} + a(w,H,c,\tau,\mathrm{hour})\big]\dd t \nonumber\\
+&\quad + b(w,H,c)\sqrt{w(1-w)+\delta}\;\dd W,\label{eq:w}\\
+\dd V &= -\lambda_V V\,\dd t+\gamma_V\,\dd B,\qquad \dd X=\kappa\,(V-X)\,\dd t,\label{eq:car}\\
+u &= \operatorname{clip}\big(w+2\sqrt{w(1-w)+\delta}\;X,\;0,\;1\big),\label{eq:u}
+\end{align}
+with $w(0)$ equal to the measured power, $X(0)=V(0)=0$, independent Brownian motions $W$ and $B$, lead time $\tau$ and $\delta=0.01$.
+
+\textit{Weather-driven term.}
+$F\,\dd H/\dd t$ allows the response to a change of the encoded weather to depend on the power state and its history. This is analogous to a state-dependent weather-to-power sensitivity, but neither a physical power-curve slope nor a particular response near rated power is imposed. The term vanishes for a constant \emph{encoded path}; a recurrent encoder need not map constant raw weather to a constant path.
+
+\textit{Autonomous term.} The network $a$ allows power to evolve under the current weather level, history, lead and clock time. It can represent the persistence or decay of an initial departure from the expected output. The parameterization does not enforce a unique equilibrium or a stable physical relaxation law. The split organizes the model; its individual parts require separate empirical tests.
+
+\textit{Short-time diffusion.} Each increment of $W$ supplies a new random innovation. Its effect depends on $b(w,H,c)$ and propagates through the subsequent dynamics, so its influence is not restricted to short leads. The factor $\sqrt{w(1-w)+\delta}$ reduces its amplitude near the boundaries, but is nonzero there. Bounded numerical predictions therefore rely on projection, not on this factor alone.
+
+\textit{Persistent level offset.} The auxiliary process $V$ supplies correlated forcing, and $X$ smooths it before it is added to the power level. Positive $\lambda_V$ and $\kappa$ give a stable CAR(2) system with a stationary limiting distribution \cite{brockwell2001levy}. It is \emph{not stationary at issue time}: setting $V(0)=X(0)=0$ makes uncertainty build from the measured initial power. The characteristic times $1/\lambda_V$ and $1/\kappa$ control persistence and smoothing. Its limiting variance is
+\begin{equation}
+\operatorname{Var}_{\infty}(X)=\frac{\gamma_V^2\kappa}{2\lambda_V(\lambda_V+\kappa)}.
+\end{equation}
+Thus $\gamma_V/\sqrt{2\lambda_V}$ is the limiting standard deviation of $V$, not the amplitude of the final power offset, which also depends on smoothing and the power-dependent multiplier. The fitted persistence time is approximately 5--8~h and the smoothing time approximately 1~h across the two provinces. The offset does not feed back into $w$: it represents sustained uncertainty around the dynamical power state, without attributing it to a separately observed physical process.
+
+\subsection{Training and inference}
+We first fit a Gaussian approximation to the observed 15-min transitions, without the slow offset, to initialize the weather encoder and local dynamics. We then train on simulated 24-h trajectories using fair ensemble CRPS at quarter-hourly and hourly resolutions plus an energy-score term \cite{ferro2014fair,gneiting2008assessing}. The first stage learns local transitions; the second evaluates the distribution produced by repeated simulation. Gradients pass through the simulation and into the slow-process parameters.
+
+We use projected Euler--Maruyama integration with a 5-min step, clipping the internal power state after each step and the final output after adding the offset. This numerical boundary treatment differs from an analytically boundary-preserving SDE. One model is fitted jointly across farms of each province, with farm identity as a conditioning variable. Early stopping uses held-out training weeks; no post-hoc spread inflation is applied to the proposed model. Further implementation and protocol details are retained in the accompanying source and experiment record.
+
+% =====================================================================================================
+
+\section{Experiments}
+
+\begin{table*}[!t]
+\centering
+\caption{Designated evaluation on the 2024 odd months (seeds 0--4, mean over seeds of farm averages). Lower is better for all scores. ACE: average absolute coverage error of central intervals at 10 nominal levels. Deterministic backbones use a common residual Gaussian-copula layer.}
+\label{tab:main}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{5}{c}{Jilin (18 farms)} & \multicolumn{5}{c}{Fujian (37 farms)}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Model & CRPS & MAE & RMSE & IS$_{80}$ & ACE & CRPS & MAE & RMSE & IS$_{80}$ & ACE\\
+\midrule
+\textbf{Ours (power-space neural SDE)} & \textbf{0.0591} & \textbf{0.0829} & 0.1224 & \textbf{0.381} & 0.028 & \textbf{0.0590} & \textbf{0.0831} & \textbf{0.1204} & \textbf{0.376} & \textbf{0.021}\\
+Gaussian + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\
+QR + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \textbf{0.025} & 0.0612 & 0.0848 & 0.1216 & 0.402 & 0.031\\
+WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0631 & 0.0885 & 0.1244 & 0.404 & 0.039\\
+Deterministic CDE + noise & 0.0622 & 0.0850 & 0.1231 & 0.411 & 0.079 & 0.0627 & 0.0855 & 0.1210 & 0.415 & 0.058\\
+GRU (15 min) + noise & 0.0615 & 0.0838 & 0.1223 & 0.405 & 0.083 & 0.0632 & 0.0864 & 0.1229 & 0.418 & 0.060\\
+GRU (hourly) + noise & 0.0615 & 0.0839 & 0.1226 & 0.406 & 0.086 & 0.0640 & 0.0872 & 0.1237 & 0.423 & 0.057\\
+Transformer + noise & 0.0618 & 0.0866 & 0.1219 & 0.406 & 0.078 & 0.0625 & 0.0853 & 0.1211 & 0.417 & 0.061\\
+TCN + noise & 0.0615 & 0.0854 & \textbf{0.1210} & 0.404 & 0.076 & 0.0630 & 0.0865 & 0.1215 & 0.417 & 0.052\\
+TiDE + noise & 0.0625 & 0.0868 & 0.1236 & -- & -- & 0.0638 & 0.0885 & 0.1240 & -- & --\\
+TFT + noise & 0.0623 & 0.0884 & 0.1239 & -- & -- & 0.0645 & 0.0887 & 0.1248 & -- & --\\
+N-BEATSx + noise & 0.0645 & 0.0886 & 0.1267 & -- & -- & 0.0656 & 0.0902 & 0.1273 & -- & --\\
+TimeXer + noise & 0.0762 & 0.1055 & 0.1504 & -- & -- & 0.0893 & 0.1260 & 0.1829 & -- & --\\
+DLinear + noise & 0.0726 & 0.1205 & 0.1590 & -- & -- & 0.0732 & 0.1136 & 0.1502 & -- & --\\
+Residual diffusion & 0.0641 & 0.0866 & 0.1241 & 0.446 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\
+DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
+\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. Bars beyond 15\% are truncated and labeled.}
+\label{fig:baselines}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_seeds.pdf}
+\caption{CRPS of every training seed (seeds 0--4 and the second seed set) on the designated evaluation period; horizontal lines: means. Our model in blue.}
+\label{fig:seeds}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_coverage.pdf}
+\caption{Coverage error (empirical minus nominal coverage, percentage points) of central prediction intervals on the test period, seeds 0--4.}
+\label{fig:coverage}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_leadtime.pdf}
+\caption{CRPS by hour of the forecast day (issue time 23:00 of the previous day), test period, seeds 0--4.}
+\label{fig:lead}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_examples.pdf}
+\caption{Ensemble forecasts for one Jilin farm (seed 0) on two days chosen by rule: the days of median and of 90th-percentile daily CRPS of our model. Shaded: central 50/80/90\% intervals; solid: ensemble median; dashed: observed power.}
+\label{fig:examples}
+\end{figure*}
+
+
+
+\subsection{Data and protocol}
+\textit{Jilin}: 53 farms are used in shared training and a fixed set of 18 in evaluation. \textit{Fujian}: 37 farms are trained and evaluated. Power is recorded every 15~min. Training uses 2022--2023 (Fujian starts in August 2022), with held-out weeks for early stopping and baseline residual fitting. The 2024 even months are used for development, and the odd months for evaluation of the selected configuration. The first and last day of each month are excluded to separate adjacent periods. These interleaved months belong to one year and are not a prospective cross-year validation; earlier project experiments also used 2024, so we do not describe the year as globally unseen.
+
+The weather features include Pangu variables and a hub-height wind proxy and power-curve value fitted using training-period ERA5 and power. At inference these proxies depend on forecasts, not future ERA5. Retrospective quality masks remove windows with missing data, suspected outages or curtailment, or frozen power values in the history or target. The operational flags use ERA5-assisted diagnostics. Main scores therefore describe a cleaned sample population, not all operating conditions; this selection is distinct from the information available to the forecasting model.
+
+The main table reports seeds 0--4. A second set of five seeds and a further ten seeds are available for selected comparisons, with their actual counts stated alongside each result. Development ensembles have 50 members and evaluation ensembles 200. Within each comparison, models use the same sample masks and ensemble size.
+
+\subsection{Baselines}
+All baselines receive the same observed inputs. Deterministic CDE, GRU and general forecasting backbones are trained with MSE and converted to ensembles using a common residual layer: per-farm, per-lead Gaussian residual means and smoothed standard deviations, coupled by a Gaussian copula estimated on held-out training weeks. These controls include a CDE using the same drift structure and GRUs initialized from observed power; they are not all unanchored models.
+
+The probabilistic baselines include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual layer, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The implemented Gaussian and quantile baselines share the weather/history encoder with the SDE, making them particularly informative comparisons of the probability model. WODE denotes the implemented reference backbone; the generative baselines are controlled implementations, not claims to reproduce every configuration of the originating literature.
+
+\subsection{Metrics}
+Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+
+Scores are averaged over farms and seeds. We report $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.
+
+\subsection{Main results}
+Table~\ref{tab:main} reports the designated odd-month evaluation for seeds 0--4. Our model has the lowest CRPS and 80\% interval score in this seed set. Deterministic backbones with residual noise have CRPS values 3.9--5.8\% higher in Jilin and 6.0--9.3\% higher in Fujian. The advantage also extends to the implemented WODE, residual diffusion and DeepAR-style baselines. This is evidence for the complete stochastic trajectory model against these controls, not proof that each architectural component is required.
+
+The Gaussian--copula model is the strongest comparator. With 20 seeds, its CRPS is 1.42\% higher in Jilin on the evaluation period, with a 95\% interval of $[0.72,2.13]\%$. In Fujian the difference is only $0.36\%$ $[-0.58,1.28]\%$, so neither model has a resolved CRPS advantage. The corresponding development-period differences are 1.87\% and 2.09\%; they are reported separately from the evaluation results. The proposed model also does not win every point metric: TCN has a lower RMSE in Jilin (0.1210 versus 0.1224). Figs.~\ref{fig:baselines} and \ref{fig:seeds} show comparisons and seed variation.
+
+
+
+
+\subsection{Calibration}
+Table~\ref{tab:cover} gives the coverage of central intervals. Our model is close to nominal at all widths (ACE 0.028 and 0.021). Deterministic backbones with residual noise have central intervals that are too wide and tails that are too narrow (e.g., Transformer: 62\% coverage at 50\% nominal), and the residual diffusion model is too narrow at all widths. Compared with the development period, the 80\% coverage in Fujian rises from 0.76 to 0.79, so part of the under-dispersion seen there was specific to that period. Fig.~\ref{fig:coverage} plots the coverage error over all nominal levels.
+
+
+\subsection{Skill by lead time and example trajectories}
+Fig.~\ref{fig:lead} shows the CRPS over the forecast day. Against the probabilistic baselines with copulas, the advantage of our model is concentrated in the first hours: in hours 0--3 the Gaussian--copula model is 9.6\% (Jilin) and 17.6\% (Fujian) worse and QR+copula 16.5\% and 24.9\% worse, while from hour 3 onwards the three models are within 2\%. The trajectories start from the measured power and the dynamics carry the initial state forward, whereas the copula models start from a marginal distribution. Against deterministic backbones with residual noise and against the residual diffusion model the advantage persists over the whole day (4--12\% after hour 12). Fig.~\ref{fig:examples} shows two days chosen by rule (median and 90th percentile of the daily CRPS of our model for one Jilin farm and seed 0). On the typical day the Transformer-based forecast has a lower CRPS (0.048 vs 0.054): its median follows the afternoon rise more closely. On the difficult day our intervals widen with lead time and contain the observed drop, while the Transformer-based intervals stay narrow around a biased median (CRPS 0.107 vs 0.136).
+
+
+
+\begin{table}[!t]
+\centering
+\caption{Coverage of central prediction intervals on the test period (seeds 0--4).}
+\label{tab:cover}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\toprule
+& Model & 10\% & 30\% & 50\% & 70\% & 80\% & 90\% & 95\%\\
+\midrule
+\multirow{4}{*}{JL} & Ours & .121 & .332 & .534 & .720 & .806 & .889 & .930\\
+& Gaussian+cop. & .102 & .282 & .480 & .687 & .781 & .863 & .901\\
+& Transformer & .163 & .422 & .622 & .769 & .833 & .895 & .929\\
+& Resid. diffusion & .085 & .261 & .444 & .612 & .693 & .784 & .840\\
+\midrule
+\multirow{4}{*}{FJ} & Ours & .104 & .308 & .507 & .695 & .786 & .878 & .925\\
+& Gaussian+cop. & .092 & .278 & .473 & .672 & .768 & .859 & .904\\
+& Transformer & .147 & .400 & .588 & .738 & .807 & .878 & .916\\
+& Resid. diffusion & .084 & .245 & .395 & .541 & .619 & .713 & .777\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablations}
+Table~\ref{tab:abl} asks which parts of the complete model are empirically supported. The state-independent-drift control is worse, but it also uses a single diffusion and therefore does not isolate state dependence alone. Removing short-time diffusion from the CAR model is a more targeted comparison: it increases CRPS by 1.1--2.7\% across both provinces and periods, with intervals excluding zero over 15 seeds. Removing either drift term, merging the drift networks or replacing the learned weather path by a plain spline changes CRPS by less than 1\%, without a robust separate advantage. These choices organize a useful model but are not independently established mechanisms. Fig.~\ref{fig:ablation} reports the available seed-pooled comparisons.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_ablation.pdf}
+\caption{CRPS change on the test period when a component is removed, with 95\% bootstrap intervals over seeds and farms; the number of seeds is given in parentheses.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Ablations: change of CRPS (\%) when a component is removed (positive: full model better). Test period, seeds 0--4; development period in parentheses.}
+\label{tab:abl}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Ablation & Jilin & Fujian\\
+\midrule
+\shortstack[l]{State-independent drift,\\single diffusion} & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
+No short-time diffusion$^{\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\
+No autonomous term & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\
+No weather-driven term & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\
+Single drift network & $-0.07$ ($+0.01$) & $+0.44$ ($+0.33$)\\
+Spline weather path & $+0.10$ ($+0.41$) & $+0.43$ ($+0.26$)\\
+No slow offset$^{\ddagger}$ & $-0.12$ ($+0.58$) & $+0.27$ ($-0.07$)\\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize $^{\dagger}$15 seeds pooled; all four cases significant. $^{\ddagger}$20 seeds pooled.}
+\end{tabular}
+\end{table}
+
+\subsection{What do the two stochastic components contribute?}
+Table~\ref{tab:scale} separates the roles of the two stochastic components. Short-time diffusion affects every scale: removing it increases 15-min CRPS by 1.96\% and daily-mean CRPS by 1.62\% in the pooled analysis. Independent innovations can accumulate into uncertainty in an entire day's production, so this component is not merely intra-hour noise.
+
+The slow offset gives a smaller, more selective improvement. Across both provinces and both periods, its removal increases VS by 0.41\% $[0.09,0.75]$ and daily-mean CRPS by 0.68\% $[0.07,1.36]$, while the 15-min CRPS difference is 0.17\% $[-0.10,0.45]$. These pooled intervals include the development period; on the odd-month evaluation alone the average daily-mean difference is 0.47\%, and marginal gains remain small. The evidence supports additional persistent scenario variation, not a uniform accuracy gain in every province and period. A development diagnostic is consistent with this interpretation: in Jilin the 6-h autocorrelation of member deviations rises from 0.124 without the offset to 0.167 with it, closer to the observed-error value 0.185.
+
+Replacing CAR(2) by slow OU forcing in the drift gives comparable CRPS. We therefore motivate the level-offset form by its direct parameterization of persistent deviations, rather than claim a resolved accuracy advantage over OU. Fig.~\ref{fig:components} shows the component-score comparisons.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_components.pdf}
+\caption{Degradation of each score when the short-time diffusion or the slow offset is removed, averaged over provinces and periods, with 95\% bootstrap intervals over seeds and farms.}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Degradation (\%) when a stochastic component is removed, averaged over Jilin/Fujian $\times$ development/test, seeds pooled (short-time diffusion: 15 seeds; slow offset: 20 seeds). Bold: 95\% interval excludes zero.}
+\label{tab:scale}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+Removed & CRPS & MAE & ES & VS & IS$_{80}$ & IS$_{90}$ & Daily CRPS\\
+\midrule
+Short-time diff. & \textbf{1.96} & \textbf{0.74} & \textbf{1.65} & \textbf{3.34} & \textbf{4.17} & \textbf{8.12} & \textbf{1.62}\\
+Slow offset & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion and limitations}
+The strongest conclusion is that stochastic evolution in power space is competitive with strong marginal-and-copula alternatives and improves on the tested deterministic-plus-residual controls. Its advantage over the strongest copula baseline is concentrated at short leads and is not resolved in Fujian over the full evaluation horizon. The slow offset supplies a modest additional benefit for temporal and daily-mean structure; it should not be presented as a large improvement to point forecasts.
+
+Several boundaries remain. Available regressions explain at most about 2\% of the remaining daily-mean residual out of sample, which indicates limited predictability from the tested features rather than irreducibility in principle. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. Reanalysis-initialized weather and retrospective sample filtering limit operational interpretation. One-hot farm identities also restrict direct use at unseen farms; transfer experiments are not included as completed evidence here. Finally, scenarios are generated for each farm separately: shared training does not establish a calibrated joint distribution across farms.
+
+% =====================================================================================================
+\FloatBarrier
+
+\section{Conclusion}
+We modeled the next 24~h of wind power as a conditional stochastic trajectory evolving from observed power under forecast weather. The model combines short-time innovations with a smooth, mean-reverting level offset, giving an explicit representation of how uncertainty persists. Experiments in two provinces support the short-time diffusion across marginal and daily scales. The extra slow component yields smaller gains concentrated in temporal dependence and daily-mean uncertainty. Performance is favorable against the tested general forecasting and generative baselines, while the strongest Gaussian--copula comparison remains unresolved in Fujian. The main implication is that trajectory persistence is an evaluation target in its own right, beyond marginal accuracy, and can be addressed directly in power space.
+
+\section*{Acknowledgment}
+\todo{Funding and data acknowledgment.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
+
+===== END FILE =====
+
+===== BEGIN FILE manuscripts/wpf_powerspace_sde_en/refs.bib =====
+SHA256: 132da70892ec2ba0ee410931d1d931cf8473484273560d65ae4332e8aaa1ebeb
+BYTES: 15014
+
+% Bibliography of the first draft (2026-12-01).
+% Entries marked "% VERIFY" were compiled from notes or memory and must be checked against the original
+% (authors, volume, pages, article number) before submission. Unmarked entries were checked against the PDF
+% (see project/runs/alignment_error_diagnostic_20261120/introduction_draft_CN.md) or are standard references.
+
+% ---------------------------------------------------------------- wind power uncertainty, Langevin power curves
+@article{yan2022uncovering,
+  author  = {Yan, Jie and M{\"o}hrlen, Corinna and G{\"o}{\c{c}}men, Tuhfe and Kelly, Mark and Wessel, Arne and Giebel, Gregor},
+  title   = {Uncovering wind power forecasting uncertainty sources and their propagation through the whole modelling chain},
+  journal = {Renewable and Sustainable Energy Reviews},
+  volume  = {165},
+  pages   = {112519},
+  year    = {2022}
+}
+@article{yan2019uncertainty,
+  author  = {Yan, Jie and Zhang, Hao and Liu, Yongqian and Han, Shuang and Li, Li},
+  title   = {Uncertainty estimation for wind energy conversion by probabilistic wind turbine power curve modelling},
+  journal = {Applied Energy},
+  volume  = {239},
+  pages   = {1356--1370},
+  year    = {2019}
+}
+@article{gottschall2008improve,
+  author  = {Gottschall, Julia and Peinke, Joachim},
+  title   = {How to improve the estimation of power curves for wind turbines},
+  journal = {Environmental Research Letters},
+  volume  = {3},
+  number  = {1},
+  pages   = {015005},
+  year    = {2008}
+}
+@article{anahua2008markovian,
+  author  = {Anahua, Edgar and Barth, Stephan and Peinke, Joachim},
+  title   = {Markovian power curves for wind turbines},
+  journal = {Wind Energy},
+  volume  = {11},
+  number  = {3},
+  pages   = {219--232},
+  year    = {2008}
+}
+
+% ---------------------------------------------------------------- SDE models for wind / solar power
+@article{moller2016probabilistic,
+  author  = {M{\o}ller, Jan Kloppenborg and Zugno, Marco and Madsen, Henrik},
+  title   = {Probabilistic forecasts of wind power generation by stochastic differential equation models},
+  journal = {Journal of Forecasting},
+  volume  = {35},
+  number  = {3},
+  pages   = {189--205},
+  year    = {2016}
+}
+@article{iversen2016windspeed,
+  author  = {Iversen, Emil B. and Morales, Juan M. and M{\o}ller, Jan K. and Madsen, Henrik},
+  title   = {Short-term probabilistic forecasting of wind speed using stochastic differential equations},
+  journal = {International Journal of Forecasting},
+  volume  = {32},
+  number  = {3},
+  pages   = {981--990},
+  year    = {2016}
+}
+@article{iversen2017leveraging,
+  author  = {Iversen, Emil B. and Morales, Juan M. and M{\o}ller, Jan K. and Trombe, Pierre-Julien and Madsen, Henrik},
+  title   = {Leveraging stochastic differential equations for probabilistic forecasting of wind power using a dynamic power curve},
+  journal = {Wind Energy},
+  volume  = {20},
+  number  = {1},
+  pages   = {33--44},
+  year    = {2017}
+}
+@article{caballero2021quantifying,
+  author  = {Caballero, Renzo and Kebaier, Ahmed and Scavino, Marco and Tempone, Ra{\'u}l},
+  title   = {Quantifying uncertainty with a derivative tracking {SDE} model and application to wind power forecast data},
+  journal = {Statistics and Computing},
+  volume  = {31},
+  pages   = {64},
+  year    = {2021}
+}
+@article{benchaabane2025constrained,
+  author  = {Ben Chaabane, Khaoula and Kebaier, Ahmed and Scavino, Marco and Tempone, Ra{\'u}l},
+  title   = {Data-driven uncertainty quantification for constrained stochastic differential equations and application to solar photovoltaic power forecast data},
+  journal = {Statistics and Computing},
+  volume  = {35},
+  pages   = {163},
+  year    = {2025}
+}
+% VERIFY (xu2025nonparametric): full author list; volume / pages (IEEE Xplore 10753056)
+@article{xu2025nonparametric,
+  author  = {Xu and others},
+  title   = {Nonparametric stochastic differential equations for ultra-short-term probabilistic forecasting of wind power generation},
+  journal = {IEEE Transactions on Power Systems},
+  year    = {2025}
+}
+% VERIFY (badosa2018dayahead): editors / pages (HAL hal-01625651)
+@incollection{badosa2018dayahead,
+  author    = {Badosa, Jordi and Gobet, Emmanuel and Grangereau, Maxime and Kim, Daeyoung},
+  title     = {Day-ahead probabilistic forecast of solar irradiance: a stochastic differential equation approach},
+  booktitle = {Renewable Energy: Forecasting and Risk Management},
+  publisher = {Springer},
+  year      = {2018}
+}
+
+% ---------------------------------------------------------------- neural differential equations
+@inproceedings{chen2018neural,
+  author    = {Chen, Ricky T. Q. and Rubanova, Yulia and Bettencourt, Jesse and Duvenaud, David},
+  title     = {Neural ordinary differential equations},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2018}
+}
+@inproceedings{kidger2020neural,
+  author    = {Kidger, Patrick and Morrill, James and Foster, James and Lyons, Terry},
+  title     = {Neural controlled differential equations for irregular time series},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2020}
+}
+@inproceedings{li2020scalable,
+  author    = {Li, Xuechen and Wong, Ting-Kam Leonard and Chen, Ricky T. Q. and Duvenaud, David},
+  title     = {Scalable gradients for stochastic differential equations},
+  booktitle = {Proceedings of the International Conference on Artificial Intelligence and Statistics},
+  year      = {2020}
+}
+@inproceedings{kidger2021neuralsde,
+  author    = {Kidger, Patrick and Foster, James and Li, Xuechen and Lyons, Terry},
+  title     = {Neural {SDE}s as infinite-dimensional {GAN}s},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  year      = {2021}
+}
+% VERIFY (liu2022attention): authors (Liu, Yang, Zhang), article number
+@article{liu2022attention,
+  author  = {Liu and Yang and Zhang},
+  title   = {The attention-assisted ordinary differential equation networks for short-term probabilistic wind power predictions},
+  journal = {Applied Energy},
+  volume  = {324},
+  year    = {2022}
+}
+% VERIFY (li2025bidirectional): authors, volume, article number
+@article{li2025bidirectional,
+  author  = {Li and others},
+  title   = {Ultra-short-term wind power prediction algorithm based on bidirectional neural controlled differential equations},
+  journal = {Electric Power Systems Research},
+  year    = {2025}
+}
+% VERIFY (li2025exarnn): authors and exact title
+@misc{li2025exarnn,
+  author       = {Li and others},
+  title        = {{ExARNN}: neural controlled differential equations as hypernetworks for wind power forecasting with hourly weather inputs},
+  howpublished = {arXiv:2505.17488},
+  year         = {2025}
+}
+
+% ---------------------------------------------------------------- probabilistic forecasting, scenarios, generative models
+@article{pinson2009scenarios,
+  author  = {Pinson, Pierre and Madsen, Henrik and Nielsen, Henrik Aa. and Papaefthymiou, George and Kl{\"o}ckl, Bernd},
+  title   = {From probabilistic forecasts to statistical scenarios of short-term wind power production},
+  journal = {Wind Energy},
+  volume  = {12},
+  number  = {1},
+  pages   = {51--62},
+  year    = {2009}
+}
+@article{koenker1978regression,
+  author  = {Koenker, Roger and Bassett, Gilbert},
+  title   = {Regression quantiles},
+  journal = {Econometrica},
+  volume  = {46},
+  number  = {1},
+  pages   = {33--50},
+  year    = {1978}
+}
+@article{salinas2020deepar,
+  author  = {Salinas, David and Flunkert, Valentin and Gasthaus, Jan and Januschowski, Tim},
+  title   = {{DeepAR}: probabilistic forecasting with autoregressive recurrent networks},
+  journal = {International Journal of Forecasting},
+  volume  = {36},
+  number  = {3},
+  pages   = {1181--1191},
+  year    = {2020}
+}
+% VERIFY (dong2024cldm): authors
+@article{dong2024cldm,
+  author  = {Dong and others},
+  title   = {Short-term wind power scenario generation based on conditional latent diffusion models},
+  journal = {IEEE Transactions on Sustainable Energy},
+  volume  = {15},
+  number  = {2},
+  year    = {2024}
+}
+% VERIFY (chen2025residual): full author names
+@article{chen2025residual,
+  author  = {Chen and Gao},
+  title   = {Learning residual distributions with diffusion models for probabilistic wind power forecasting},
+  journal = {Energies},
+  volume  = {18},
+  number  = {16},
+  pages   = {4226},
+  year    = {2025}
+}
+% VERIFY (dantas2025seamless): first author's full name
+@misc{dantas2025seamless,
+  author       = {Dantas and Browell, Jethro},
+  title        = {Seamless short- to mid-term probabilistic wind power forecasting},
+  howpublished = {arXiv:2502.11960},
+  year         = {2025}
+}
+
+% ---------------------------------------------------------------- deterministic forecasting backbones (baselines)
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
+  title     = {Attention is all you need},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2017}
+}
+@misc{bai2018tcn,
+  author       = {Bai, Shaojie and Kolter, J. Zico and Koltun, Vladlen},
+  title        = {An empirical evaluation of generic convolutional and recurrent networks for sequence modeling},
+  howpublished = {arXiv:1803.01271},
+  year         = {2018}
+}
+@article{lim2021tft,
+  author  = {Lim, Bryan and Ar{\i}k, Sercan {\"O}. and Loeff, Nicolas and Pfister, Tomas},
+  title   = {Temporal fusion transformers for interpretable multi-horizon time series forecasting},
+  journal = {International Journal of Forecasting},
+  volume  = {37},
+  number  = {4},
+  pages   = {1748--1764},
+  year    = {2021}
+}
+@article{das2023tide,
+  author  = {Das, Abhimanyu and Kong, Weihao and Leach, Andrew and Mathur, Shaan and Sen, Rajat and Yu, Rose},
+  title   = {Long-term forecasting with {TiDE}: time-series dense encoder},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2023}
+}
+@article{olivares2023nbeatsx,
+  author  = {Olivares, Kin G. and Challu, Cristian and Marcjasz, Grzegorz and Weron, Rafa{\l} and Dubrawski, Artur},
+  title   = {Neural basis expansion analysis with exogenous variables: forecasting electricity prices with {NBEATSx}},
+  journal = {International Journal of Forecasting},
+  volume  = {39},
+  number  = {2},
+  pages   = {884--900},
+  year    = {2023}
+}
+@inproceedings{wang2024timexer,
+  author    = {Wang, Yuxuan and Wu, Haixu and Dong, Jiaxiang and Qin, Guo and Zhang, Haoran and Liu, Yong and Qiu, Yunzhong and Wang, Jianmin and Long, Mingsheng},
+  title     = {{TimeXer}: empowering transformers for time series forecasting with exogenous variables},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024}
+}
+@inproceedings{zeng2023dlinear,
+  author    = {Zeng, Ailing and Chen, Muxi and Zhang, Lei and Xu, Qiang},
+  title     = {Are transformers effective for time series forecasting?},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2023}
+}
+% VERIFY (wode): reference of the weather-driven neural ODE (WODE) model used as baseline
+@misc{wode,
+  author       = {{To be completed}},
+  title        = {Weather-driven neural ordinary differential equation ({WODE}) for wind power forecasting},
+  year         = {2025}
+}
+
+% ---------------------------------------------------------------- weather data
+@article{bi2023pangu,
+  author  = {Bi, Kaifeng and Xie, Lingxi and Zhang, Hengheng and Chen, Xin and Gu, Xiaotao and Tian, Qi},
+  title   = {Accurate medium-range global weather forecasting with {3D} neural networks},
+  journal = {Nature},
+  volume  = {619},
+  pages   = {533--538},
+  year    = {2023}
+}
+@article{hersbach2020era5,
+  author  = {Hersbach, Hans and others},
+  title   = {The {ERA5} global reanalysis},
+  journal = {Quarterly Journal of the Royal Meteorological Society},
+  volume  = {146},
+  number  = {730},
+  pages   = {1999--2049},
+  year    = {2020}
+}
+
+% ---------------------------------------------------------------- scoring rules
+@article{gneiting2007strictly,
+  author  = {Gneiting, Tilmann and Raftery, Adrian E.},
+  title   = {Strictly proper scoring rules, prediction, and estimation},
+  journal = {Journal of the American Statistical Association},
+  volume  = {102},
+  number  = {477},
+  pages   = {359--378},
+  year    = {2007}
+}
+@article{gneiting2008assessing,
+  author  = {Gneiting, Tilmann and Stanberry, Larissa I. and Grimit, Eric P. and Held, Leonhard and Johnson, Nicholas A.},
+  title   = {Assessing probabilistic forecasts of multivariate quantities, with an application to ensemble predictions of surface winds},
+  journal = {TEST},
+  volume  = {17},
+  number  = {2},
+  pages   = {211--235},
+  year    = {2008}
+}
+@article{scheuerer2015variogram,
+  author  = {Scheuerer, Michael and Hamill, Thomas M.},
+  title   = {Variogram-based proper scoring rules for probabilistic forecasts of multivariate quantities},
+  journal = {Monthly Weather Review},
+  volume  = {143},
+  number  = {4},
+  pages   = {1321--1334},
+  year    = {2015}
+}
+@article{ferro2014fair,
+  author  = {Ferro, Christopher A. T.},
+  title   = {Fair scores for ensemble forecasts},
+  journal = {Quarterly Journal of the Royal Meteorological Society},
+  volume  = {140},
+  number  = {683},
+  pages   = {1917--1923},
+  year    = {2014}
+}
+
+% ---------------------------------------------------------------- closure theory, slow stochastic processes
+@book{zwanzig2001nonequilibrium,
+  author    = {Zwanzig, Robert},
+  title     = {Nonequilibrium Statistical Mechanics},
+  publisher = {Oxford University Press},
+  year      = {2001}
+}
+@article{chorin2002optimal,
+  author  = {Chorin, Alexandre J. and Hald, Ole H. and Kupferman, Raz},
+  title   = {Optimal prediction with memory},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {166},
+  number  = {3--4},
+  pages   = {239--257},
+  year    = {2002}
+}
+@article{majda2001mathematical,
+  author  = {Majda, Andrew J. and Timofeyev, Ilya and Vanden-Eijnden, Eric},
+  title   = {A mathematical framework for stochastic climate models},
+  journal = {Communications on Pure and Applied Mathematics},
+  volume  = {54},
+  number  = {8},
+  pages   = {891--974},
+  year    = {2001}
+}
+@article{hasselmann1976stochastic,
+  author  = {Hasselmann, Klaus},
+  title   = {Stochastic climate models, Part {I}: Theory},
+  journal = {Tellus},
+  volume  = {28},
+  number  = {6},
+  pages   = {473--485},
+  year    = {1976}
+}
+@article{brockwell2001levy,
+  author  = {Brockwell, Peter J.},
+  title   = {L{\'e}vy-driven {CARMA} processes},
+  journal = {Annals of the Institute of Statistical Mathematics},
+  volume  = {53},
+  number  = {1},
+  pages   = {113--124},
+  year    = {2001}
+}
+@article{benth2009dynamic,
+  author  = {Benth, Fred Espen and {\v{S}}altyt{\.e} Benth, J{\=u}rat{\.e}},
+  title   = {Dynamic pricing of wind futures},
+  journal = {Energy Economics},
+  volume  = {31},
+  number  = {1},
+  pages   = {16--24},
+  year    = {2009}
+}
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/alignment_error_diagnostic_20261120/output_summary/pool20.json =====
+SHA256: 14b1d2dca50ec1c130807a94ad590d1402573cd1691ffdfe653fd4bc5d6d51ec
+BYTES: 20868
+
+{
+ "JL_even": {
+  "OU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.054969411186567285,
+    "ci": [
+     -0.8160754784270376,
+     0.7785160279316604
+    ],
+    "per_seed": [
+     0.6,
+     0.57,
+     -1.47,
+     -0.01,
+     0.59
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.8887217093430415
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": -0.20075929595162467,
+    "ci": [
+     -0.9633561510691832,
+     0.6140192504160931
+    ],
+    "per_seed": [
+     0.62,
+     0.05,
+     -0.02,
+     -1.31,
+     -0.33
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 0.7107026083139227
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.009680368078601731,
+    "ci": [
+     -0.6231114346090291,
+     0.6371470102584162
+    ],
+    "per_seed": [
+     0.8,
+     0.79,
+     -0.59,
+     0.27,
+     -0.82,
+     -1.28,
+     -0.1,
+     -0.87,
+     1.85,
+     0.06
+    ],
+    "seeds_better_than_CAR": 5,
+    "per_seed_sd": 0.9537339029110539
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": -0.03160987191209719,
+    "ci": [
+     -0.4939587490467917,
+     0.4048205490173152
+    ],
+    "per_seed": [
+     0.6,
+     0.57,
+     -1.47,
+     -0.01,
+     0.59,
+     0.62,
+     0.05,
+     -0.02,
+     -1.31,
+     -0.33,
+     0.8,
+     0.79,
+     -0.59,
+     0.27,
+     -0.82,
+     -1.28,
+     -0.1,
+     -0.87,
+     1.85,
+     0.06
+    ],
+    "seeds_better_than_CAR": 10,
+    "per_seed_sd": 0.8448738451252361
+   }
+  },
+  "noU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 1.4407726027201084,
+    "ci": [
+     0.3726341624379731,
+     2.570943545361173
+    ],
+    "per_seed": [
+     1.28,
+     1.37,
+     1.38,
+     0.56,
+     2.61
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.7377853790855805
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 0.3461712331429334,
+    "ci": [
+     -0.3055079051937401,
+     1.0140435985614886
+    ],
+    "per_seed": [
+     0.7,
+     1.31,
+     0.1,
+     -0.31,
+     -0.08
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.6560156872586941
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.272034230336593,
+    "ci": [
+     -0.3139614804309693,
+     0.8710732786543022
+    ],
+    "per_seed": [
+     0.34,
+     -0.03,
+     0.86,
+     0.83,
+     -0.66,
+     -1.13,
+     1.55,
+     0.42,
+     -0.3,
+     0.82
+    ],
+    "seeds_better_than_CAR": 4,
+    "per_seed_sd": 0.8082348564293916
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 0.581921060136037,
+    "ci": [
+     0.11025974647671244,
+     1.1581569386488173
+    ],
+    "per_seed": [
+     1.28,
+     1.37,
+     1.38,
+     0.56,
+     2.61,
+     0.7,
+     1.31,
+     0.1,
+     -0.31,
+     -0.08,
+     0.34,
+     -0.03,
+     0.86,
+     0.83,
+     -0.66,
+     -1.13,
+     1.55,
+     0.42,
+     -0.3,
+     0.82
+    ],
+    "seeds_better_than_CAR": 6,
+    "per_seed_sd": 0.8800078261946979
+   }
+  },
+  "nb": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 1.7529402876557354,
+    "ci": [
+     0.39569563709848876,
+     3.322199341299722
+    ],
+    "per_seed": [
+     1.43,
+     1.36,
+     1.36,
+     2.59,
+     2.04
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.5471405867559103
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 1.4521836894091589,
+    "ci": [
+     0.7305703268262465,
+     2.16816125858064
+    ],
+    "per_seed": [
+     1.2,
+     1.99,
+     0.29,
+     1.88,
+     0.58,
+     1.08,
+     2.54,
+     -0.12,
+     2.99,
+     2.07
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.00937723819891
+   },
+   "all": {
+    "n_seeds": 15,
+    "rel": 1.5521354229288908,
+    "ci": [
+     0.8816772582832455,
+     2.294503663431584
+    ],
+    "per_seed": [
+     1.43,
+     1.36,
+     1.36,
+     2.59,
+     2.04,
+     1.2,
+     1.99,
+     0.29,
+     1.88,
+     0.58,
+     1.08,
+     2.54,
+     -0.12,
+     2.99,
+     2.07
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 0.8732169524313975
+   }
+  },
+  "HET": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 1.56408927745475,
+    "ci": [
+     0.01008666764113376,
+     3.1949379640695383
+    ],
+    "per_seed": [
+     3.31,
+     0.31,
+     -0.51,
+     1.28,
+     3.47
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.7763188683742603
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 1.896508662978147,
+    "ci": [
+     0.17315323461435217,
+     3.8329724377661596
+    ],
+    "per_seed": [
+     2.61,
+     -0.47,
+     1.97,
+     4.91,
+     0.49
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 2.0698414043482267
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 2.0028958773260497,
+    "ci": [
+     1.1075768948447506,
+     2.9099062153187356
+    ],
+    "per_seed": [
+     3.16,
+     0.85,
+     1.69,
+     3.01,
+     1.79,
+     3.9,
+     1.47,
+     2.47,
+     0.7,
+     1.0
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 1.087179874812654
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 1.8669207269584653,
+    "ci": [
+     1.0183089733993418,
+     2.7388286571944627
+    ],
+    "per_seed": [
+     3.31,
+     0.31,
+     -0.51,
+     1.28,
+     3.47,
+     2.61,
+     -0.47,
+     1.97,
+     4.91,
+     0.49,
+     3.16,
+     0.85,
+     1.69,
+     3.01,
+     1.79,
+     3.9,
+     1.47,
+     2.47,
+     0.7,
+     1.0
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.4693787307720976
+   }
+  }
+ },
+ "JL_odd": {
+  "OU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": -0.6014721728623718,
+    "ci": [
+     -1.1113008459554001,
+     0.03917245753251902
+    ],
+    "per_seed": [
+     -0.99,
+     -0.53,
+     -1.04,
+     0.39,
+     -0.84
+    ],
+    "seeds_better_than_CAR": 4,
+    "per_seed_sd": 0.5897779045668048
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": -0.42110160446388045,
+    "ci": [
+     -1.0831524127376473,
+     0.20054632095571887
+    ],
+    "per_seed": [
+     -1.35,
+     0.07,
+     0.03,
+     -0.44,
+     -0.41
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 0.5722721973591338
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": -0.07526275813082295,
+    "ci": [
+     -0.5183908486393037,
+     0.3692255893089928
+    ],
+    "per_seed": [
+     0.25,
+     -0.86,
+     0.47,
+     0.18,
+     -0.42,
+     0.01,
+     -0.7,
+     -0.08,
+     1.08,
+     -0.7
+    ],
+    "seeds_better_than_CAR": 5,
+    "per_seed_sd": 0.6069814041660047
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": -0.29400237604204627,
+    "ci": [
+     -0.5971154528306705,
+     0.02922138468090222
+    ],
+    "per_seed": [
+     -0.99,
+     -0.53,
+     -1.04,
+     0.39,
+     -0.84,
+     -1.35,
+     0.07,
+     0.03,
+     -0.44,
+     -0.41,
+     0.25,
+     -0.86,
+     0.47,
+     0.18,
+     -0.42,
+     0.01,
+     -0.7,
+     -0.08,
+     1.08,
+     -0.7
+    ],
+    "seeds_better_than_CAR": 12,
+    "per_seed_sd": 0.6086541548524729
+   }
+  },
+  "noU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": -0.30748152641922877,
+    "ci": [
+     -1.2463325477068075,
+     0.6368171957539547
+    ],
+    "per_seed": [
+     -1.11,
+     0.62,
+     0.07,
+     -1.28,
+     0.18
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.8411876523861561
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 0.18571816311971912,
+    "ci": [
+     -0.2206482615087918,
+     0.6477228468636465
+    ],
+    "per_seed": [
+     -0.08,
+     0.22,
+     0.54,
+     -0.07,
+     0.32
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.26455278958708667
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": -0.17691389154287362,
+    "ci": [
+     -0.781671393990695,
+     0.3282750647890844
+    ],
+    "per_seed": [
+     0.38,
+     -0.01,
+     -2.14,
+     0.94,
+     -0.43,
+     -0.19,
+     0.33,
+     -0.29,
+     -0.83,
+     0.48
+    ],
+    "seeds_better_than_CAR": 6,
+    "per_seed_sd": 0.858893277256342
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": -0.11877649347245,
+    "ci": [
+     -0.5422612798872306,
+     0.25074101333337895
+    ],
+    "per_seed": [
+     -1.11,
+     0.62,
+     0.07,
+     -1.28,
+     0.18,
+     -0.08,
+     0.22,
+     0.54,
+     -0.07,
+     0.32,
+     0.38,
+     -0.01,
+     -2.14,
+     0.94,
+     -0.43,
+     -0.19,
+     0.33,
+     -0.29,
+     -0.83,
+     0.48
+    ],
+    "seeds_better_than_CAR": 10,
+    "per_seed_sd": 0.7406705433257408
+   }
+  },
+  "nb": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.1677650095797123,
+    "ci": [
+     -0.7845208374512441,
+     1.2270061667731031
+    ],
+    "per_seed": [
+     -0.35,
+     0.34,
+     -0.47,
+     0.2,
+     1.14
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.6442079941041836
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 1.5735888012580856,
+    "ci": [
+     0.9447026112854717,
+     2.185535761796249
+    ],
+    "per_seed": [
+     0.28,
+     0.38,
+     1.43,
+     2.94,
+     1.75,
+     1.84,
+     2.02,
+     0.58,
+     2.23,
+     2.29
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.8968436105727166
+   },
+   "all": {
+    "n_seeds": 15,
+    "rel": 1.1027958768220492,
+    "ci": [
+     0.4382181441299987,
+     1.7904871441410284
+    ],
+    "per_seed": [
+     -0.35,
+     0.34,
+     -0.47,
+     0.2,
+     1.14,
+     0.28,
+     0.38,
+     1.43,
+     2.94,
+     1.75,
+     1.84,
+     2.02,
+     0.58,
+     2.23,
+     2.29
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.0517676641481346
+   }
+  },
+  "HET": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.917061347168513,
+    "ci": [
+     -0.32541501116465393,
+     2.3136638557659537
+    ],
+    "per_seed": [
+     2.09,
+     0.71,
+     -0.98,
+     0.65,
+     2.12
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.278659765016482
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 1.2309823579881307,
+    "ci": [
+     0.0644997802627312,
+     2.358980720113243
+    ],
+    "per_seed": [
+     1.12,
+     -0.36,
+     1.67,
+     2.55,
+     1.17
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.0561490806553833
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 1.7739566246540717,
+    "ci": [
+     1.0232651907201902,
+     2.5932411294692996
+    ],
+    "per_seed": [
+     1.06,
+     0.46,
+     1.56,
+     1.92,
+     1.06,
+     2.94,
+     2.27,
+     2.18,
+     1.4,
+     2.9
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.8178737317101702
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 1.422818065391529,
+    "ci": [
+     0.7204350799787756,
+     2.126442900255392
+    ],
+    "per_seed": [
+     2.09,
+     0.71,
+     -0.98,
+     0.65,
+     2.12,
+     1.12,
+     -0.36,
+     1.67,
+     2.55,
+     1.17,
+     1.06,
+     0.46,
+     1.56,
+     1.92,
+     1.06,
+     2.94,
+     2.27,
+     2.18,
+     1.4,
+     2.9
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.018553736225393
+   }
+  }
+ },
+ "FJ_even": {
+  "OU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.28016540882294105,
+    "ci": [
+     -1.369674869030834,
+     1.77366321604473
+    ],
+    "per_seed": [
+     -2.53,
+     1.98,
+     -0.78,
+     1.34,
+     1.48
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.9029058531523004
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": -0.3424136009959833,
+    "ci": [
+     -1.0260678874057354,
+     0.5129911140291731
+    ],
+    "per_seed": [
+     -0.71,
+     0.15,
+     -0.3,
+     0.09,
+     -0.94
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 0.4824131510586372
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.23386507425222636,
+    "ci": [
+     -0.47904569158474797,
+     1.0674058998070148
+    ],
+    "per_seed": [
+     0.5,
+     0.53,
+     -1.01,
+     0.97,
+     0.54,
+     1.02,
+     -0.94,
+     -0.55,
+     2.52,
+     -1.24
+    ],
+    "seeds_better_than_CAR": 4,
+    "per_seed_sd": 1.1736951625117704
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 0.10082855411599478,
+    "ci": [
+     -0.5128555893274594,
+     0.7632439551959496
+    ],
+    "per_seed": [
+     -2.53,
+     1.98,
+     -0.78,
+     1.34,
+     1.48,
+     -0.71,
+     0.15,
+     -0.3,
+     0.09,
+     -0.94,
+     0.5,
+     0.53,
+     -1.01,
+     0.97,
+     0.54,
+     1.02,
+     -0.94,
+     -0.55,
+     2.52,
+     -1.24
+    ],
+    "seeds_better_than_CAR": 9,
+    "per_seed_sd": 1.2390628888759958
+   }
+  },
+  "noU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.09679265097908285,
+    "ci": [
+     -1.550552140628383,
+     1.4923684309249976
+    ],
+    "per_seed": [
+     -2.97,
+     1.89,
+     -0.21,
+     0.81,
+     1.06
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.8800860672437885
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": -0.4110236298204617,
+    "ci": [
+     -1.2990536824358605,
+     0.45680482548306134
+    ],
+    "per_seed": [
+     0.1,
+     -0.4,
+     -0.94,
+     1.03,
+     -1.84
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 1.0790291990428982
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.016850022028558342,
+    "ci": [
+     -0.6173169918707607,
+     0.6544186552958955
+    ],
+    "per_seed": [
+     -0.1,
+     0.67,
+     -0.39,
+     1.51,
+     -0.32,
+     1.11,
+     -1.91,
+     -0.21,
+     -0.31,
+     0.15
+    ],
+    "seeds_better_than_CAR": 6,
+    "per_seed_sd": 0.9458430156586186
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": -0.070574489794617,
+    "ci": [
+     -0.6209373120433664,
+     0.46757639771763393
+    ],
+    "per_seed": [
+     -2.97,
+     1.89,
+     -0.21,
+     0.81,
+     1.06,
+     0.1,
+     -0.4,
+     -0.94,
+     1.03,
+     -1.84,
+     -0.1,
+     0.67,
+     -0.39,
+     1.51,
+     -0.32,
+     1.11,
+     -1.91,
+     -0.21,
+     -0.31,
+     0.15
+    ],
+    "seeds_better_than_CAR": 11,
+    "per_seed_sd": 1.2067012626031057
+   }
+  },
+  "nb": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 3.2905832633863374,
+    "ci": [
+     1.8162365338066366,
+     4.592727667655465
+    ],
+    "per_seed": [
+     0.8,
+     2.95,
+     4.35,
+     3.29,
+     5.12
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 1.6415869954659603
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 2.3331823013914565,
+    "ci": [
+     1.5064072926533434,
+     3.077863707186667
+    ],
+    "per_seed": [
+     3.07,
+     1.61,
+     1.92,
+     3.96,
+     2.66,
+     3.22,
+     1.86,
+     -0.21,
+     2.31,
+     2.98
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.1488449601038395
+   },
+   "all": {
+    "n_seeds": 15,
+    "rel": 2.6515824160565193,
+    "ci": [
+     1.8942007540433399,
+     3.423178600756504
+    ],
+    "per_seed": [
+     0.8,
+     2.95,
+     4.35,
+     3.29,
+     5.12,
+     3.07,
+     1.61,
+     1.92,
+     3.96,
+     2.66,
+     3.22,
+     1.86,
+     -0.21,
+     2.31,
+     2.98
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.3560362654374105
+   }
+  },
+  "HET": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 2.0278252054504176,
+    "ci": [
+     0.7608587943269074,
+     3.1099456268127583
+    ],
+    "per_seed": [
+     -0.01,
+     1.97,
+     2.66,
+     2.6,
+     2.98
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.2034423895549489
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 1.3296529999544004,
+    "ci": [
+     0.5281490481018497,
+     2.271349504693921
+    ],
+    "per_seed": [
+     2.15,
+     1.34,
+     0.81,
+     0.78,
+     1.57
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.572832103273849
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 2.5120533612440488,
+    "ci": [
+     1.6327689553183156,
+     3.44249178609631
+    ],
+    "per_seed": [
+     1.28,
+     3.07,
+     1.5,
+     1.59,
+     2.28,
+     2.28,
+     1.42,
+     4.11,
+     4.2,
+     3.41
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 1.1160635837846928
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 2.0947849157591403,
+    "ci": [
+     1.4109939535664218,
+     2.824684831022479
+    ],
+    "per_seed": [
+     -0.01,
+     1.97,
+     2.66,
+     2.6,
+     2.98,
+     2.15,
+     1.34,
+     0.81,
+     0.78,
+     1.57,
+     1.28,
+     3.07,
+     1.5,
+     1.59,
+     2.28,
+     2.28,
+     1.42,
+     4.11,
+     4.2,
+     3.41
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.1006660980585061
+   }
+  }
+ },
+ "FJ_odd": {
+  "OU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.27851064500858946,
+    "ci": [
+     -0.5275947478027756,
+     1.0811451585508394
+    ],
+    "per_seed": [
+     -0.08,
+     0.53,
+     -0.79,
+     1.49,
+     0.26
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.8338136719010563
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 0.33119926588662807,
+    "ci": [
+     -0.7170803196528219,
+     1.2743905946309713
+    ],
+    "per_seed": [
+     -1.33,
+     1.32,
+     1.21,
+     -0.18,
+     0.66
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.1043453485733652
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.6162705789469314,
+    "ci": [
+     -0.1684426769883951,
+     1.672079779220037
+    ],
+    "per_seed": [
+     0.7,
+     0.11,
+     0.06,
+     2.04,
+     3.99,
+     0.23,
+     -0.8,
+     -0.62,
+     0.32,
+     0.25
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 1.4102194390825984
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 0.461403801660043,
+    "ci": [
+     -0.09826643677360386,
+     1.079991873347017
+    ],
+    "per_seed": [
+     -0.08,
+     0.53,
+     -0.79,
+     1.49,
+     0.26,
+     -1.33,
+     1.32,
+     1.21,
+     -0.18,
+     0.66,
+     0.7,
+     0.11,
+     0.06,
+     2.04,
+     3.99,
+     0.23,
+     -0.8,
+     -0.62,
+     0.32,
+     0.25
+    ],
+    "seeds_better_than_CAR": 6,
+    "per_seed_sd": 1.1715124894243478
+   }
+  },
+  "noU": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 0.2759282127710039,
+    "ci": [
+     -0.2341914287170005,
+     0.865522099636204
+    ],
+    "per_seed": [
+     -0.41,
+     -0.16,
+     0.46,
+     0.51,
+     0.99
+    ],
+    "seeds_better_than_CAR": 2,
+    "per_seed_sd": 0.5610366374247885
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": 0.40094921886582036,
+    "ci": [
+     -0.8674626751039096,
+     2.0736591488044795
+    ],
+    "per_seed": [
+     -1.21,
+     -0.38,
+     3.61,
+     -0.51,
+     0.6
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 1.8962760237825538
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.19742873228116853,
+    "ci": [
+     -0.633670829810636,
+     0.937163310073432
+    ],
+    "per_seed": [
+     1.29,
+     -0.1,
+     0.97,
+     0.58,
+     1.93,
+     0.22,
+     0.64,
+     -2.55,
+     -1.44,
+     0.56
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 1.3152566963727612
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 0.2679302658860072,
+    "ci": [
+     -0.2932671105022133,
+     0.8556403779068689
+    ],
+    "per_seed": [
+     -0.41,
+     -0.16,
+     0.46,
+     0.51,
+     0.99,
+     -1.21,
+     -0.38,
+     3.61,
+     -0.51,
+     0.6,
+     1.29,
+     -0.1,
+     0.97,
+     0.58,
+     1.93,
+     0.22,
+     0.64,
+     -2.55,
+     -1.44,
+     0.56
+    ],
+    "seeds_better_than_CAR": 8,
+    "per_seed_sd": 1.2847076817301761
+   }
+  },
+  "nb": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 2.630518699734652,
+    "ci": [
+     1.8608274360279915,
+     3.520855758712902
+    ],
+    "per_seed": [
+     1.9,
+     2.03,
+     3.91,
+     2.62,
+     2.69
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.7968276371423654
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 2.4941386857141756,
+    "ci": [
+     1.5610480618134281,
+     3.3073982516910325
+    ],
+    "per_seed": [
+     2.85,
+     2.07,
+     4.33,
+     2.69,
+     3.0,
+     2.78,
+     3.19,
+     -0.79,
+     2.11,
+     2.79
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.3136273364606788
+   },
+   "all": {
+    "n_seeds": 15,
+    "rel": 2.539014919850646,
+    "ci": [
+     1.8283706010147627,
+     3.220276817877651
+    ],
+    "per_seed": [
+     1.9,
+     2.03,
+     3.91,
+     2.62,
+     2.69,
+     2.85,
+     2.07,
+     4.33,
+     2.69,
+     3.0,
+     2.78,
+     3.19,
+     -0.79,
+     2.11,
+     2.79
+    ],
+    "seeds_better_than_CAR": 1,
+    "per_seed_sd": 1.1378155953790756
+   }
+  },
+  "HET": {
+   "set1": {
+    "n_seeds": 5,
+    "rel": 2.02517469115151,
+    "ci": [
+     1.0725750484429415,
+     3.1114294523563975
+    ],
+    "per_seed": [
+     1.39,
+     1.76,
+     3.51,
+     1.25,
+     2.21
+    ],
+    "seeds_better_than_CAR": 0,
+    "per_seed_sd": 0.9102225692092292
+   },
+   "set2": {
+    "n_seeds": 5,
+    "rel": -0.8239904880910864,
+    "ci": [
+     -2.3986879078443146,
+     0.8680858268493784
+    ],
+    "per_seed": [
+     -2.21,
+     -2.89,
+     0.92,
+     -1.1,
+     1.28
+    ],
+    "seeds_better_than_CAR": 3,
+    "per_seed_sd": 1.8523760473880253
+   },
+   "set3": {
+    "n_seeds": 10,
+    "rel": 0.14125509956985915,
+    "ci": [
+     -0.910955529148538,
+     1.2140764832266049
+    ],
+    "per_seed": [
+     -0.39,
+     -0.69,
+     0.63,
+     -0.3,
+     1.04,
+     3.4,
+     -1.77,
+     -1.68,
+     1.85,
+     -0.65
+    ],
+    "seeds_better_than_CAR": 6,
+    "per_seed_sd": 1.610671621199321
+   },
+   "all": {
+    "n_seeds": 20,
+    "rel": 0.3626582399514078,
+    "ci": [
+     -0.5803848359432379,
+     1.275621452121172
+    ],
+    "per_seed": [
+     1.39,
+     1.76,
+     3.51,
+     1.25,
+     2.21,
+     -2.21,
+     -2.89,
+     0.92,
+     -1.1,
+     1.28,
+     -0.39,
+     -0.69,
+     0.63,
+     -0.3,
+     1.04,
+     3.4,
+     -1.77,
+     -1.68,
+     1.85,
+     -0.65
+    ],
+    "seeds_better_than_CAR": 9,
+    "per_seed_sd": 1.797742615256822
+   }
+  }
+ }
+}
+===== END FILE =====
+
+===== BEGIN FILE project/runs/alignment_error_diagnostic_20261120/output_summary/pool20c.json =====
+SHA256: ef71a9a89e8232cae81e27cd4e5fa4108aaafe2b9fc6f2b4a92f5ef72d79ce35
+BYTES: 20223
+
+{
+ "noU": {
+  "n_seeds": 20,
+  "JL_even": {
+   "CRPS": {
+    "rel": 0.581921060136037,
+    "ci": [
+     0.11165669465622419,
+     1.1358617869600192
+    ],
+    "p_gt_0p1": 0.978
+   },
+   "MAE": {
+    "rel": 0.5060595787157673,
+    "ci": [
+     0.005992652890902672,
+     1.110561286502668
+    ],
+    "p_gt_0p1": 0.9365
+   },
+   "RMSE": {
+    "rel": 0.4948481726962717,
+    "ci": [
+     0.015056203446881524,
+     1.1230137108835738
+    ],
+    "p_gt_0p1": 0.936
+   },
+   "ES": {
+    "rel": 0.5681912719232018,
+    "ci": [
+     0.13145441401964497,
+     1.102113320639542
+    ],
+    "p_gt_0p1": 0.9835
+   },
+   "VS": {
+    "rel": 0.6909482053538696,
+    "ci": [
+     0.20209387536990087,
+     1.2395816140110762
+    ],
+    "p_gt_0p1": 0.991
+   },
+   "IS50": {
+    "rel": 0.5043345614755168,
+    "ci": [
+     0.03166687788303146,
+     1.0574656370649853
+    ],
+    "p_gt_0p1": 0.953
+   },
+   "IS80": {
+    "rel": 0.833096319396498,
+    "ci": [
+     0.30471256745305986,
+     1.41773861995935
+    ],
+    "p_gt_0p1": 0.9965
+   },
+   "IS90": {
+    "rel": 1.2245460326202995,
+    "ci": [
+     0.4302899748180472,
+     2.0188297688394297
+    ],
+    "p_gt_0p1": 0.998
+   },
+   "ACE": {
+    "rel": 4.694460611414963,
+    "ci": [
+     -11.918621341236427,
+     23.71357488951176
+    ],
+    "p_gt_0p1": 0.7065
+   },
+   "day_CRPS": {
+    "rel": 1.6831732585304682,
+    "ci": [
+     0.38159600471194266,
+     3.3065443559241534
+    ],
+    "p_gt_0p1": 0.9915
+   }
+  },
+  "JL_odd": {
+   "CRPS": {
+    "rel": -0.11877649347245,
+    "ci": [
+     -0.49355444381380537,
+     0.2573624763764624
+    ],
+    "p_gt_0p1": 0.1175
+   },
+   "MAE": {
+    "rel": -0.21147409959973995,
+    "ci": [
+     -0.6114839945055889,
+     0.19893188104968798
+    ],
+    "p_gt_0p1": 0.0655
+   },
+   "RMSE": {
+    "rel": -0.15254804855904247,
+    "ci": [
+     -0.5138259640612841,
+     0.23980115515495046
+    ],
+    "p_gt_0p1": 0.0995
+   },
+   "ES": {
+    "rel": -0.0053143480649220365,
+    "ci": [
+     -0.34550858660427786,
+     0.367524648413283
+    ],
+    "p_gt_0p1": 0.269
+   },
+   "VS": {
+    "rel": 0.3358067270686327,
+    "ci": [
+     -0.12502630740713422,
+     0.8656481306379811
+    ],
+    "p_gt_0p1": 0.831
+   },
+   "IS50": {
+    "rel": -0.1466241436072102,
+    "ci": [
+     -0.5230355343898813,
+     0.2373878720554001
+    ],
+    "p_gt_0p1": 0.095
+   },
+   "IS80": {
+    "rel": 0.13720153203966579,
+    "ci": [
+     -0.3104673862230159,
+     0.5780604761236728
+    ],
+    "p_gt_0p1": 0.585
+   },
+   "IS90": {
+    "rel": 0.4039527249851238,
+    "ci": [
+     -0.23515331439755705,
+     1.0683259502876896
+    ],
+    "p_gt_0p1": 0.8275
+   },
+   "ACE": {
+    "rel": -13.209249455961814,
+    "ci": [
+     -28.373154575042097,
+     4.202075213013541
+    ],
+    "p_gt_0p1": 0.067
+   },
+   "day_CRPS": {
+    "rel": -0.12504306877834104,
+    "ci": [
+     -1.2357279571647828,
+     0.9671678025751661
+    ],
+    "p_gt_0p1": 0.349
+   }
+  },
+  "FJ_even": {
+   "CRPS": {
+    "rel": -0.070574489794617,
+    "ci": [
+     -0.6295459307000697,
+     0.49544265116379144
+    ],
+    "p_gt_0p1": 0.301
+   },
+   "MAE": {
+    "rel": -0.03525448077319471,
+    "ci": [
+     -0.5691517259817225,
+     0.4987697756883935
+    ],
+    "p_gt_0p1": 0.3155
+   },
+   "RMSE": {
+    "rel": -0.037957925785092606,
+    "ci": [
+     -0.5841084672995286,
+     0.5047849474667452
+    ],
+    "p_gt_0p1": 0.3115
+   },
+   "ES": {
+    "rel": -0.04559501962952961,
+    "ci": [
+     -0.5905052436061742,
+     0.4993562246266814
+    ],
+    "p_gt_0p1": 0.316
+   },
+   "VS": {
+    "rel": 0.41799625046505806,
+    "ci": [
+     -0.28129298687099763,
+     1.136218580813495
+    ],
+    "p_gt_0p1": 0.8235
+   },
+   "IS50": {
+    "rel": -0.030863893594390568,
+    "ci": [
+     -0.5723993126629651,
+     0.5199555180115317
+    ],
+    "p_gt_0p1": 0.3435
+   },
+   "IS80": {
+    "rel": -0.10374239316051082,
+    "ci": [
+     -0.7933801303340826,
+     0.6267693910639396
+    ],
+    "p_gt_0p1": 0.308
+   },
+   "IS90": {
+    "rel": -0.3079371462796687,
+    "ci": [
+     -1.2633419916831072,
+     0.7686568575127639
+    ],
+    "p_gt_0p1": 0.2405
+   },
+   "ACE": {
+    "rel": 3.8143710455922353,
+    "ci": [
+     -5.681383934166692,
+     14.410471359065415
+    ],
+    "p_gt_0p1": 0.7745
+   },
+   "day_CRPS": {
+    "rel": 0.10126504959067084,
+    "ci": [
+     -1.334602676203909,
+     1.504312988365596
+    ],
+    "p_gt_0p1": 0.5095
+   }
+  },
+  "FJ_odd": {
+   "CRPS": {
+    "rel": 0.2679302658860072,
+    "ci": [
+     -0.3425355866856655,
+     0.8714912854501968
+    ],
+    "p_gt_0p1": 0.721
+   },
+   "MAE": {
+    "rel": 0.3082921455382248,
+    "ci": [
+     -0.2773670076073556,
+     0.9422694582974791
+    ],
+    "p_gt_0p1": 0.7525
+   },
+   "RMSE": {
+    "rel": 0.3561134896865825,
+    "ci": [
+     -0.13401284466650593,
+     0.8499244552525917
+    ],
+    "p_gt_0p1": 0.8525
+   },
+   "ES": {
+    "rel": 0.28298502694854566,
+    "ci": [
+     -0.24825682839270308,
+     0.7982607708762075
+    ],
+    "p_gt_0p1": 0.7755
+   },
+   "VS": {
+    "rel": 0.18084280854309132,
+    "ci": [
+     -0.35081051225153537,
+     0.6567039712902881
+    ],
+    "p_gt_0p1": 0.6535
+   },
+   "IS50": {
+    "rel": 0.2838777387761837,
+    "ci": [
+     -0.3050023589431852,
+     0.8800312937078678
+    ],
+    "p_gt_0p1": 0.7465
+   },
+   "IS80": {
+    "rel": 0.19651514153959937,
+    "ci": [
+     -0.4492152989571993,
+     0.8284711910146946
+    ],
+    "p_gt_0p1": 0.625
+   },
+   "IS90": {
+    "rel": 0.06538034430971784,
+    "ci": [
+     -0.8171323129620436,
+     0.8926288396229183
+    ],
+    "p_gt_0p1": 0.495
+   },
+   "ACE": {
+    "rel": 7.530186218692547,
+    "ci": [
+     -5.226386834976661,
+     22.971332688210172
+    ],
+    "p_gt_0p1": 0.8585
+   },
+   "day_CRPS": {
+    "rel": 1.055432966602643,
+    "ci": [
+     -0.18166701281156578,
+     2.3984138051870216
+    ],
+    "p_gt_0p1": 0.936
+   }
+  },
+  "avg4": {
+   "CRPS": {
+    "rel": 0.1651250856887443,
+    "ci": [
+     -0.1034839397165295,
+     0.45153380530147763
+    ],
+    "p_gt_0p1": 0.6895
+   },
+   "MAE": {
+    "rel": 0.14190578597026438,
+    "ci": [
+     -0.12164871631703551,
+     0.4335981315821383
+    ],
+    "p_gt_0p1": 0.614
+   },
+   "RMSE": {
+    "rel": 0.16511392200967978,
+    "ci": [
+     -0.07718197371096441,
+     0.44357686473585584
+    ],
+    "p_gt_0p1": 0.689
+   },
+   "ES": {
+    "rel": 0.20006673279432396,
+    "ci": [
+     -0.04235126301115777,
+     0.4674191723867011
+    ],
+    "p_gt_0p1": 0.786
+   },
+   "VS": {
+    "rel": 0.4063984978576629,
+    "ci": [
+     0.0927868651927087,
+     0.7510319896630775
+    ],
+    "p_gt_0p1": 0.9725
+   },
+   "IS50": {
+    "rel": 0.15268106576252494,
+    "ci": [
+     -0.10894944745434273,
+     0.43216244062543047
+    ],
+    "p_gt_0p1": 0.651
+   },
+   "IS80": {
+    "rel": 0.2657676499538131,
+    "ci": [
+     -0.10543204195635543,
+     0.6344179690472967
+    ],
+    "p_gt_0p1": 0.818
+   },
+   "IS90": {
+    "rel": 0.3464854889088681,
+    "ci": [
+     -0.2388080862225187,
+     0.9332100700542022
+    ],
+    "p_gt_0p1": 0.8045
+   },
+   "ACE": {
+    "rel": 0.7074421049344832,
+    "ci": [
+     -8.506396039429733,
+     11.198394516172096
+    ],
+    "p_gt_0p1": 0.5735
+   },
+   "day_CRPS": {
+    "rel": 0.6787070514863602,
+    "ci": [
+     0.06800464440021145,
+     1.3583011321261105
+    ],
+    "p_gt_0p1": 0.9675
+   }
+  },
+  "avg_even": {
+   "CRPS": {
+    "rel": 0.25567328517071,
+    "ci": [
+     -0.10087220423536464,
+     0.6320805288444175
+    ],
+    "p_gt_0p1": 0.799
+   },
+   "MAE": {
+    "rel": 0.23540254897128632,
+    "ci": [
+     -0.13475249852122104,
+     0.6567361382831239
+    ],
+    "p_gt_0p1": 0.7515
+   },
+   "RMSE": {
+    "rel": 0.22844512345558954,
+    "ci": [
+     -0.13392904969148314,
+     0.6359343464687567
+    ],
+    "p_gt_0p1": 0.737
+   },
+   "ES": {
+    "rel": 0.2612981261468361,
+    "ci": [
+     -0.07086849516903415,
+     0.639181612190918
+    ],
+    "p_gt_0p1": 0.818
+   },
+   "VS": {
+    "rel": 0.5544722279094638,
+    "ci": [
+     0.11434059542547517,
+     1.0168283362569575
+    ],
+    "p_gt_0p1": 0.978
+   },
+   "IS50": {
+    "rel": 0.23673533394056312,
+    "ci": [
+     -0.10922574734603395,
+     0.6174379875136512
+    ],
+    "p_gt_0p1": 0.772
+   },
+   "IS80": {
+    "rel": 0.3646769631179936,
+    "ci": [
+     -0.09048263314321181,
+     0.8297221327918343
+    ],
+    "p_gt_0p1": 0.87
+   },
+   "IS90": {
+    "rel": 0.4583044431703154,
+    "ci": [
+     -0.21532324321572302,
+     1.1644432590531562
+    ],
+    "p_gt_0p1": 0.85
+   },
+   "ACE": {
+    "rel": 4.2544158285036,
+    "ci": [
+     -5.136853850647598,
+     14.979813165460524
+    ],
+    "p_gt_0p1": 0.8025
+   },
+   "day_CRPS": {
+    "rel": 0.8922191540605695,
+    "ci": [
+     -0.0031555381468197025,
+     1.9359282746767688
+    ],
+    "p_gt_0p1": 0.953
+   }
+  },
+  "avg_odd": {
+   "CRPS": {
+    "rel": 0.0745768862067786,
+    "ci": [
+     -0.28434720485907866,
+     0.4409696492213195
+    ],
+    "p_gt_0p1": 0.447
+   },
+   "MAE": {
+    "rel": 0.04840902296924243,
+    "ci": [
+     -0.3086754502546088,
+     0.43493838013943215
+    ],
+    "p_gt_0p1": 0.395
+   },
+   "RMSE": {
+    "rel": 0.10178272056377002,
+    "ci": [
+     -0.21156203282965927,
+     0.4384120464138179
+    ],
+    "p_gt_0p1": 0.505
+   },
+   "ES": {
+    "rel": 0.1388353394418118,
+    "ci": [
+     -0.17899954838607915,
+     0.4673480158918993
+    ],
+    "p_gt_0p1": 0.595
+   },
+   "VS": {
+    "rel": 0.258324767805862,
+    "ci": [
+     -0.0770091502094665,
+     0.5945085410029756
+    ],
+    "p_gt_0p1": 0.8335
+   },
+   "IS50": {
+    "rel": 0.06862679758448675,
+    "ci": [
+     -0.2685652736417053,
+     0.4295678132538378
+    ],
+    "p_gt_0p1": 0.429
+   },
+   "IS80": {
+    "rel": 0.16685833678963258,
+    "ci": [
+     -0.25787402888581845,
+     0.5908360519659682
+    ],
+    "p_gt_0p1": 0.6345
+   },
+   "IS90": {
+    "rel": 0.23466653464742082,
+    "ci": [
+     -0.37481672418035683,
+     0.8487710716682957
+    ],
+    "p_gt_0p1": 0.675
+   },
+   "ACE": {
+    "rel": -2.8395316186346333,
+    "ci": [
+     -12.85821608729509,
+     8.668421445284737
+    ],
+    "p_gt_0p1": 0.32
+   },
+   "day_CRPS": {
+    "rel": 0.46519494891215096,
+    "ci": [
+     -0.3219558267975259,
+     1.3469474034472937
+    ],
+    "p_gt_0p1": 0.81
+   }
+  }
+ },
+ "OU": {
+  "n_seeds": 20,
+  "JL_even": {
+   "CRPS": {
+    "rel": -0.03160987191209719,
+    "ci": [
+     -0.4642590038194841,
+     0.42008720320698884
+    ],
+    "p_gt_0p1": 0.267
+   },
+   "MAE": {
+    "rel": 0.08328098927663508,
+    "ci": [
+     -0.37410799875670614,
+     0.5815547870259318
+    ],
+    "p_gt_0p1": 0.45
+   },
+   "RMSE": {
+    "rel": -0.017917008961354508,
+    "ci": [
+     -0.43642739847033346,
+     0.3987910989134562
+    ],
+    "p_gt_0p1": 0.281
+   },
+   "ES": {
+    "rel": -0.06327844678242212,
+    "ci": [
+     -0.44807448934474275,
+     0.32004576051730776
+    ],
+    "p_gt_0p1": 0.189
+   },
+   "VS": {
+    "rel": -0.0855386190890095,
+    "ci": [
+     -0.4623728016792461,
+     0.25580114123845415
+    ],
+    "p_gt_0p1": 0.125
+   },
+   "IS50": {
+    "rel": -0.022014130801728538,
+    "ci": [
+     -0.46616254452345574,
+     0.4411200108861554
+    ],
+    "p_gt_0p1": 0.2955
+   },
+   "IS80": {
+    "rel": -0.2810213798384198,
+    "ci": [
+     -0.8055595902600299,
+     0.2530449620742172
+    ],
+    "p_gt_0p1": 0.0825
+   },
+   "IS90": {
+    "rel": -0.5329021638901921,
+    "ci": [
+     -1.2723737164897369,
+     0.204107540523534
+    ],
+    "p_gt_0p1": 0.045
+   },
+   "ACE": {
+    "rel": 41.335583780106624,
+    "ci": [
+     17.25800984701632,
+     68.38853158836982
+    ],
+    "p_gt_0p1": 0.9995
+   },
+   "day_CRPS": {
+    "rel": -0.11490350775917868,
+    "ci": [
+     -1.2486439291938158,
+     1.0443070387167872
+    ],
+    "p_gt_0p1": 0.36
+   }
+  },
+  "JL_odd": {
+   "CRPS": {
+    "rel": -0.29400237604204627,
+    "ci": [
+     -0.6197684533127553,
+     0.02734032763044177
+    ],
+    "p_gt_0p1": 0.0085
+   },
+   "MAE": {
+    "rel": -0.14398407314791806,
+    "ci": [
+     -0.4983754450096528,
+     0.23836596774977226
+    ],
+    "p_gt_0p1": 0.0945
+   },
+   "RMSE": {
+    "rel": -0.233826547891125,
+    "ci": [
+     -0.5749272337440489,
+     0.12259178359130754
+    ],
+    "p_gt_0p1": 0.032
+   },
+   "ES": {
+    "rel": -0.2620761116289172,
+    "ci": [
+     -0.5529835758322477,
+     0.03337040645994568
+    ],
+    "p_gt_0p1": 0.009
+   },
+   "VS": {
+    "rel": -0.36008798883524484,
+    "ci": [
+     -0.6586185945555775,
+     -0.06774200105499241
+    ],
+    "p_gt_0p1": 0.0015
+   },
+   "IS50": {
+    "rel": -0.2638225883600964,
+    "ci": [
+     -0.5758147437256014,
+     0.04727231497961132
+    ],
+    "p_gt_0p1": 0.014
+   },
+   "IS80": {
+    "rel": -0.576080179193017,
+    "ci": [
+     -0.952577996066781,
+     -0.20372841495915997
+    ],
+    "p_gt_0p1": 0.0005
+   },
+   "IS90": {
+    "rel": -0.960229721881567,
+    "ci": [
+     -1.5373012043839234,
+     -0.37155315606413836
+    ],
+    "p_gt_0p1": 0.0
+   },
+   "ACE": {
+    "rel": 47.44953436453099,
+    "ci": [
+     19.559965443361794,
+     80.85627814774175
+    ],
+    "p_gt_0p1": 0.9995
+   },
+   "day_CRPS": {
+    "rel": -0.4114232557212105,
+    "ci": [
+     -1.3118031376957517,
+     0.41846101697735505
+    ],
+    "p_gt_0p1": 0.117
+   }
+  },
+  "FJ_even": {
+   "CRPS": {
+    "rel": 0.10082855411599478,
+    "ci": [
+     -0.5639974564591412,
+     0.7436781273640929
+    ],
+    "p_gt_0p1": 0.4925
+   },
+   "MAE": {
+    "rel": 0.1735802626422034,
+    "ci": [
+     -0.5059743727156096,
+     0.8569220048726099
+    ],
+    "p_gt_0p1": 0.571
+   },
+   "RMSE": {
+    "rel": -0.23163029789740053,
+    "ci": [
+     -0.7436330533212365,
+     0.29883260061842953
+    ],
+    "p_gt_0p1": 0.101
+   },
+   "ES": {
+    "rel": -0.10267287381346968,
+    "ci": [
+     -0.6806731574275099,
+     0.47031468622014816
+    ],
+    "p_gt_0p1": 0.231
+   },
+   "VS": {
+    "rel": 0.25333049795510654,
+    "ci": [
+     -0.6510424835802078,
+     1.175756363179713
+    ],
+    "p_gt_0p1": 0.617
+   },
+   "IS50": {
+    "rel": 0.12177144919904848,
+    "ci": [
+     -0.5266610562345042,
+     0.7781013541155027
+    ],
+    "p_gt_0p1": 0.5195
+   },
+   "IS80": {
+    "rel": -0.02217192390648881,
+    "ci": [
+     -0.8021409846113045,
+     0.7374575942326809
+    ],
+    "p_gt_0p1": 0.363
+   },
+   "IS90": {
+    "rel": -0.18258644146924574,
+    "ci": [
+     -1.3381763796913464,
+     0.9128665647868232
+    ],
+    "p_gt_0p1": 0.3095
+   },
+   "ACE": {
+    "rel": -1.2510836812245074,
+    "ci": [
+     -13.437942063895798,
+     13.019398624175688
+    ],
+    "p_gt_0p1": 0.426
+   },
+   "day_CRPS": {
+    "rel": 0.3166694248163182,
+    "ci": [
+     -1.2739267959989422,
+     1.818570071992524
+    ],
+    "p_gt_0p1": 0.602
+   }
+  },
+  "FJ_odd": {
+   "CRPS": {
+    "rel": 0.461403801660043,
+    "ci": [
+     -0.10925254519026206,
+     1.108732652510562
+    ],
+    "p_gt_0p1": 0.8835
+   },
+   "MAE": {
+    "rel": 0.4629109572169332,
+    "ci": [
+     -0.10129084824720913,
+     1.1132870095836822
+    ],
+    "p_gt_0p1": 0.8845
+   },
+   "RMSE": {
+    "rel": 0.3506084560650713,
+    "ci": [
+     -0.15551127093884232,
+     0.8920533507159205
+    ],
+    "p_gt_0p1": 0.8185
+   },
+   "ES": {
+    "rel": 0.36134005453756224,
+    "ci": [
+     -0.12558798404962213,
+     0.8902273734974301
+    ],
+    "p_gt_0p1": 0.8425
+   },
+   "VS": {
+    "rel": 1.3159802691690592,
+    "ci": [
+     0.39309597639335725,
+     2.3858136371317373
+    ],
+    "p_gt_0p1": 0.9955
+   },
+   "IS50": {
+    "rel": 0.4761734510869253,
+    "ci": [
+     -0.09629754692850129,
+     1.1220768991867685
+    ],
+    "p_gt_0p1": 0.898
+   },
+   "IS80": {
+    "rel": 0.4663623941919104,
+    "ci": [
+     -0.20583029850711948,
+     1.183379521586808
+    ],
+    "p_gt_0p1": 0.8475
+   },
+   "IS90": {
+    "rel": 0.38751745085492395,
+    "ci": [
+     -0.5332184883172636,
+     1.3083751905855985
+    ],
+    "p_gt_0p1": 0.7275
+   },
+   "ACE": {
+    "rel": -5.80788231111995,
+    "ci": [
+     -19.368142743324302,
+     11.215556275813555
+    ],
+    "p_gt_0p1": 0.233
+   },
+   "day_CRPS": {
+    "rel": 0.928135042181788,
+    "ci": [
+     -0.3991913816847567,
+     2.3358972501934483
+    ],
+    "p_gt_0p1": 0.882
+   }
+  },
+  "avg4": {
+   "CRPS": {
+    "rel": 0.05915502695547359,
+    "ci": [
+     -0.2909378660984679,
+     0.40262596187400146
+    ],
+    "p_gt_0p1": 0.3975
+   },
+   "MAE": {
+    "rel": 0.1439470339969634,
+    "ci": [
+     -0.19249583293229233,
+     0.4812401163355903
+    ],
+    "p_gt_0p1": 0.572
+   },
+   "RMSE": {
+    "rel": -0.033191349671202186,
+    "ci": [
+     -0.3417930383514917,
+     0.26524169299366634
+    ],
+    "p_gt_0p1": 0.184
+   },
+   "ES": {
+    "rel": -0.016671844421811688,
+    "ci": [
+     -0.3313393968466642,
+     0.2844429011713083
+    ],
+    "p_gt_0p1": 0.2125
+   },
+   "VS": {
+    "rel": 0.28092103979997785,
+    "ci": [
+     -0.19859529663517247,
+     0.8001796530188808
+    ],
+    "p_gt_0p1": 0.759
+   },
+   "IS50": {
+    "rel": 0.07802704528103721,
+    "ci": [
+     -0.28272084517686613,
+     0.42466166716319836
+    ],
+    "p_gt_0p1": 0.4375
+   },
+   "IS80": {
+    "rel": -0.10322777218650381,
+    "ci": [
+     -0.5138343776673651,
+     0.3058429249246433
+    ],
+    "p_gt_0p1": 0.1495
+   },
+   "IS90": {
+    "rel": -0.3220502190965202,
+    "ci": [
+     -0.9023821814171169,
+     0.22636262075425984
+    ],
+    "p_gt_0p1": 0.074
+   },
+   "ACE": {
+    "rel": 20.431538038073285,
+    "ci": [
+     6.652398737840818,
+     36.46763054905242
+    ],
+    "p_gt_0p1": 0.998
+   },
+   "day_CRPS": {
+    "rel": 0.17961942587942925,
+    "ci": [
+     -0.6539482379135926,
+     0.9470288786015875
+    ],
+    "p_gt_0p1": 0.57
+   }
+  },
+  "avg_even": {
+   "CRPS": {
+    "rel": 0.0346093411019488,
+    "ci": [
+     -0.39873850427188023,
+     0.4749618164705606
+    ],
+    "p_gt_0p1": 0.358
+   },
+   "MAE": {
+    "rel": 0.12843062595941923,
+    "ci": [
+     -0.3064413602479085,
+     0.5783200759779134
+    ],
+    "p_gt_0p1": 0.5385
+   },
+   "RMSE": {
+    "rel": -0.12477365342937752,
+    "ci": [
+     -0.502375593017602,
+     0.2748937868315369
+    ],
+    "p_gt_0p1": 0.1185
+   },
+   "ES": {
+    "rel": -0.0829756602979459,
+    "ci": [
+     -0.4788935814902154,
+     0.3103488956411779
+    ],
+    "p_gt_0p1": 0.166
+   },
+   "VS": {
+    "rel": 0.08389593943304852,
+    "ci": [
+     -0.46425414004595417,
+     0.6198675303454162
+    ],
+    "p_gt_0p1": 0.457
+   },
+   "IS50": {
+    "rel": 0.04987865919865997,
+    "ci": [
+     -0.39147435549027026,
+     0.49430720064260364
+    ],
+    "p_gt_0p1": 0.387
+   },
+   "IS80": {
+    "rel": -0.1515966518724543,
+    "ci": [
+     -0.6693621226436229,
+     0.37030901488917395
+    ],
+    "p_gt_0p1": 0.158
+   },
+   "IS90": {
+    "rel": -0.3577443026797189,
+    "ci": [
+     -1.09054586163589,
+     0.35753548670626645
+    ],
+    "p_gt_0p1": 0.1025
+   },
+   "ACE": {
+    "rel": 20.04225004944106,
+    "ci": [
+     6.113951917489137,
+     34.70665640234359
+    ],
+    "p_gt_0p1": 0.9985
+   },
+   "day_CRPS": {
+    "rel": 0.10088295852856977,
+    "ci": [
+     -0.9330025482027383,
+     1.1446139941705353
+    ],
+    "p_gt_0p1": 0.476
+   }
+  },
+  "avg_odd": {
+   "CRPS": {
+    "rel": 0.08370071280899838,
+    "ci": [
+     -0.2957222972030708,
+     0.4704113901368853
+    ],
+    "p_gt_0p1": 0.4595
+   },
+   "MAE": {
+    "rel": 0.15946344203450757,
+    "ci": [
+     -0.21195386757843118,
+     0.5678807610852479
+    ],
+    "p_gt_0p1": 0.6145
+   },
+   "RMSE": {
+    "rel": 0.058390954086973146,
+    "ci": [
+     -0.30360780077722427,
+     0.40918124476956463
+    ],
+    "p_gt_0p1": 0.4075
+   },
+   "ES": {
+    "rel": 0.04963197145432252,
+    "ci": [
+     -0.28027654220835957,
+     0.3847417801530223
+    ],
+    "p_gt_0p1": 0.375
+   },
+   "VS": {
+    "rel": 0.4779461401669072,
+    "ci": [
+     -0.017514948521131918,
+     1.0682649783622273
+    ],
+    "p_gt_0p1": 0.918
+   },
+   "IS50": {
+    "rel": 0.10617543136341445,
+    "ci": [
+     -0.2620971574212064,
+     0.4815387228581771
+    ],
+    "p_gt_0p1": 0.5075
+   },
+   "IS80": {
+    "rel": -0.05485889250055331,
+    "ci": [
+     -0.4775749544605343,
+     0.3679989927858654
+    ],
+    "p_gt_0p1": 0.2275
+   },
+   "IS90": {
+    "rel": -0.2863561355133215,
+    "ci": [
+     -0.862650783508945,
+     0.2724859353665867
+    ],
+    "p_gt_0p1": 0.088
+   },
+   "ACE": {
+    "rel": 20.82082602670552,
+    "ci": [
+     6.252121732831176,
+     39.21269595542813
+    ],
+    "p_gt_0p1": 0.998
+   },
+   "day_CRPS": {
+    "rel": 0.25835589323028874,
+    "ci": [
+     -0.6824543031374687,
+     1.1894518767935987
+    ],
+    "p_gt_0p1": 0.63
+   }
+  }
+ }
+}
+===== END FILE =====

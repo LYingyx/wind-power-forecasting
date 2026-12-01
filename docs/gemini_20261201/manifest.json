@@ -3,20 +3,20 @@
   "status": "snapshot; both USTC online manuscripts synchronized and compiled",
   "attachments": {
     "00_GEMINI_SDE_WRITING_BRIEF_CN.txt": {
-      "bytes": 24190,
-      "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d",
+      "bytes": 25022,
+      "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11",
       "source": {
         "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-        "bytes": 24190,
-        "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d"
+        "bytes": 25022,
+        "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11"
       }
     }
   },
   "bundles": {
     "01_paper_and_evidence.txt": {
-      "bytes": 535026,
-      "sha256": "b9141532630a511e3cda78498005b561dfb054d2ffa572c7e195cd5c9fb692aa",
-      "source_count": 20
+      "bytes": 545303,
+      "sha256": "9c885e558270bb08738d9eb1259766d0ddaf497bdd7d79a97a59042b459bb97c",
+      "source_count": 21
     },
     "02_source_code.txt": {
       "bytes": 1266358,
@@ -27,18 +27,28 @@
       "bytes": 1573662,
       "sha256": "a040841262ebc8403245248f309e58a2aebe665593a26a60355ae0cfaa20b75b",
       "source_count": 65
+    },
+    "04_WEB_ENGLISH_EDITING_PACKET.txt": {
+      "bytes": 100936,
+      "sha256": "ba3bcec24fba97395184e8c63e1cc194af45e4f8385d8e6905a8df7f0e2bf4d9",
+      "source_count": 5
     }
   },
   "files": [
     {
       "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-      "bytes": 24190,
-      "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d"
+      "bytes": 25022,
+      "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11"
+    },
+    {
+      "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
+      "bytes": 8833,
+      "sha256": "82c8f679f842b8392e0f2aeff010362b74b7777057c7d4c8843aacf39f876cf9"
     },
     {
       "path": "docs/GEMINI_READING_INDEX_20261201_CN.md",
-      "bytes": 6589,
-      "sha256": "476cac0762a9b952d1a790ef10c52e6be82d160fb86b4e33216740a27e510735"
+      "bytes": 7029,
+      "sha256": "af094b7529583a676a581ac5d29a643dd824d40a031ccba6e9bfcce92708c45f"
     },
     {
       "path": "manuscripts/review_20261201/README_CN.md",
@@ -1608,6 +1618,31 @@
       "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_rand_ref_J_SW_cdea_car_nt_odd.json",
       "bytes": 16436,
       "sha256": "46ed54ec0723205ec7649ba7e2c243cfe996cf4b7beadd945a35cafaf14985d4"
+    },
+    {
+      "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
+      "bytes": 8833,
+      "sha256": "82c8f679f842b8392e0f2aeff010362b74b7777057c7d4c8843aacf39f876cf9"
+    },
+    {
+      "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
+      "bytes": 34912,
+      "sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c"
+    },
+    {
+      "path": "manuscripts/wpf_powerspace_sde_en/refs.bib",
+      "bytes": 15014,
+      "sha256": "132da70892ec2ba0ee410931d1d931cf8473484273560d65ae4332e8aaa1ebeb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20.json",
+      "bytes": 20868,
+      "sha256": "14b1d2dca50ec1c130807a94ad590d1402573cd1691ffdfe653fd4bc5d6d51ec"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20c.json",
+      "bytes": 20223,
+      "sha256": "ef71a9a89e8232cae81e27cd4e5fa4108aaafe2b9fc6f2b4a92f5ef72d79ce35"
     }
   ]
 }
