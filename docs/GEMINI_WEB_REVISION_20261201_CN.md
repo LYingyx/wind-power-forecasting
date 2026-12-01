@@ -4,7 +4,9 @@
 
 请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
 
-2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c`。本文不把 Gemini 此前返回的片段应用到论文。
+2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988`。本文不把 Gemini 此前返回的片段应用到论文。
+
+**最新编辑约定：英文是唯一主稿，英文确认后直接翻译中文，不分别改写。** Codex 已按此完成一轮实际修订；本附件包含更新后的英文。当前主表的 MAE/RMSE 已统一为最终集合中位数/均值，不再混入原始点预测，详见[口径说明](../manuscripts/english_first_20261201/README_CN.md)。若 notebook 只返回片段，直接上传[英文正文单文件](gemini_20261201/05_ENGLISH_MAIN.txt)，不要把检索到的旧摘要当正文。
 
 ## 1. 为什么退回上一份回答
 

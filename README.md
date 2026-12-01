@@ -6,7 +6,9 @@
 
 **2026-12-01 最新入口：[Gemini / 论文阅读目录](docs/GEMINI_READING_INDEX_20261201_CN.md)。** 当前工作为日前 24 h、15 min 分辨率的功率空间神经 SDE 概率轨迹预测，包含吉林和福建两省结果。
 
-优先阅读[本次论文审阅与修改说明](manuscripts/review_20261201/README_CN.md)、[中文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)、[英文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)及[英文 PDF](manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)。**两份网页稿已重新拉取并核对，修订已回传 USTC，在线编译通过（英文 8 页、中文 7 页）。** [中文 PDF](manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf)和[同步验证记录](manuscripts/ONLINE_SYNC_20261201.json)已附；原 v0 可从此前提交追溯。
+**当前采用英文主稿、中文翻译流程。** 请读[本轮修订与主表口径说明](manuscripts/english_first_20261201/README_CN.md)、[英文主稿](manuscripts/wpf_powerspace_sde_en/main.tex)、[英文 PDF](manuscripts/wpf_powerspace_sde_en/main.pdf)及[中文翻译 PDF](manuscripts/wpf_powerspace_sde_zh/main.pdf)。两份在线稿均已编译并回读核验，见[同步记录](manuscripts/ONLINE_SYNC_20261201.json)。主表现在统一使用最终预测集合的 CRPS、集合中位数 MAE 和集合均值 RMSE；原始点预测单列在审计记录中。`review_20261201/` 是上一轮快照。
+
+网页 Gemini 优先直接上传[英文正文 TXT](docs/gemini_20261201/05_ENGLISH_MAIN.txt)，确保它读到实际论文；证据可另用 04 阅读包。
 
 主要证据位于 [当前实验概览](project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md)、[完整结果记录第 25–29 节](project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md)和[汇总结果](project/runs/alignment_error_diagnostic_20261120/output_summary/)。当前结论支持短时随机扩散；慢偏移主要补充时间相关与日均不确定性。与最强 Gaussian-copula 基线相比，福建奇数月的 CRPS 差距尚不明确。未齐全迁移结果不是完成的主贡献。
 

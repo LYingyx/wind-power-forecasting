@@ -1,0 +1,1321 @@
+{
+  "policy": "English is the authoritative manuscript; Chinese translates its paragraphs, equations, tables and captions.",
+  "english_sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988",
+  "chinese_sha256": "83b9f37ff8a85c5f88d002d0e756f3105bdf92f6b4989e69ec84f8ee980818b2",
+  "segments": [
+    {
+      "index": 0,
+      "english": "\\title{Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty}",
+      "chinese": "\\title{具有持续不确定性的风电功率轨迹：\\\\天气驱动神经 SDE}",
+      "revised": true
+    },
+    {
+      "index": 1,
+      "english": "\\author{\\IEEEauthorblockN{\\todo{Authors}}",
+      "chinese": "\\author{\\IEEEauthorblockN{\\todo{作者}}",
+      "revised": false
+    },
+    {
+      "index": 2,
+      "english": "\\IEEEauthorblockA{\\todo{Affiliation}\\\\",
+      "chinese": "\\IEEEauthorblockA{\\todo{单位}\\\\",
+      "revised": false
+    },
+    {
+      "index": 3,
+      "english": "\\todo{Email}}}",
+      "chinese": "\\todo{邮箱}}}",
+      "revised": false
+    },
+    {
+      "index": 4,
+      "english": "\\maketitle",
+      "chinese": "\\maketitle",
+      "revised": false
+    },
+    {
+      "index": 5,
+      "english": "\\begin{abstract}",
+      "chinese": "\\begin{abstract}",
+      "revised": false
+    },
+    {
+      "index": 6,
+      "english": "Day-ahead wind power forecasting requires a distribution over trajectories that represents both instantaneous uncertainty and sustained deviations. We develop a weather-driven neural stochastic differential equation that models this distribution directly in power space. Each trajectory starts from measured power and evolves under forecast weather and recent power history. State-dependent diffusion introduces stochastic innovations, while a smooth, mean-reverting level offset provides an additional representation of persistent deviations. The model is trained across farms using local transition likelihoods and trajectory scoring objectives. Experiments evaluate 24-h forecasts at 15-min resolution for 18 farms in Jilin and 37 in Fujian. On the designated 2024 odd-month evaluation, the model achieves lower continuous ranked probability scores (CRPS) than the implemented deterministic-backbone and generative baselines. A 20-seed comparison with the strongest Gaussian--copula baseline favors the proposed model in Jilin and remains inconclusive in Fujian. Removing short-time diffusion increases CRPS by 1.1--2.7\\% across both provinces and the development and evaluation periods. Pooled analyses support a smaller contribution from the slow offset to temporal dependence and daily-mean uncertainty, with no resolved improvement in marginal CRPS. The results support stochastic trajectory modeling while distinguishing the broad contribution of diffusion from the more selective benefit of an explicit persistent component.",
+      "chinese": "日前风电功率预测需要轨迹的概率分布，以同时描述瞬时不确定性和持续偏离。本文提出天气驱动的神经随机微分方程，直接在功率空间中建模这一分布。每条轨迹从实测功率出发，在天气预报和近期功率历史的条件下演化。状态依赖的扩散引入随机创新，平滑且均值回复的功率水平偏移则进一步表示持续偏离。模型跨风场训练，结合局部转移似然与轨迹评分目标。实验对吉林 18 个风场和福建 37 个风场进行 24 小时、15 分钟分辨率的预测评价。在指定的 2024 年奇数月评价中，模型的连续排序概率评分（CRPS）低于所实现的确定性骨干基线和生成式基线。与最强高斯 copula 基线的 20 种子比较支持吉林的改善，福建的差异则尚不明确。去掉短时扩散使两省开发期和评价期的 CRPS 增加 1.1--2.7\\%。合并分析支持慢偏移对时间依赖和日均不确定性的较小补充作用，但尚未确立其对边际 CRPS 的改善。结果支持随机轨迹建模，同时区分扩散的广泛作用与显式持续成分更有针对性的增益。",
+      "revised": true
+    },
+    {
+      "index": 7,
+      "english": "\\end{abstract}",
+      "chinese": "\\end{abstract}",
+      "revised": false
+    },
+    {
+      "index": 8,
+      "english": "\\begin{IEEEkeywords}",
+      "chinese": "\\begin{IEEEkeywords}",
+      "revised": false
+    },
+    {
+      "index": 9,
+      "english": "probabilistic wind power forecasting, neural stochastic differential equations, day-ahead forecasting, trajectory forecasting, data-driven weather forecasts",
+      "chinese": "风电功率概率预测，神经随机微分方程，日前预测，轨迹预测，气象预报大模型",
+      "revised": false
+    },
+    {
+      "index": 10,
+      "english": "\\end{IEEEkeywords}",
+      "chinese": "\\end{IEEEkeywords}",
+      "revised": false
+    },
+    {
+      "index": 11,
+      "english": "\\section{Introduction}",
+      "chinese": "\\section{引言}",
+      "revised": false
+    },
+    {
+      "index": 12,
+      "english": "Day-ahead wind power decisions depend on the duration as well as the magnitude of forecast errors. Two forecasts can have identical marginal distributions at every quarter-hour yet imply different probabilities of a sustained generation shortfall. Such differences matter for reserve allocation, storage scheduling and energy delivery. A useful forecast must therefore describe the joint distribution of the power trajectory, including the persistence of deviations across time \\cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.",
+      "chinese": "日前风电决策既取决于预测误差的大小，也取决于误差的持续时间。两组预测在每个 15 分钟时刻可以具有相同的边际分布，却对持续出力不足给出不同的概率。这些差异关系到备用配置、储能调度和电量交付。因此，有用的预测需要描述整条功率轨迹的联合分布，包括偏离如何跨时刻持续\\cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}。",
+      "revised": true
+    },
+    {
+      "index": 13,
+      "english": "The available inputs provide complementary but incomplete information about this trajectory. Recent measurements describe the farm's current power state, whereas gridded weather forecasts, such as Pangu-Weather \\cite{bi2023pangu}, describe large-scale atmospheric evolution at hourly resolution. Temporal interpolation supplies intermediate values but cannot recover unresolved weather variability. Local flow, turbine response and operating conditions also affect the conversion from weather to power \\cite{yan2022uncovering,yan2019uncertainty}. A given weather forecast is consequently compatible with multiple power trajectories.",
+      "chinese": "可用输入对这条轨迹提供了互补但不完整的信息。近期观测描述风场当前的功率状态，而 Pangu-Weather 等格点天气预报\\cite{bi2023pangu}以小时分辨率描述大尺度大气演化。时间插值提供中间时刻的取值，却不能恢复未解析的天气变化。局地流动、机组响应和运行条件也影响天气向功率的转换\\cite{yan2022uncovering,yan2019uncertainty}。因此，给定的天气预报可以对应多条功率轨迹。",
+      "revised": true
+    },
+    {
+      "index": 14,
+      "english": "Trajectory distributions can be constructed by coupling marginal forecasts with a copula \\cite{pinson2009scenarios}, or by evolving scenarios through a stochastic dynamical model \\cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both approaches represent temporal dependence. The dynamical approach additionally provides an explicit initial condition and a mechanism through which successive innovations influence later states. We use this formulation to describe weather response and uncertainty in the power variable itself.",
+      "chinese": "轨迹分布可以通过 copula 耦合各时刻的边际预测来构造\\cite{pinson2009scenarios}，也可以通过随机动力学模型演化生成情景\\cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}。两种方法都能表示时间依赖。动力学方法还明确给出了初始条件，以及连续注入的随机创新影响后续状态的机制。本文采用这一形式，在功率变量本身中描述天气响应和不确定性。",
+      "revised": true
+    },
+    {
+      "index": 15,
+      "english": "An empirical diagnostic motivates an additional persistent component. In Jilin, forecast residuals exhibit a rapid initial decay of autocorrelation followed by a weaker tail at 12--18~h. A single exponential fitted at short lags does not describe the full decay. This observation suggests that sustained deviations deserve explicit representation alongside local innovations, without assigning the two components to distinct physical causes.",
+      "chinese": "一项实证诊断为增加持续成分提供了动机。在吉林，预测残差的自相关先快速衰减，随后在 12--18 小时处保留较弱的长尾。在短滞后上拟合的单指数不能描述完整的衰减过程。这一观察提示，应在局部随机创新之外显式表示持续偏离，但不将两类成分归因于不同的物理原因。",
+      "revised": true
+    },
+    {
+      "index": 16,
+      "english": "We therefore combine a weather-conditioned neural SDE with a smooth, mean-reverting power-level offset. The SDE starts from measured power and propagates stochastic innovations throughout the forecast. The offset adds the possibility of sustained deviations around this dynamical state. We evaluate the components using marginal scores, calibration, temporal dependence and daily-mean scores. This distinction between evaluation scales is essential: local innovations also accumulate into daily uncertainty, so fast and slow components need not have separate effects.",
+      "chinese": "为此，本文将天气条件化的神经 SDE 与平滑、均值回复的功率水平偏移结合。SDE 从实测功率出发，在整个预测过程中传播随机创新；偏移项则增加围绕该动力学状态持续偏离的可能性。本文通过边际评分、校准、时间依赖和日均评分评价这两个成分。区分评价尺度十分必要：局部随机创新也会累积形成日尺度不确定性，因此快慢成分的作用并不需要彼此分离。",
+      "revised": true
+    },
+    {
+      "index": 17,
+      "english": "The contributions are:",
+      "chinese": "本文的贡献如下：",
+      "revised": false
+    },
+    {
+      "index": 18,
+      "english": "\\begin{enumerate}",
+      "chinese": "\\begin{enumerate}",
+      "revised": false
+    },
+    {
+      "index": 19,
+      "english": "\\item \\textbf{Weather-conditioned stochastic power trajectories.} A power-space neural SDE integrates the measured initial state, recent power history and a continuous representation of forecast weather in a shared model across farms.",
+      "chinese": "\\item \\textbf{天气条件化的随机功率轨迹。} 功率空间神经 SDE 在跨风场共享模型中，结合实测初始状态、近期功率历史和天气预报的连续表示。",
+      "revised": true
+    },
+    {
+      "index": 20,
+      "english": "\\item \\textbf{An explicit persistent component.} A smooth, mean-reverting level offset supplements local innovations, allowing sustained scenario deviations to be represented and tested independently of the short-time diffusion.",
+      "chinese": "\\item \\textbf{显式的持续成分。} 平滑、均值回复的水平偏移补充局部随机创新，使模型能够表示持续的情景偏离，并通过独立于短时扩散的消融进行检验。",
+      "revised": true
+    },
+    {
+      "index": 21,
+      "english": "\\item \\textbf{Evaluation across uncertainty scales.} Comparisons with probabilistic baselines and component ablations distinguish marginal accuracy, calibration, temporal dependence and daily-mean uncertainty. Repeated training seeds quantify the stronger evidence for diffusion and the smaller, scale-specific benefit of the slow offset.",
+      "chinese": "\\item \\textbf{跨不确定性尺度的评价。} 通过概率基线比较和组件消融，区分边际精度、校准、时间依赖和日均不确定性。重复训练种子用于量化扩散所获的较强证据，以及慢偏移较小且依赖尺度的增益。",
+      "revised": true
+    },
+    {
+      "index": 22,
+      "english": "\\end{enumerate}",
+      "chinese": "\\end{enumerate}",
+      "revised": false
+    },
+    {
+      "index": 23,
+      "english": "\\section{Related Work}",
+      "chinese": "\\section{相关工作}",
+      "revised": false
+    },
+    {
+      "index": 24,
+      "english": "\\subsection{Stochastic differential equations for wind power}",
+      "chinese": "\\subsection{风电的随机微分方程模型}",
+      "revised": false
+    },
+    {
+      "index": 25,
+      "english": "SDE models generate wind power trajectories with temporal dependence. M{\\o}ller et al.~\\cite{moller2016probabilistic} develop bounded wind power models; Iversen et al. describe forecast-driven wind speed and its conversion through a dynamic power curve \\cite{iversen2016windspeed,iversen2017leveraging}; Caballero et al.~\\cite{caballero2021quantifying} study derivative tracking of forecast error. At turbine scale, Langevin power curves describe stochastic evolution around a wind-dependent operating level \\cite{gottschall2008improve,anahua2008markovian}. Building on this dynamical perspective, the present study learns a weather-conditioned trajectory distribution at farm scale and examines the additional value of a persistent power-level offset.",
+      "chinese": "SDE 模型能够生成具有时间依赖的风电功率轨迹。M{\\o}ller 等\\cite{moller2016probabilistic}建立了有界风电功率模型；Iversen 等描述了预报驱动的风速及其通过动态功率曲线向功率的转换\\cite{iversen2016windspeed,iversen2017leveraging}；Caballero 等\\cite{caballero2021quantifying}研究了预测误差的导数跟踪。在风机尺度，Langevin 功率曲线描述了围绕风速相关运行水平的随机演化\\cite{gottschall2008improve,anahua2008markovian}。沿着这一动力学视角，本文在风场尺度学习天气条件化的轨迹分布，并检验持续功率水平偏移的额外价值。",
+      "revised": true
+    },
+    {
+      "index": 26,
+      "english": "\\subsection{Neural differential equations}",
+      "chinese": "\\subsection{神经微分方程}",
+      "revised": false
+    },
+    {
+      "index": 27,
+      "english": "Neural ODEs \\cite{chen2018neural} learn continuous-time vector fields, neural controlled differential equations condition evolution on an input path \\cite{kidger2020neural}, and neural SDEs introduce learned stochastic dynamics \\cite{li2020scalable,kidger2021neuralsde}. These formulations connect hourly weather inputs with quarter-hourly power outputs through numerical integration. We use continuous time to organize the conditional dynamics and test the weather-path construction separately from the stochastic components.",
+      "chinese": "神经 ODE 学习连续时间向量场\\cite{chen2018neural}，神经受控微分方程以输入路径作为演化条件\\cite{kidger2020neural}，神经 SDE 则引入可学习的随机动力学\\cite{li2020scalable,kidger2021neuralsde}。这些形式通过数值积分连接小时级天气输入与 15 分钟功率输出。本文利用连续时间形式组织条件动力学，并将天气路径的构造与随机成分分别检验。",
+      "revised": true
+    },
+    {
+      "index": 28,
+      "english": "\\subsection{Probabilistic and scenario forecasting}",
+      "chinese": "\\subsection{概率预测与场景生成}",
+      "revised": false
+    },
+    {
+      "index": 29,
+      "english": "Quantile regression \\cite{koenker1978regression} and heteroscedastic parametric networks estimate marginal distributions; copulas couple them across forecast times \\cite{pinson2009scenarios}. Autoregressive models such as DeepAR \\cite{salinas2020deepar} generate dependent trajectories sequentially. Residual diffusion models offer another generative alternative. Deterministic forecasters, including Transformer, TCN, TFT and TiDE \\cite{vaswani2017attention,bai2018tcn,lim2021tft,das2023tide}, can also be paired with a residual probability model. Our comparisons include these alternatives with common observed inputs. Their differences concern where and how uncertainty enters the forecast, rather than the presence or absence of temporal dependence in general.",
+      "chinese": "分位数回归\\cite{koenker1978regression}和异方差参数网络估计边际分布，copula 将其连接为跨时刻的场景\\cite{pinson2009scenarios}；DeepAR 等自回归模型逐步生成相关轨迹\\cite{salinas2020deepar}，残差扩散模型提供另一类生成方法。Transformer、TCN、TFT、TiDE 等确定性预测器也可以与残差概率层组合\\cite{vaswani2017attention,bai2018tcn,lim2021tft,das2023tide}。本文在相同观测输入下比较这些途径，重点是不确定性在何处、以何种形式进入预测，而不是把已有方法概括为不能表达时间相关性。",
+      "revised": false
+    },
+    {
+      "index": 30,
+      "english": "\\section{Method}",
+      "chinese": "\\section{方法}",
+      "revised": false
+    },
+    {
+      "index": 31,
+      "english": "\\subsection{Problem setting}",
+      "chinese": "\\subsection{问题设定}",
+      "revised": false
+    },
+    {
+      "index": 32,
+      "english": "Let $t_0$ be the power forecast origin and $C$ the installed capacity. We predict 96 values at $t_0+k/4$~h, $k=1,\\ldots,96$, conditional on the previous 24~h of power, the available weather forecast and farm identity. The internal state uses $u=P/(1.05C)\\in[0,1]$; reported power scores use $P/C=1.05u$. The forecast is an ensemble of trajectories, each initialized at the last measured power.",
+      "chinese": "设功率起报时刻为 $t_0$，装机容量为 $C$。给定过去 24 小时功率、可用天气预报及风场身份，预测 $t_0+k/4$ 小时处的 96 个功率值，$k=1,\\ldots,96$。内部状态为 $u=P/(1.05C)\\in[0,1]$，报告的功率指标使用 $P/C=1.05u$。输出是多条功率轨迹组成的集合，全部从最后一个实测功率出发。",
+      "revised": false
+    },
+    {
+      "index": 33,
+      "english": "The daily power forecast is issued at 23:00 Beijing time (15:00 UTC). It uses the Pangu forecast initialized at 00:00 UTC that day, giving a weather-forecast age of 15~h. Hourly weather nodes span meteorological leads 15--39~h and are sampled at each farm by bilinear interpolation from four surrounding $0.25^\\circ$ grid points. The target window is $(t_0,t_0+24\\,\\mathrm{h}]$, corresponding to 23:15 through 23:00 the following day in Beijing time. The experiment uses ERA5-initialized hindcasts with this specified availability schedule.",
+      "chinese": "每日功率预测在北京时间 23:00（UTC 15:00）起报，使用同日 UTC 00:00 初始化的 Pangu 预报，因此天气预报年龄为 15 小时。逐小时天气节点覆盖气象预报提前期 15--39 小时，并由站点周围四个 $0.25^\\circ$ 格点双线性插值得到。目标窗口为 $(t_0,t_0+24\\,\\mathrm{h}]$，对应北京时间 23:15 至次日 23:00。实验使用 ERA5 初值后报，并采用上述指定的可用时间安排。",
+      "revised": true
+    },
+    {
+      "index": 34,
+      "english": "\\subsection{Continuous weather path and history encoding}",
+      "chinese": "\\subsection{连续天气路径与历史编码}",
+      "revised": false
+    },
+    {
+      "index": 35,
+      "english": "The weather encoder maps the hourly forecast features to latent nodes and a continuous path $H(t)$. The past power sequence is summarized by a context vector $c$. Both quantities are available at forecast issue: the future weather path consists of forecasts, not future observations.",
+      "chinese": "天气编码器把小时级预报映射为潜在节点及连续路径 $H(t)$，历史功率被概括为上下文向量 $c$。二者都在功率起报时可构造：未来天气路径来自预报，并非未来观测。",
+      "revised": false
+    },
+    {
+      "index": 36,
+      "english": "The implementation uses a bidirectional recurrent encoder, a Hermite spline through its hourly nodes and a gated residual between nodes. The residual vanishes at each node, preserving the encoded hourly values. This construction provides a smooth control path for integration; it is not a claim to reconstruct unobserved intra-hour weather. A plain-spline ablation tests whether its extra flexibility improves the forecasts. Farm and seasonal information condition the encoder, while explicit forecast-lead and clock-time variables enter the drift separately.",
+      "chinese": "实现中使用双向循环编码器、经过小时节点的 Hermite 样条，以及节点间带门控的残差。残差在各节点处为零，以保留编码后的小时信息。这一构造给数值积分提供平滑控制路径，并不意味着恢复了未观测的小时内天气。普通样条消融用于检验额外自由度的收益。风场和季节信息参与编码，显式提前期与钟点信息另行进入漂移。",
+      "revised": false
+    },
+    {
+      "index": 37,
+      "english": "\\subsection{Power-space stochastic dynamics}",
+      "chinese": "\\subsection{功率空间的随机动力学}",
+      "revised": false
+    },
+    {
+      "index": 38,
+      "english": "The internal power state $w$ and the output state $u$ follow",
+      "chinese": "内部功率状态 $w$ 与输出状态 $u$ 满足",
+      "revised": true
+    },
+    {
+      "index": 39,
+      "english": "\\begin{align}",
+      "chinese": "\\begin{align}",
+      "revised": false
+    },
+    {
+      "index": 40,
+      "english": "\\dd w &= \\big[F(w,H,c)\\,\\tfrac{\\dd H}{\\dd t} + a(w,H,c,\\tau,\\mathrm{hour})\\big]\\dd t \\nonumber\\\\",
+      "chinese": "\\dd w &= \\big[F(w,H,c)\\,\\tfrac{\\dd H}{\\dd t} + a(w,H,c,\\tau,\\mathrm{hour})\\big]\\dd t \\nonumber\\\\",
+      "revised": true
+    },
+    {
+      "index": 41,
+      "english": "&\\quad + b(w,H,c)\\sqrt{w(1-w)+\\delta}\\;\\dd W,\\label{eq:w}\\\\",
+      "chinese": "&\\quad + b(w,H,c)\\sqrt{w(1-w)+\\delta}\\;\\dd W,\\label{eq:w}\\\\",
+      "revised": false
+    },
+    {
+      "index": 42,
+      "english": "\\dd V &= -\\lambda_V V\\,\\dd t+\\gamma_V\\,\\dd B,\\qquad \\dd X=\\kappa\\,(V-X)\\,\\dd t,\\label{eq:car}\\\\",
+      "chinese": "\\dd V &= -\\lambda_V V\\,\\dd t+\\gamma_V\\,\\dd B,\\qquad \\dd X=\\kappa\\,(V-X)\\,\\dd t,\\label{eq:car}\\\\",
+      "revised": false
+    },
+    {
+      "index": 43,
+      "english": "u &= \\operatorname{clip}\\big(w+2\\sqrt{w(1-w)+\\delta}\\;X,\\;0,\\;1\\big),\\label{eq:u}",
+      "chinese": "u &= \\operatorname{clip}\\big(w+2\\sqrt{w(1-w)+\\delta}\\;X,\\;0,\\;1\\big),\\label{eq:u}",
+      "revised": false
+    },
+    {
+      "index": 44,
+      "english": "\\end{align}",
+      "chinese": "\\end{align}",
+      "revised": false
+    },
+    {
+      "index": 45,
+      "english": "where $w(0)$ is the observed power normalized by $1.05C$, $X(0)=V(0)=0$, $W$ and $B$ are independent Brownian motions, $\\tau$ is forecast lead time, and $\\delta=0.01$.",
+      "chinese": "其中，$w(0)$ 为按 $1.05C$ 归一化的实测功率，$X(0)=V(0)=0$，$W$ 与 $B$ 为独立布朗运动，$\\tau$ 为预测时效，$\\delta=0.01$。",
+      "revised": true
+    },
+    {
+      "index": 46,
+      "english": "\\textit{Weather-driven term.}",
+      "chinese": "\\textit{天气驱动项。}",
+      "revised": false
+    },
+    {
+      "index": 47,
+      "english": "$F\\,\\dd H/\\dd t$ allows the response to a change of the encoded weather to depend on the power state and its history. This is analogous to a state-dependent weather-to-power sensitivity, but neither a physical power-curve slope nor a particular response near rated power is imposed. The term vanishes for a constant \\emph{encoded path}; a recurrent encoder need not map constant raw weather to a constant path.",
+      "chinese": "$F\\,\\dd H/\\dd t$ 允许对编码天气变化的响应随功率状态及其历史而改变。它可以类比状态依赖的天气—功率敏感度，但没有被强制设为物理功率曲线斜率，也不保证在满发附近具有某种响应。只有\\emph{编码路径}为常量时，这一项才严格为零；循环编码器不一定把恒定原始天气映射为恒定路径。",
+      "revised": false
+    },
+    {
+      "index": 48,
+      "english": "\\textit{Autonomous term.} The network $a$ allows power to evolve under the current weather level, history, lead and clock time. It can represent the persistence or decay of an initial departure from the expected output. The parameterization does not enforce a unique equilibrium or a stable physical relaxation law. The split organizes the model; its individual parts require separate empirical tests.",
+      "chinese": "\\textit{自主演化项。} 网络 $a$ 描述给定天气水平、历史、提前期与钟点时功率如何演化，可表达起报偏离的持续或衰减。该参数化不强制唯一平衡点或稳定的物理弛豫规律。漂移拆分使模型更易解释，但各部分仍须分别接受实证检验。",
+      "revised": false
+    },
+    {
+      "index": 49,
+      "english": "\\textit{Short-time diffusion.} Each increment of $W$ supplies a new random innovation. Its effect depends on $b(w,H,c)$ and propagates through the subsequent dynamics, so its influence is not restricted to short leads. The factor $\\sqrt{w(1-w)+\\delta}$ reduces its amplitude near the boundaries, but is nonzero there. Bounded numerical predictions therefore rely on projection, not on this factor alone.",
+      "chinese": "\\textit{短时扩散。} $W$ 的每个增量注入新的随机扰动，其幅度由 $b(w,H,c)$ 决定，影响随后沿动力学传播，因而并不限于短提前期。因子 $\\sqrt{w(1-w)+\\delta}$ 在边界附近减小幅度，但并不为零。因此，数值预测的有界性依赖投影，不能仅由这一因子保证。",
+      "revised": false
+    },
+    {
+      "index": 50,
+      "english": "\\textit{Persistent level offset.} The auxiliary process $V$ supplies correlated forcing, and $X$ smooths it before it is added to the power level. Positive $\\lambda_V$ and $\\kappa$ give a stable CAR(2) system with a stationary limiting distribution \\cite{brockwell2001levy}. It is \\emph{not stationary at issue time}: setting $V(0)=X(0)=0$ makes uncertainty build from the measured initial power. The characteristic times $1/\\lambda_V$ and $1/\\kappa$ control persistence and smoothing. Its limiting variance is",
+      "chinese": "\\textit{持续的水平偏移。} 辅助状态 $V$ 提供相关随机强迫，$X$ 对其平滑后再加入功率水平。正的 $\\lambda_V$ 与 $\\kappa$ 构成具有平稳极限分布的稳定 CAR(2) 系统\\cite{brockwell2001levy}，但\\emph{起报时并不平稳}：$V(0)=X(0)=0$ 使不确定性从实测初值逐渐建立。特征时间 $1/\\lambda_V$ 与 $1/\\kappa$ 分别控制持续性和平滑，其极限方差为",
+      "revised": false
+    },
+    {
+      "index": 51,
+      "english": "\\begin{equation}",
+      "chinese": "\\begin{equation}",
+      "revised": false
+    },
+    {
+      "index": 52,
+      "english": "\\operatorname{Var}_{\\infty}(X)=\\frac{\\gamma_V^2\\kappa}{2\\lambda_V(\\lambda_V+\\kappa)}.",
+      "chinese": "\\operatorname{Var}_{\\infty}(X)=\\frac{\\gamma_V^2\\kappa}{2\\lambda_V(\\lambda_V+\\kappa)}.",
+      "revised": false
+    },
+    {
+      "index": 53,
+      "english": "\\end{equation}",
+      "chinese": "\\end{equation}",
+      "revised": false
+    },
+    {
+      "index": 54,
+      "english": "Thus $\\gamma_V/\\sqrt{2\\lambda_V}$ is the limiting standard deviation of $V$, not the amplitude of the final power offset, which also depends on smoothing and the power-dependent multiplier. The fitted persistence time is approximately 5--8~h and the smoothing time approximately 1~h across the two provinces. The offset does not feed back into $w$: it represents sustained uncertainty around the dynamical power state, without attributing it to a separately observed physical process.",
+      "chinese": "因此，$\\gamma_V/\\sqrt{2\\lambda_V}$ 是 $V$ 的极限标准差，不是最终功率偏移的幅度；后者还受平滑与功率相关乘子的影响。两省拟合的持续时间约为 5–8 小时，平滑时间约为 1 小时。偏移不反馈到 $w$，用于描述动力学功率状态周围持续的不确定性，而非单独识别某个物理过程。",
+      "revised": false
+    },
+    {
+      "index": 55,
+      "english": "\\subsection{Training and inference}",
+      "chinese": "\\subsection{训练与推断}",
+      "revised": false
+    },
+    {
+      "index": 56,
+      "english": "We first fit a Gaussian approximation to the observed 15-min transitions, without the slow offset, to initialize the weather encoder and local dynamics. We then train on simulated 24-h trajectories using fair ensemble CRPS at quarter-hourly and hourly resolutions plus an energy-score term \\cite{ferro2014fair,gneiting2008assessing}. The first stage learns local transitions; the second evaluates the distribution produced by repeated simulation. Gradients pass through the simulation and into the slow-process parameters.",
+      "chinese": "首先用实测 15 分钟转移的高斯近似拟合天气编码器与局部动力学，不包含慢偏移；随后在模拟的 24 小时轨迹上，联合优化 15 分钟和小时尺度的 fair 集合 CRPS，以及能量得分项\\cite{ferro2014fair,gneiting2008assessing}。前一阶段学习局部转移，后一阶段评价反复演化后得到的分布，梯度穿过模拟过程并更新慢过程参数。",
+      "revised": false
+    },
+    {
+      "index": 57,
+      "english": "We use projected Euler--Maruyama integration with a 5-min step, clipping the internal power state after each step and the final output after adding the offset. This numerical boundary treatment differs from an analytically boundary-preserving SDE. One model is fitted jointly across farms of each province, with farm identity as a conditioning variable. Early stopping uses held-out training weeks; no post-hoc spread inflation is applied to the proposed model. Further implementation and protocol details are retained in the accompanying source and experiment record.",
+      "chinese": "求解采用 5 分钟步长的投影 Euler–Maruyama 方法，每步把内部功率状态限制在 $[0,1]$，加入偏移后再次限制输出范围。这是数值边界处理，与解析意义上保持边界的 SDE 不同。每省共享训练一个模型，风场身份作为条件输入。早停使用训练期留出周，本文模型不做后处理的区间展宽。其余实现与协议细节保留在配套源码及实验记录中。",
+      "revised": false
+    },
+    {
+      "index": 58,
+      "english": "\\section{Experiments}",
+      "chinese": "\\section{实验}",
+      "revised": false
+    },
+    {
+      "index": 59,
+      "english": "\\begin{table*}[!t]",
+      "chinese": "\\begin{table*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 60,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 61,
+      "english": "\\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}",
+      "chinese": "\\caption{指定的 2024 年奇数月评价（种子 0--4；先按风场平均，再按种子平均）。所有评分均对应最终预测集合：MAE 使用集合中位数，RMSE 使用集合均值。“+ copula”表示确定性骨干结合拟合的高斯 copula 残差模型。数值越低越好；粗体标记各列最低值。ACE 为 10 个名义水平下绝对覆盖偏差的平均值。}",
+      "revised": true
+    },
+    {
+      "index": 62,
+      "english": "\\label{tab:main}",
+      "chinese": "\\label{tab:main}",
+      "revised": false
+    },
+    {
+      "index": 63,
+      "english": "\\begin{tabular}{lcccccccccc}",
+      "chinese": "\\begin{tabular}{lcccccccccc}",
+      "revised": false
+    },
+    {
+      "index": 64,
+      "english": "\\toprule",
+      "chinese": "\\toprule",
+      "revised": false
+    },
+    {
+      "index": 65,
+      "english": "& \\multicolumn{5}{c}{Jilin (18 farms)} & \\multicolumn{5}{c}{Fujian (37 farms)}\\\\",
+      "chinese": "& \\multicolumn{5}{c}{吉林（18 个风电场）} & \\multicolumn{5}{c}{福建（37 个风电场）}\\\\",
+      "revised": false
+    },
+    {
+      "index": 66,
+      "english": "\\cmidrule(lr){2-6}\\cmidrule(lr){7-11}",
+      "chinese": "\\cmidrule(lr){2-6}\\cmidrule(lr){7-11}",
+      "revised": false
+    },
+    {
+      "index": 67,
+      "english": "Model & CRPS & MAE & RMSE & IS$_{80}$ & ACE & CRPS & MAE & RMSE & IS$_{80}$ & ACE\\\\",
+      "chinese": "模型 & CRPS & MAE & RMSE & IS$_{80}$ & ACE & CRPS & MAE & RMSE & IS$_{80}$ & ACE\\\\",
+      "revised": false
+    },
+    {
+      "index": 68,
+      "english": "\\midrule",
+      "chinese": "\\midrule",
+      "revised": false
+    },
+    {
+      "index": 69,
+      "english": "\\textbf{Ours (power-space neural SDE)} & \\textbf{0.0591} & \\textbf{0.0829} & 0.1224 & \\textbf{0.381} & 0.028 & \\textbf{0.0590} & \\textbf{0.0831} & \\textbf{0.1204} & \\textbf{0.376} & \\textbf{0.021}\\\\",
+      "chinese": "\\textbf{本文（功率空间神经 SDE）} & \\textbf{0.0591} & \\textbf{0.0829} & 0.1224 & \\textbf{0.381} & 0.028 & \\textbf{0.0590} & \\textbf{0.0831} & \\textbf{0.1204} & \\textbf{0.376} & \\textbf{0.021}\\\\",
+      "revised": true
+    },
+    {
+      "index": 70,
+      "english": "Gaussian + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\\\",
+      "chinese": "高斯 + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\\\",
+      "revised": true
+    },
+    {
+      "index": 71,
+      "english": "QR + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \\textbf{0.025} & 0.0611 & 0.0848 & 0.1216 & 0.402 & 0.031\\\\",
+      "chinese": "分位数回归 + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \\textbf{0.025} & 0.0611 & 0.0848 & 0.1216 & 0.402 & 0.031\\\\",
+      "revised": true
+    },
+    {
+      "index": 72,
+      "english": "WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0630 & 0.0885 & 0.1244 & 0.404 & 0.039\\\\",
+      "chinese": "WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0630 & 0.0885 & 0.1244 & 0.404 & 0.039\\\\",
+      "revised": true
+    },
+    {
+      "index": 73,
+      "english": "Deterministic CDE + copula & 0.0622 & 0.0855 & 0.1244 & 0.411 & 0.079 & 0.0627 & 0.0860 & 0.1220 & 0.415 & 0.058\\\\",
+      "chinese": "确定性 CDE + copula & 0.0622 & 0.0855 & 0.1244 & 0.411 & 0.079 & 0.0627 & 0.0860 & 0.1220 & 0.415 & 0.058\\\\",
+      "revised": true
+    },
+    {
+      "index": 74,
+      "english": "GRU (15 min) + copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\\\",
+      "chinese": "GRU（15 分钟）+ copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\\\",
+      "revised": true
+    },
+    {
+      "index": 75,
+      "english": "GRU (hourly) + copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\\\",
+      "chinese": "GRU（小时级）+ copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\\\",
+      "revised": true
+    },
+    {
+      "index": 76,
+      "english": "Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\\\",
+      "chinese": "Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\\\",
+      "revised": true
+    },
+    {
+      "index": 77,
+      "english": "TCN + copula & 0.0615 & 0.0849 & \\textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\\\",
+      "chinese": "TCN + copula & 0.0615 & 0.0849 & \\textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\\\",
+      "revised": true
+    },
+    {
+      "index": 78,
+      "english": "TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\\\",
+      "chinese": "TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\\\",
+      "revised": true
+    },
+    {
+      "index": 79,
+      "english": "TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\\\",
+      "chinese": "TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\\\",
+      "revised": true
+    },
+    {
+      "index": 80,
+      "english": "N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\\\",
+      "chinese": "N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\\\",
+      "revised": true
+    },
+    {
+      "index": 81,
+      "english": "TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\\\",
+      "chinese": "TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\\\",
+      "revised": true
+    },
+    {
+      "index": 82,
+      "english": "DLinear + copula & 0.0726 & 0.1020 & 0.1445 & -- & -- & 0.0732 & 0.1026 & 0.1407 & -- & --\\\\",
+      "chinese": "DLinear + copula & 0.0726 & 0.1020 & 0.1445 & -- & -- & 0.0732 & 0.1026 & 0.1407 & -- & --\\\\",
+      "revised": true
+    },
+    {
+      "index": 83,
+      "english": "Residual diffusion & 0.0641 & 0.0866 & 0.1241 & 0.445 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\\\",
+      "chinese": "残差扩散 & 0.0641 & 0.0866 & 0.1241 & 0.445 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\\\",
+      "revised": true
+    },
+    {
+      "index": 84,
+      "english": "DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\\\",
+      "chinese": "DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\\\",
+      "revised": true
+    },
+    {
+      "index": 85,
+      "english": "\\bottomrule",
+      "chinese": "\\bottomrule",
+      "revised": false
+    },
+    {
+      "index": 86,
+      "english": "\\end{tabular}",
+      "chinese": "\\end{tabular}",
+      "revised": false
+    },
+    {
+      "index": 87,
+      "english": "\\end{table*}",
+      "chinese": "\\end{table*}",
+      "revised": false
+    },
+    {
+      "index": 88,
+      "english": "\\begin{figure*}[!t]",
+      "chinese": "\\begin{figure*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 89,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 90,
+      "english": "\\includegraphics[width=\\textwidth]{figs/fig_baselines.pdf}",
+      "chinese": "\\includegraphics[width=\\textwidth]{figs/fig_baselines.pdf}",
+      "revised": false
+    },
+    {
+      "index": 91,
+      "english": "\\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\\% are truncated and labeled.}",
+      "chinese": "\\caption{各基线相对本文模型在指定评价期的 CRPS 差异（正值表示本文模型更好）。柱为种子 0--4 与第二组种子的平均值（15 分钟/小时 GRU、TiDE、TFT、N-BEATSx、TimeXer、DLinear 和 DeepAR 仅使用种子 0--4）；误差线为种子与风场重抽样的 95\\% 区间；点为各个种子。确定性骨干中的“+ 噪声”表示高斯 copula 残差构造。超过 15\\% 的柱截断并标注数值。}",
+      "revised": true
+    },
+    {
+      "index": 92,
+      "english": "\\label{fig:baselines}",
+      "chinese": "\\label{fig:baselines}",
+      "revised": false
+    },
+    {
+      "index": 93,
+      "english": "\\end{figure*}",
+      "chinese": "\\end{figure*}",
+      "revised": false
+    },
+    {
+      "index": 94,
+      "english": "\\begin{figure*}[!t]",
+      "chinese": "\\begin{figure*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 95,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 96,
+      "english": "\\includegraphics[width=\\textwidth]{figs/fig_seeds.pdf}",
+      "chinese": "\\includegraphics[width=\\textwidth]{figs/fig_seeds.pdf}",
+      "revised": false
+    },
+    {
+      "index": 97,
+      "english": "\\caption{CRPS of every training seed (seeds 0--4 and the second seed set) on the designated evaluation period; horizontal lines: means. Our model in blue.}",
+      "chinese": "\\caption{独立测试期上每个训练种子（种子 0–4 与第二组种子）的 CRPS，横线为均值。蓝色为本文模型。}",
+      "revised": false
+    },
+    {
+      "index": 98,
+      "english": "\\label{fig:seeds}",
+      "chinese": "\\label{fig:seeds}",
+      "revised": false
+    },
+    {
+      "index": 99,
+      "english": "\\end{figure*}",
+      "chinese": "\\end{figure*}",
+      "revised": false
+    },
+    {
+      "index": 100,
+      "english": "\\begin{figure*}[!t]",
+      "chinese": "\\begin{figure*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 101,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 102,
+      "english": "\\includegraphics[width=\\textwidth]{figs/fig_coverage.pdf}",
+      "chinese": "\\includegraphics[width=\\textwidth]{figs/fig_coverage.pdf}",
+      "revised": false
+    },
+    {
+      "index": 103,
+      "english": "\\caption{Coverage error (empirical minus nominal coverage, percentage points) of central prediction intervals on the test period, seeds 0--4.}",
+      "chinese": "\\caption{测试期中心预测区间的覆盖偏差（实际减名义覆盖率，百分点），种子 0–4。}",
+      "revised": false
+    },
+    {
+      "index": 104,
+      "english": "\\label{fig:coverage}",
+      "chinese": "\\label{fig:coverage}",
+      "revised": false
+    },
+    {
+      "index": 105,
+      "english": "\\end{figure*}",
+      "chinese": "\\end{figure*}",
+      "revised": false
+    },
+    {
+      "index": 106,
+      "english": "\\begin{figure*}[!t]",
+      "chinese": "\\begin{figure*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 107,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 108,
+      "english": "\\includegraphics[width=\\textwidth]{figs/fig_leadtime.pdf}",
+      "chinese": "\\includegraphics[width=\\textwidth]{figs/fig_leadtime.pdf}",
+      "revised": false
+    },
+    {
+      "index": 109,
+      "english": "\\caption{CRPS by forecast lead, in hourly groups of quarter-hourly targets, on the designated evaluation period (seeds 0--4). The power forecast starts at 23:00 Beijing time; the target window extends from 23:15 to 23:00 the following day.}",
+      "chinese": "\\caption{指定评价期内按预测时效统计的 CRPS，将 15 分钟目标按小时分组（种子 0--4）。功率预测在北京时间 23:00 起报，目标窗口从 23:15 延伸至次日 23:00。}",
+      "revised": true
+    },
+    {
+      "index": 110,
+      "english": "\\label{fig:lead}",
+      "chinese": "\\label{fig:lead}",
+      "revised": false
+    },
+    {
+      "index": 111,
+      "english": "\\end{figure*}",
+      "chinese": "\\end{figure*}",
+      "revised": false
+    },
+    {
+      "index": 112,
+      "english": "\\begin{figure*}[!t]",
+      "chinese": "\\begin{figure*}[!t]",
+      "revised": false
+    },
+    {
+      "index": 113,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 114,
+      "english": "\\includegraphics[width=\\textwidth]{figs/fig_examples.pdf}",
+      "chinese": "\\includegraphics[width=\\textwidth]{figs/fig_examples.pdf}",
+      "revised": false
+    },
+    {
+      "index": 115,
+      "english": "\\caption{Ensemble forecasts for one Jilin farm (seed 0) on two days chosen by rule: the days of median and of 90th-percentile daily CRPS of our model. Shaded: central 50/80/90\\% intervals; solid: ensemble median; dashed: observed power.}",
+      "chinese": "\\caption{吉林一个风电场（种子 0）上按规则选出的两天的集合预测：本文模型日 CRPS 的中位数日和第 90 百分位日。阴影为 50/80/90\\% 中心区间，实线为集合中位数，虚线为实测功率。}",
+      "revised": false
+    },
+    {
+      "index": 116,
+      "english": "\\label{fig:examples}",
+      "chinese": "\\label{fig:examples}",
+      "revised": false
+    },
+    {
+      "index": 117,
+      "english": "\\end{figure*}",
+      "chinese": "\\end{figure*}",
+      "revised": false
+    },
+    {
+      "index": 118,
+      "english": "\\subsection{Data and protocol}",
+      "chinese": "\\subsection{数据与协议}",
+      "revised": false
+    },
+    {
+      "index": 119,
+      "english": "\\textit{Jilin}: 53 farms are used in shared training and a fixed set of 18 in evaluation. \\textit{Fujian}: 37 farms are trained and evaluated. Power is recorded every 15~min. Training uses 2022--2023 (Fujian starts in August 2022), with held-out weeks for early stopping and baseline residual fitting. The 2024 even months are used for development, and the odd months for evaluation of the selected configuration. The first and last day of each month are excluded to separate adjacent periods. These interleaved months belong to one year and are not a prospective cross-year validation; earlier project experiments also used 2024, so we do not describe the year as globally unseen.",
+      "chinese": "吉林采用 53 个风场共享训练，在固定的 18 个风场上评价；福建采用 37 个风场训练并全部评价。功率为 15 分钟记录。训练期为 2022–2023 年，福建自 2022 年 8 月开始；其中留出周用于早停及基线残差拟合。2024 年偶数月用于开发，奇数月用于已选配置的评价，每月首尾日不参与评价，以隔开相邻月份。这是同一年内交错月份的划分，不是前瞻性的跨年验证；项目的更早实验也曾使用 2024 年，因此不把该年度描述为全局从未查看的盲测。",
+      "revised": false
+    },
+    {
+      "index": 120,
+      "english": "The weather features include Pangu variables and a hub-height wind proxy and power-curve value fitted using training-period ERA5 and power. At inference these proxies depend on forecasts, not future ERA5. Retrospective quality masks remove windows with missing data, suspected outages or curtailment, or frozen power values in the history or target. The operational flags use ERA5-assisted diagnostics. Main scores therefore describe a cleaned sample population, not all operating conditions; this selection is distinct from the information available to the forecasting model.",
+      "chinese": "天气特征包含 Pangu 变量，以及利用训练期 ERA5 和功率拟合的轮毂高度风速代理量及其功率曲线值；推断时，这些代理量只依赖预报，不依赖未来 ERA5。事后质量掩码剔除历史或目标中有缺失、疑似停机限电及功率冻结的窗口，运行异常标记使用 ERA5 辅助诊断。因此，主指标描述的是清洗后样本，并非全部运行条件；这种事后样本选择应与模型起报时的信息严格区分。",
+      "revised": false
+    },
+    {
+      "index": 121,
+      "english": "The main table reports seeds 0--4. A second set of five seeds and a further ten seeds are available for selected comparisons, with their actual counts stated alongside each result. Development ensembles have 50 members and evaluation ensembles 200. Within each comparison, models use the same sample masks and ensemble size.",
+      "chinese": "主表为种子 0–4；部分比较另有第二组 5 个种子与第三组 10 个种子，各结果标注实际种子数。开发期集合含 50 个成员，评价期含 200 个成员；同一比较中的模型使用相同样本掩码和集合规模。",
+      "revised": false
+    },
+    {
+      "index": 122,
+      "english": "\\subsection{Baselines}",
+      "chinese": "\\subsection{基线}",
+      "revised": false
+    },
+    {
+      "index": 123,
+      "english": "All baselines receive the same observed inputs. Deterministic CDE, GRU and general forecasting backbones are trained with MSE to produce a single power trajectory. To obtain probabilistic forecasts, we add residual trajectories drawn from a fitted error model: per-farm, per-lead Gaussian means and smoothed standard deviations, coupled across forecast times by a Gaussian copula. The residual model is estimated on held-out training weeks. Thus, ``+ copula'' denotes a complete probabilistic baseline consisting of a point forecaster and its fitted error distribution. The controls include a CDE with the same drift structure and GRUs initialized from observed power.",
+      "chinese": "所有基线接收相同的观测输入。确定性 CDE、GRU 和通用预测骨干以 MSE 训练，输出单条功率轨迹。为获得概率预测，我们叠加从拟合误差模型中抽取的残差轨迹：各风场、各时效的高斯均值和平滑标准差描述边际误差，再由高斯 copula 耦合跨时刻的依赖。残差模型由训练年份中的留出周估计。因此，“+ copula”表示由点预测器及其拟合误差分布组成的完整概率基线。对照包括采用相同漂移结构的 CDE，以及从实测功率初始化的 GRU。",
+      "revised": true
+    },
+    {
+      "index": 124,
+      "english": "The probabilistic baselines also include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual model, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The Gaussian and quantile baselines share the weather/history encoder with the SDE, providing comparisons of alternative probability models under a common representation. WODE denotes the implemented reference backbone. The generative baselines use controlled implementations for this experiment.",
+      "chinese": "概率基线还包括结合 copula 的异方差高斯头和非交叉分位数头、结合按功率水平分箱的高斯残差模型的天气驱动 ODE（WODE）、条件残差扩散模型，以及 DeepAR 式自回归模型。高斯和分位数基线与 SDE 共享天气及历史编码器，从而在共同表示下比较不同的概率模型。WODE 指本文实现的参考骨干。生成式基线采用针对本实验的受控实现。",
+      "revised": true
+    },
+    {
+      "index": 125,
+      "english": "\\subsection{Metrics}",
+      "chinese": "\\subsection{评价指标}",
+      "revised": false
+    },
+    {
+      "index": 126,
+      "english": "All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \\cite{gneiting2007strictly,ferro2014fair}. In particular, the deterministic-backbone rows use their residual-augmented ensembles rather than the original point trajectories for MAE and RMSE. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \\cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\\% to 95\\%.",
+      "chinese": "主表的全部指标均由最终预测集合计算。边际表现采用 fair ensemble CRPS、集合中位数的 MAE、集合均值的 RMSE、中心区间评分及覆盖率衡量\\cite{gneiting2007strictly,ferro2014fair}。特别地，确定性骨干所在行的 MAE 和 RMSE 使用补充残差后的集合，而非原始点预测轨迹。轨迹表现采用能量分数（ES）、变差分数（VS，$p=0.5$）以及 24 小时平均功率的 CRPS 衡量\\cite{gneiting2008assessing,scheuerer2015variogram}。在这一固定窗口内，日均功率与交付电量成正比。平均绝对覆盖偏差（ACE）汇总 10\\% 至 95\\% 的十个名义区间宽度。",
+      "revised": true
+    },
+    {
+      "index": 127,
+      "english": "Scores are averaged over farms and seeds. We report $\\Delta=100(S_{\\mathrm{comparison}}/S_{\\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.",
+      "chinese": "评分按风场和种子平均，相对差定义为 $\\Delta=100(S_{\\mathrm{comparison}}/S_{\\mathrm{ours}}-1)$：正数表示对照误差更大，分母为本文模型评分。合并的 95\\% 自助法区间重抽样种子与风场，刻画给定评价日期下这两种变异来源，而非任意未来年份的不确定性。开发期与评价期合并的结果明确标注，用作描述性组件分析，而非仅测试期的确认。",
+      "revised": true
+    },
+    {
+      "index": 128,
+      "english": "\\subsection{Main results}",
+      "chinese": "\\subsection{主要结果}",
+      "revised": false
+    },
+    {
+      "index": 129,
+      "english": "Table~\\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: the TCN ensemble has a slightly lower RMSE in Jilin (0.1223 versus 0.1224). The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.",
+      "chinese": "表~\\ref{tab:main} 报告种子 0--4 在奇数月的评价。本文模型在两省均取得所列基线中最低的 CRPS 和 80\\% 区间评分。其 CRPS 也低于结合拟合残差分布的确定性骨干，以及所实现的 WODE、残差扩散和 DeepAR 式模型。点指标的排序有所不同：吉林的 TCN 集合具有略低的 RMSE（0.1223 对 0.1224）。该表评价完整预测系统；下文的组件比较进一步检验差异的来源。",
+      "revised": true
+    },
+    {
+      "index": 130,
+      "english": "The Gaussian--copula model is the strongest CRPS comparator. Across 20 training seeds, its CRPS on the evaluation period is 1.42\\% higher in Jilin, with a 95\\% interval of $[0.72,2.13]\\%$. In Fujian the difference is $0.36\\%$ $[-0.58,1.28]\\%$, leaving the ranking unresolved. The corresponding development-period differences are 1.87\\% and 2.09\\%. Figs.~\\ref{fig:baselines} and \\ref{fig:seeds} show the comparisons available for the first two seed sets; the 20-seed estimates additionally include the third set.",
+      "chinese": "高斯 copula 模型是 CRPS 上最强的对照。在 20 个训练种子下，其评价期 CRPS 在吉林高出 1.42\\%，95\\% 区间为 $[0.72,2.13]\\%$；福建差异为 $0.36\\%$ $[-0.58,1.28]\\%$，排序尚不明确。对应的开发期差异为 1.87\\% 和 2.09\\%。图~\\ref{fig:baselines} 和图~\\ref{fig:seeds} 展示前两组种子中可用的比较；20 种子估计还包括第三组。",
+      "revised": true
+    },
+    {
+      "index": 131,
+      "english": "\\subsection{Calibration}",
+      "chinese": "\\subsection{校准}",
+      "revised": false
+    },
+    {
+      "index": 132,
+      "english": "Table~\\ref{tab:cover} and Fig.~\\ref{fig:coverage} assess interval calibration. The proposed model has ACE values of 0.028 in Jilin and 0.021 in Fujian, although the highest nominal coverage levels remain under-covered. The deterministic-backbone ensembles tend to over-cover central intervals and under-cover wider intervals; for example, the Jilin Transformer ensemble covers about 62\\% of observations at the 50\\% nominal level. The residual diffusion model under-covers throughout the reported range. In Fujian, the proposed model's 80\\% coverage increases from 0.76 in development to 0.79 in evaluation, indicating variation in calibration between periods.",
+      "chinese": "表~\\ref{tab:cover} 和图~\\ref{fig:coverage} 评价区间校准。本文模型在吉林和福建的 ACE 分别为 0.028 和 0.021，但最高名义覆盖水平仍存在覆盖不足。确定性骨干集合通常在中心区间覆盖偏高，而在更宽区间覆盖不足；例如吉林 Transformer 集合在 50\\% 名义水平下覆盖约 62\\% 的观测。残差扩散模型在所报告范围内均覆盖不足。福建中，本文模型的 80\\% 覆盖率从开发期的 0.76 增至评价期的 0.79，表明校准会随评价时期变化。",
+      "revised": true
+    },
+    {
+      "index": 133,
+      "english": "\\subsection{Skill by lead time and example trajectories}",
+      "chinese": "\\subsection{不同提前期的表现与样例轨迹}",
+      "revised": false
+    },
+    {
+      "index": 134,
+      "english": "Fig.~\\ref{fig:lead} shows how CRPS varies with lead time. Relative to the probabilistic copula baselines, the advantage is concentrated in the first 3~h: Gaussian--copula CRPS is higher by 9.6\\% in Jilin and 17.6\\% in Fujian, while QR--copula CRPS is higher by 16.5\\% and 24.9\\%. From hour 3 onwards, the three models differ by less than 2\\%. This pattern is consistent with the proposed model carrying the observed initial state forward through its dynamics, although it does not isolate initialization as the cause. Against the plotted deterministic-backbone ensembles and residual diffusion baseline, the advantage extends to later leads. Fig.~\\ref{fig:examples} presents two days selected by rule for one Jilin farm and seed 0: the median and 90th percentile of the proposed model's daily CRPS. The Transformer ensemble performs better on the typical day (0.048 versus 0.054), whereas the proposed model performs better on the difficult day (0.107 versus 0.136). These examples illustrate contrasting outcomes rather than a universal advantage.",
+      "chinese": "图~\\ref{fig:lead} 展示 CRPS 随预测时效的变化。相对概率 copula 基线，优势集中于前 3 小时：高斯 copula 的 CRPS 在吉林和福建分别高出 9.6\\% 和 17.6\\%，分位数 copula 则分别高出 16.5\\% 和 24.9\\%。从第 3 小时开始，三个模型的差异小于 2\\%。这一模式与本文模型通过动力学延续实测初始状态的设计一致，但不能单独确定初始化是造成差异的原因。相对图中确定性骨干集合和残差扩散基线，优势延续至更远时效。图~\\ref{fig:examples} 展示吉林一个风场、种子 0 下按规则选取的两天：本文模型日 CRPS 的中位数日和第 90 百分位日。Transformer 集合在典型日更好（0.048 对 0.054），本文模型则在困难日更好（0.107 对 0.136）。这些例子展示不同的预测结果，而非普遍优势。",
+      "revised": true
+    },
+    {
+      "index": 135,
+      "english": "\\begin{table}[!t]",
+      "chinese": "\\begin{table}[!t]",
+      "revised": false
+    },
+    {
+      "index": 136,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 137,
+      "english": "\\caption{Coverage of central prediction intervals on the test period (seeds 0--4).}",
+      "chinese": "\\caption{测试期中心预测区间的覆盖率（种子 0–4）。}",
+      "revised": false
+    },
+    {
+      "index": 138,
+      "english": "\\label{tab:cover}",
+      "chinese": "\\label{tab:cover}",
+      "revised": false
+    },
+    {
+      "index": 139,
+      "english": "\\setlength{\\tabcolsep}{3pt}",
+      "chinese": "\\setlength{\\tabcolsep}{3pt}",
+      "revised": false
+    },
+    {
+      "index": 140,
+      "english": "\\begin{tabular}{llccccccc}",
+      "chinese": "\\begin{tabular}{llccccccc}",
+      "revised": false
+    },
+    {
+      "index": 141,
+      "english": "\\toprule",
+      "chinese": "\\toprule",
+      "revised": false
+    },
+    {
+      "index": 142,
+      "english": "& Model & 10\\% & 30\\% & 50\\% & 70\\% & 80\\% & 90\\% & 95\\%\\\\",
+      "chinese": "& 模型 & 10\\% & 30\\% & 50\\% & 70\\% & 80\\% & 90\\% & 95\\%\\\\",
+      "revised": false
+    },
+    {
+      "index": 143,
+      "english": "\\midrule",
+      "chinese": "\\midrule",
+      "revised": false
+    },
+    {
+      "index": 144,
+      "english": "\\multirow{4}{*}{JL} & Ours & .121 & .332 & .534 & .720 & .806 & .889 & .930\\\\",
+      "chinese": "\\multirow{4}{*}{吉林} & 本文 & .121 & .332 & .534 & .720 & .806 & .889 & .930\\\\",
+      "revised": false
+    },
+    {
+      "index": 145,
+      "english": "& Gaussian+cop. & .102 & .282 & .480 & .687 & .781 & .863 & .901\\\\",
+      "chinese": "& 高斯 + copula & .102 & .282 & .480 & .687 & .781 & .863 & .901\\\\",
+      "revised": false
+    },
+    {
+      "index": 146,
+      "english": "& Transformer & .163 & .422 & .622 & .769 & .833 & .895 & .929\\\\",
+      "chinese": "& Transformer & .163 & .422 & .622 & .769 & .833 & .895 & .929\\\\",
+      "revised": false
+    },
+    {
+      "index": 147,
+      "english": "& Resid. diffusion & .085 & .261 & .444 & .612 & .693 & .784 & .840\\\\",
+      "chinese": "& 残差扩散 & .085 & .261 & .444 & .612 & .693 & .784 & .840\\\\",
+      "revised": false
+    },
+    {
+      "index": 148,
+      "english": "\\midrule",
+      "chinese": "\\midrule",
+      "revised": false
+    },
+    {
+      "index": 149,
+      "english": "\\multirow{4}{*}{FJ} & Ours & .104 & .308 & .507 & .695 & .786 & .878 & .925\\\\",
+      "chinese": "\\multirow{4}{*}{福建} & 本文 & .104 & .308 & .507 & .695 & .786 & .878 & .925\\\\",
+      "revised": false
+    },
+    {
+      "index": 150,
+      "english": "& Gaussian+cop. & .092 & .278 & .473 & .672 & .768 & .859 & .904\\\\",
+      "chinese": "& 高斯 + copula & .092 & .278 & .473 & .672 & .768 & .859 & .904\\\\",
+      "revised": false
+    },
+    {
+      "index": 151,
+      "english": "& Transformer & .147 & .400 & .588 & .738 & .807 & .878 & .916\\\\",
+      "chinese": "& Transformer & .147 & .400 & .588 & .738 & .807 & .878 & .916\\\\",
+      "revised": false
+    },
+    {
+      "index": 152,
+      "english": "& Resid. diffusion & .084 & .245 & .395 & .541 & .619 & .713 & .777\\\\",
+      "chinese": "& 残差扩散 & .084 & .245 & .395 & .541 & .619 & .713 & .777\\\\",
+      "revised": false
+    },
+    {
+      "index": 153,
+      "english": "\\bottomrule",
+      "chinese": "\\bottomrule",
+      "revised": false
+    },
+    {
+      "index": 154,
+      "english": "\\end{tabular}",
+      "chinese": "\\end{tabular}",
+      "revised": false
+    },
+    {
+      "index": 155,
+      "english": "\\end{table}",
+      "chinese": "\\end{table}",
+      "revised": false
+    },
+    {
+      "index": 156,
+      "english": "\\subsection{Ablations}",
+      "chinese": "\\subsection{消融实验}",
+      "revised": false
+    },
+    {
+      "index": 157,
+      "english": "Table~\\ref{tab:abl} and Fig.~\\ref{fig:ablation} examine the components of the complete model. Removing short-time diffusion increases CRPS by 1.1--2.7\\% across both provinces and periods; all four 95\\% intervals exclude zero over 15 seeds. By contrast, the small changes associated with removing a drift term, merging the drift networks or using a plain weather spline do not establish robust independent gains. The state-independent-drift control performs worse, but also changes the stochastic structure and therefore does not isolate state dependence. These comparisons distinguish the empirical support for diffusion from the role of the drift and path parameterizations in organizing the model.",
+      "chinese": "表~\\ref{tab:abl} 和图~\\ref{fig:ablation} 检验完整模型的各个成分。去掉短时扩散使两省两期的 CRPS 增加 1.1--2.7\\%；在 15 个种子下，四个 95\\% 区间均不含零。相比之下，去掉某一漂移项、合并漂移网络或使用普通天气样条产生的较小变化，尚不足以确立稳健的独立增益。状态无关漂移对照表现较差，但同时改变了随机结构，因此不能单独检验状态依赖。这些比较区分了扩散所获的实证支持，以及漂移和路径参数化在组织模型中的作用。",
+      "revised": true
+    },
+    {
+      "index": 158,
+      "english": "\\begin{figure}[!t]",
+      "chinese": "\\begin{figure}[!t]",
+      "revised": false
+    },
+    {
+      "index": 159,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 160,
+      "english": "\\includegraphics[width=\\columnwidth]{figs/fig_ablation.pdf}",
+      "chinese": "\\includegraphics[width=\\columnwidth]{figs/fig_ablation.pdf}",
+      "revised": false
+    },
+    {
+      "index": 161,
+      "english": "\\caption{CRPS change on the test period when a component is removed, with 95\\% bootstrap intervals over seeds and farms; the number of seeds is given in parentheses.}",
+      "chinese": "\\caption{测试期上去掉某一部分后 CRPS 的变化，须线为对种子和风场重抽样的 95\\% 置信区间，括号内为种子数。}",
+      "revised": false
+    },
+    {
+      "index": 162,
+      "english": "\\label{fig:ablation}",
+      "chinese": "\\label{fig:ablation}",
+      "revised": false
+    },
+    {
+      "index": 163,
+      "english": "\\end{figure}",
+      "chinese": "\\end{figure}",
+      "revised": false
+    },
+    {
+      "index": 164,
+      "english": "\\begin{table}[!t]",
+      "chinese": "\\begin{table}[!t]",
+      "revised": false
+    },
+    {
+      "index": 165,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 166,
+      "english": "\\caption{Ablations: change of CRPS (\\%) when a component is removed (positive: full model better). Test period, seeds 0--4; development period in parentheses.}",
+      "chinese": "\\caption{消融实验：去掉某一部分后 CRPS 的变化（\\%，正数表示完整模型更好）。测试期，种子 0–4；括号内为开发期。}",
+      "revised": false
+    },
+    {
+      "index": 167,
+      "english": "\\label{tab:abl}",
+      "chinese": "\\label{tab:abl}",
+      "revised": false
+    },
+    {
+      "index": 168,
+      "english": "\\setlength{\\tabcolsep}{4pt}",
+      "chinese": "\\setlength{\\tabcolsep}{4pt}",
+      "revised": false
+    },
+    {
+      "index": 169,
+      "english": "\\begin{tabular}{lcc}",
+      "chinese": "\\begin{tabular}{lcc}",
+      "revised": false
+    },
+    {
+      "index": 170,
+      "english": "\\toprule",
+      "chinese": "\\toprule",
+      "revised": false
+    },
+    {
+      "index": 171,
+      "english": "Ablation & Jilin & Fujian\\\\",
+      "chinese": "消融 & 吉林 & 福建\\\\",
+      "revised": false
+    },
+    {
+      "index": 172,
+      "english": "\\midrule",
+      "chinese": "\\midrule",
+      "revised": false
+    },
+    {
+      "index": 173,
+      "english": "\\shortstack[l]{State-independent drift,\\\\single diffusion} & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\\\",
+      "chinese": "状态无关漂移、单一扩散 & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 174,
+      "english": "No short-time diffusion$^{\\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\\\",
+      "chinese": "去掉短时扩散$^{\\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 175,
+      "english": "No autonomous term & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\\\",
+      "chinese": "去掉自主演化项 & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 176,
+      "english": "No weather-driven term & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\\\",
+      "chinese": "去掉天气驱动项 & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 177,
+      "english": "Single drift network & $-0.07$ ($+0.01$) & $+0.44$ ($+0.33$)\\\\",
+      "chinese": "单一漂移网络 & $-0.07$ ($+0.01$) & $+0.44$ ($+0.33$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 178,
+      "english": "Spline weather path & $+0.10$ ($+0.41$) & $+0.43$ ($+0.26$)\\\\",
+      "chinese": "样条天气路径 & $+0.10$ ($+0.41$) & $+0.43$ ($+0.26$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 179,
+      "english": "No slow offset$^{\\ddagger}$ & $-0.12$ ($+0.58$) & $+0.27$ ($-0.07$)\\\\",
+      "chinese": "去掉慢偏移$^{\\ddagger}$ & $-0.12$ ($+0.58$) & $+0.27$ ($-0.07$)\\\\",
+      "revised": false
+    },
+    {
+      "index": 180,
+      "english": "\\bottomrule",
+      "chinese": "\\bottomrule",
+      "revised": false
+    },
+    {
+      "index": 181,
+      "english": "\\multicolumn{3}{l}{\\footnotesize $^{\\dagger}$15 seeds pooled; all four cases significant. $^{\\ddagger}$20 seeds pooled.}",
+      "chinese": "\\multicolumn{3}{l}{\\footnotesize $^{\\dagger}$合并 15 个种子，4 个情形均显著。$^{\\ddagger}$合并 20 个种子。}",
+      "revised": false
+    },
+    {
+      "index": 182,
+      "english": "\\end{tabular}",
+      "chinese": "\\end{tabular}",
+      "revised": false
+    },
+    {
+      "index": 183,
+      "english": "\\end{table}",
+      "chinese": "\\end{table}",
+      "revised": false
+    },
+    {
+      "index": 184,
+      "english": "\\subsection{Contributions across time scales}",
+      "chinese": "\\subsection{不同时间尺度上的作用}",
+      "revised": true
+    },
+    {
+      "index": 185,
+      "english": "Table~\\ref{tab:scale} separates the roles of the two stochastic components. Short-time diffusion affects every scale: removing it increases 15-min CRPS by 1.96\\% and daily-mean CRPS by 1.62\\% in the pooled analysis. Independent innovations can accumulate into uncertainty in an entire day's production, so this component is not merely intra-hour noise.",
+      "chinese": "表~\\ref{tab:scale} 区分两个随机成分的作用。短时扩散影响全部尺度：合并分析中，去掉它使 15 分钟 CRPS 增大 1.96\\%，日均功率 CRPS 增大 1.62\\%。持续注入的短时扰动也会累积为整日电量的不确定性，因此不能把它理解为仅有小时内作用的噪声。",
+      "revised": false
+    },
+    {
+      "index": 186,
+      "english": "The slow offset has a smaller and more selective effect. Pooling both provinces and the development and evaluation periods, its removal increases VS by 0.41\\% $[0.09,0.75]$ and daily-mean CRPS by 0.68\\% $[0.07,1.36]$. The 15-min CRPS difference is 0.17\\% $[-0.10,0.45]$, so a marginal-score improvement is not resolved. On the odd-month evaluation alone, the average daily-mean difference is 0.47\\% $[-0.32,1.35]$. The stronger pooled evidence therefore concerns the combined periods, not a test-only result. A Jilin development diagnostic is consistent with additional persistence: the 6-h autocorrelation of member deviations rises from 0.124 without the offset to 0.167 with it, compared with 0.185 for observed errors.",
+      "chinese": "慢偏移的作用较小，也更有针对性。合并两省的开发期与评价期后，去掉慢偏移使 VS 增加 0.41\\% $[0.09,0.75]$，日均 CRPS 增加 0.68\\% $[0.07,1.36]$。15 分钟 CRPS 的差异为 0.17\\% $[-0.10,0.45]$，因此边际评分的改善尚不明确。仅在奇数月评价中，日均评分的平均差异为 0.47\\% $[-0.32,1.35]$。因此，较强的合并证据针对开发与评价两个时期，而非仅测试期的结果。吉林开发期的一项诊断与额外持续性一致：集合成员偏离的 6 小时自相关从没有偏移时的 0.124 增至加入偏移后的 0.167，而观测误差的对应值为 0.185。",
+      "revised": true
+    },
+    {
+      "index": 187,
+      "english": "Replacing CAR(2) by slow OU forcing in the drift gives comparable CRPS. We therefore motivate the level-offset form by its direct parameterization of persistent deviations, rather than claim a resolved accuracy advantage over OU. Fig.~\\ref{fig:components} shows the component-score comparisons.",
+      "chinese": "把 CAR(2) 换成漂移中的慢变 OU 强迫后，CRPS 基本持平。因此，选择水平偏移的理由是可直接参数化持续偏离，而不是已证明其精度优于 OU。图~\\ref{fig:components} 展示组件评分比较。",
+      "revised": false
+    },
+    {
+      "index": 188,
+      "english": "\\begin{figure}[!t]",
+      "chinese": "\\begin{figure}[!t]",
+      "revised": false
+    },
+    {
+      "index": 189,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 190,
+      "english": "\\includegraphics[width=\\columnwidth]{figs/fig_components.pdf}",
+      "chinese": "\\includegraphics[width=\\columnwidth]{figs/fig_components.pdf}",
+      "revised": false
+    },
+    {
+      "index": 191,
+      "english": "\\caption{Degradation of each score when the short-time diffusion or the slow offset is removed, averaged over provinces and periods, with 95\\% bootstrap intervals over seeds and farms.}",
+      "chinese": "\\caption{去掉短时扩散或慢偏移后各指标变差的百分比，取两省的开发期与评价期平均，须线为对种子和风场重抽样的 95\\% 置信区间。}",
+      "revised": false
+    },
+    {
+      "index": 192,
+      "english": "\\label{fig:components}",
+      "chinese": "\\label{fig:components}",
+      "revised": false
+    },
+    {
+      "index": 193,
+      "english": "\\end{figure}",
+      "chinese": "\\end{figure}",
+      "revised": false
+    },
+    {
+      "index": 194,
+      "english": "\\begin{table}[!t]",
+      "chinese": "\\begin{table}[!t]",
+      "revised": false
+    },
+    {
+      "index": 195,
+      "english": "\\centering",
+      "chinese": "\\centering",
+      "revised": false
+    },
+    {
+      "index": 196,
+      "english": "\\caption{Degradation (\\%) when a stochastic component is removed, averaged over Jilin/Fujian $\\times$ development/test, seeds pooled (short-time diffusion: 15 seeds; slow offset: 20 seeds). Bold: 95\\% interval excludes zero.}",
+      "chinese": "\\caption{去掉某一随机成分后各指标变差的百分比，取吉林/福建 × 开发期/测试期的平均，种子合并（短时扩散 15 个种子，慢偏移 20 个种子）。粗体：95\\% 区间不含 0。}",
+      "revised": false
+    },
+    {
+      "index": 197,
+      "english": "\\label{tab:scale}",
+      "chinese": "\\label{tab:scale}",
+      "revised": false
+    },
+    {
+      "index": 198,
+      "english": "\\setlength{\\tabcolsep}{3pt}",
+      "chinese": "\\setlength{\\tabcolsep}{3pt}",
+      "revised": false
+    },
+    {
+      "index": 199,
+      "english": "\\begin{tabular}{lccccccc}",
+      "chinese": "\\begin{tabular}{lccccccc}",
+      "revised": false
+    },
+    {
+      "index": 200,
+      "english": "\\toprule",
+      "chinese": "\\toprule",
+      "revised": false
+    },
+    {
+      "index": 201,
+      "english": "Removed & CRPS & MAE & ES & VS & IS$_{80}$ & IS$_{90}$ & Daily CRPS\\\\",
+      "chinese": "去掉 & CRPS & MAE & ES & VS & IS$_{80}$ & IS$_{90}$ & 日均 CRPS\\\\",
+      "revised": false
+    },
+    {
+      "index": 202,
+      "english": "\\midrule",
+      "chinese": "\\midrule",
+      "revised": false
+    },
+    {
+      "index": 203,
+      "english": "Short-time diff. & \\textbf{1.96} & \\textbf{0.74} & \\textbf{1.65} & \\textbf{3.34} & \\textbf{4.17} & \\textbf{8.12} & \\textbf{1.62}\\\\",
+      "chinese": "短时扩散 & \\textbf{1.96} & \\textbf{0.74} & \\textbf{1.65} & \\textbf{3.34} & \\textbf{4.17} & \\textbf{8.12} & \\textbf{1.62}\\\\",
+      "revised": false
+    },
+    {
+      "index": 204,
+      "english": "Slow offset & 0.17 & 0.14 & 0.20 & \\textbf{0.41} & 0.27 & 0.35 & \\textbf{0.68}\\\\",
+      "chinese": "慢偏移 & 0.17 & 0.14 & 0.20 & \\textbf{0.41} & 0.27 & 0.35 & \\textbf{0.68}\\\\",
+      "revised": false
+    },
+    {
+      "index": 205,
+      "english": "\\bottomrule",
+      "chinese": "\\bottomrule",
+      "revised": false
+    },
+    {
+      "index": 206,
+      "english": "\\end{tabular}",
+      "chinese": "\\end{tabular}",
+      "revised": false
+    },
+    {
+      "index": 207,
+      "english": "\\end{table}",
+      "chinese": "\\end{table}",
+      "revised": false
+    },
+    {
+      "index": 208,
+      "english": "\\subsection{Discussion and limitations}",
+      "chinese": "\\subsection{讨论与局限}",
+      "revised": false
+    },
+    {
+      "index": 209,
+      "english": "The results support stochastic evolution in power space as a competitive approach to conditional trajectory forecasting. Short-time diffusion contributes to both marginal and daily-mean scores. The explicit slow offset provides a smaller supplement to temporal dependence and daily-mean uncertainty, rather than a general improvement in point accuracy. The strongest copula comparison also depends on location and lead time: its full-horizon difference is resolved in Jilin but not Fujian, and the largest advantages occur near the forecast origin.",
+      "chinese": "结果支持将功率空间中的随机演化作为一种具有竞争力的条件轨迹预测方法。短时扩散同时改善边际和日均评分。显式慢偏移对时间依赖和日均不确定性提供较小的补充，而非普遍提升点预测精度。与最强 copula 基线的比较还依赖地点和时效：全时效差异在吉林得到明确支持，在福建则尚不明确；最大的优势出现在接近功率起报的时段。",
+      "revised": true
+    },
+    {
+      "index": 210,
+      "english": "The stochastic components represent statistical uncertainty rather than identified physical sources. Neither the residual autocorrelation diagnostic nor the comparisons with ERA5 establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.",
+      "chinese": "随机成分表示统计不确定性，而非已识别的物理来源。残差自相关诊断和与 ERA5 的比较均不能确立天气误差与运行误差的因果分解，单指数拟合不足也不能排除更丰富的非线性单扩散模型。利用已测试特征的回归，在样本外至多解释约 2\\% 的剩余日均残差；这并不证明残差不可约。日均区间仍存在离散度不足，福建部分数据在额定功率附近的区间也过窄。ERA5 初值后报与事后质量筛选限制了将结果解释为在线业务表现。场站身份限制了模型在未见风场上的直接使用，而共享训练并不提供经过校准的跨风场联合分布。这些局限提示，后续应采用业务天气输入、更广泛的运行工况和空间联合情景开展评价。",
+      "revised": true
+    },
+    {
+      "index": 211,
+      "english": "\\FloatBarrier",
+      "chinese": "\\FloatBarrier",
+      "revised": false
+    },
+    {
+      "index": 212,
+      "english": "\\section{Conclusion}",
+      "chinese": "\\section{结论}",
+      "revised": false
+    },
+    {
+      "index": 213,
+      "english": "We presented a weather-driven neural SDE for 24-h wind power trajectory forecasting. The model evolves from measured power and combines local stochastic innovations with a smooth, mean-reverting level offset. Across two provinces, short-time diffusion improves probabilistic performance at both quarter-hourly and daily scales. The slow offset adds more limited benefits for temporal dependence and daily-mean uncertainty. Comparisons favor the complete model over the implemented deterministic-backbone and generative baselines, while the strongest Gaussian--copula comparison remains unresolved in Fujian. These findings show the value of evaluating how forecast uncertainty persists across a trajectory, alongside its marginal accuracy.",
+      "chinese": "本文提出了用于 24 小时风电功率轨迹预测的天气驱动神经 SDE。模型从实测功率出发演化，将局部随机创新与平滑、均值回复的水平偏移结合。在两省实验中，短时扩散改善了 15 分钟和日尺度的概率预测表现；慢偏移对时间依赖和日均不确定性提供较为有限的额外增益。完整模型优于所实现的确定性骨干基线和生成式基线，而与最强高斯 copula 的比较在福建仍未明确。这些结果表明，除边际精度外，评价预测不确定性如何沿轨迹持续也具有价值。",
+      "revised": true
+    },
+    {
+      "index": 214,
+      "english": "\\section*{Acknowledgment}",
+      "chinese": "\\section*{致谢}",
+      "revised": false
+    },
+    {
+      "index": 215,
+      "english": "\\todo{Funding and data acknowledgment.}",
+      "chinese": "\\todo{基金与数据致谢。}",
+      "revised": false
+    },
+    {
+      "index": 216,
+      "english": "\\bibliographystyle{IEEEtran}",
+      "chinese": "\\bibliographystyle{IEEEtran}",
+      "revised": false
+    },
+    {
+      "index": 217,
+      "english": "\\bibliography{refs}",
+      "chinese": "\\bibliography{refs}",
+      "revised": false
+    },
+    {
+      "index": 218,
+      "english": "\\end{document}",
+      "chinese": "\\end{document}",
+      "revised": false
+    }
+  ]
+}

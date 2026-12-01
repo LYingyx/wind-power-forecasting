@@ -4,6 +4,8 @@
 
 **普通网页 Gemini 的替代流程：** 如果没有终端和在线编辑能力，使用 [网页润色任务](GEMINI_WEB_REVISION_20261201_CN.md)和[英文全文及证据单附件](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。由 Gemini 返回可核对的段落修改，再由 Codex 核查、回传和编译。不需要反复尝试连接 USTC，也不要只根据本任务书摘要重写论文。
 
+**后续统一按英文主稿→中文翻译执行。** 最新的[英文修订与主表口径说明](../manuscripts/english_first_20261201/README_CN.md)已加入。当前主表全部取最终集合指标，旧版中混入的原始点预测分开存档。网页 Gemini 可直接上传[英文正文单文件](gemini_20261201/05_ENGLISH_MAIN.txt)，避免仅取到旧摘要。
+
 ## 1. 从哪里开始
 
 | 入口 | 用途 |
@@ -143,7 +145,7 @@ project/runs/alignment_error_diagnostic_20261120/
 | CAR 与 OU | 精度相近 | CAR 可按建模形式解释，不能声称显著更准 |
 | 漂移拆分、复杂天气路径的独立消融 | 变化通常不足 1%，证据不稳健 | 作为组织模型的设计，不作为已验证的独立机制 |
 | 相对强 copula 的时效分解，seeds 0–4 | 优势主要在 0–3 h；其后接近 | 不写成全天各时效都优越 |
-| 点预测例外 | 吉林 TCN RMSE 0.1210，CAR 0.1224 | 不写“所有点指标全面最佳” |
+| 点预测例外 | 吉林 TCN 集合均值 RMSE 0.1223，CAR 0.1224；TCN 原始点预测 0.1210 单独存档 | 不写“所有点指标全面最佳” |
 
 JSON 快速定位：
 
@@ -158,7 +160,7 @@ pool20nb.json["nb"]["avg4"]
 prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json["models"]["J_SW_cdea_car_nt"]
 ```
 
-主表 5 seeds、部分图 5 或 10 seeds、关键比较 15 或 20 seeds，不能统一标成 20。核对表格时还要区分原始确定性模型的 MAE/RMSE（JSON 的 `deterministic`）与残差集合的中位数/均值指标（`models`）；当前稿不同模型的点指标来源应逐行核对并在表注交代。不要只因一张表都叫 MAE/RMSE 就视作完全相同的计算对象。
+主表 5 seeds、部分图 5 或 10 seeds、关键比较 15 或 20 seeds，不能统一标成 20。当前稿已将主表统一为 `models` 节的最终集合指标；JSON 的 `deterministic` 节记录原始确定性点预测，另存对照 CSV，不再与集合 CRPS 混写。此前版本的主表混用问题已在本轮修订中纠正。
 
 跨场迁移 `output_summary/cf_summary.json` 的快照只有 seeds `[0,1,2,4,7,8,9]`，即计划中的 7/10，不能写成已完成贡献。某些历史 JSON 含 `NaN`，不要当成零。源码注释、早期报告和新汇总冲突时，核对实际实现及最新对应数据，记录冲突，不挑更好的数字。
 

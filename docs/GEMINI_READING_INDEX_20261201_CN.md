@@ -8,8 +8,8 @@
 
 ## 先读这五项
 
-1. [论文审阅、逻辑链与修订说明](../manuscripts/review_20261201/README_CN.md)。本次检查发现并更正了时间轴、平稳性、证据强度和清洗口径等表述。
-2. [中文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)与[英文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)，以及[英文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)、[中文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf)。**已重新拉取核对两个网页项目，修订已回传且中英文在线编译通过**，见[同步验证记录](../manuscripts/ONLINE_SYNC_20261201.json)。
+1. [英文主稿、中文翻译与主表口径修订](../manuscripts/english_first_20261201/README_CN.md)。以英文为唯一主稿；主表已统一为最终集合指标，原始确定性点预测另存。
+2. [当前英文主稿](../manuscripts/wpf_powerspace_sde_en/main.tex)、[英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)、[中文翻译稿](../manuscripts/wpf_powerspace_sde_zh/main.tex)与[中文 PDF](../manuscripts/wpf_powerspace_sde_zh/main.pdf)。两版已回传并在线编译，通过[回读核验](../manuscripts/ONLINE_SYNC_20261201.json)；`review_20261201/` 是历史版本。
 3. [当前实验概览](../project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md)。这是研究记录原文，其中较强的机制表述须结合修订说明审视。
 4. [完整结果记录](../project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md)，先读第 25–29 节。文件开头是较早模型与开发期结论，不代表最终 CAR 结果。
 5. [汇总 JSON](../project/runs/alignment_error_diagnostic_20261120/output_summary/)：`pool20.json`、`pool20c.json`、`pool20nb.json` 分别支持跨种子比较、慢偏移合并分析、短时扩散比较。
@@ -47,6 +47,7 @@
 - [02 当前实验源码全文](gemini_20261201/02_source_code.txt)
 - [03 汇总结果原文](gemini_20261201/03_aggregate_results.txt)
 - [04 网页 Gemini 专用：润色任务、英文全文、文献和关键 JSON](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)
+- [05 英文正文单文件：直接上传给网页 Gemini](gemini_20261201/05_ENGLISH_MAIN.txt)
 - [文件清单及 SHA-256](gemini_20261201/manifest.json)
 
 每段包含仓库路径与原文件哈希，正文保留原始字节对应的 UTF-8 文本。某些历史诊断 JSON 含非标准 `NaN`，保留原样并在清单中标记，不把它改成零。

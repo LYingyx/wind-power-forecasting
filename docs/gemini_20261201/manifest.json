@@ -3,20 +3,29 @@
   "status": "snapshot; both USTC online manuscripts synchronized and compiled",
   "attachments": {
     "00_GEMINI_SDE_WRITING_BRIEF_CN.txt": {
-      "bytes": 25022,
-      "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11",
+      "bytes": 25394,
+      "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0",
       "source": {
         "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-        "bytes": 25022,
-        "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11"
+        "bytes": 25394,
+        "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0"
+      }
+    },
+    "05_ENGLISH_MAIN.txt": {
+      "bytes": 34912,
+      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988",
+      "source": {
+        "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
+        "bytes": 34912,
+        "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
       }
     }
   },
   "bundles": {
     "01_paper_and_evidence.txt": {
-      "bytes": 545303,
-      "sha256": "9c885e558270bb08738d9eb1259766d0ddaf497bdd7d79a97a59042b459bb97c",
-      "source_count": 21
+      "bytes": 550813,
+      "sha256": "110ea30a33399d4e35179150e441a8cc6b80fcb6eb720d572ced32d9c7255157",
+      "source_count": 22
     },
     "02_source_code.txt": {
       "bytes": 1266358,
@@ -29,46 +38,51 @@
       "source_count": 65
     },
     "04_WEB_ENGLISH_EDITING_PACKET.txt": {
-      "bytes": 100936,
-      "sha256": "ba3bcec24fba97395184e8c63e1cc194af45e4f8385d8e6905a8df7f0e2bf4d9",
+      "bytes": 101441,
+      "sha256": "f82b6a0dea0974ff9c086e348e5753a1beb2b2381fc50eb90b247122269511b8",
       "source_count": 5
     }
   },
   "files": [
     {
       "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-      "bytes": 25022,
-      "sha256": "7abfa19efdb07a60d8ccff4ae76c46c4fe5ce13f40de01c6a89e3bbba654fd11"
+      "bytes": 25394,
+      "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0"
     },
     {
       "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
-      "bytes": 8833,
-      "sha256": "82c8f679f842b8392e0f2aeff010362b74b7777057c7d4c8843aacf39f876cf9"
+      "bytes": 9338,
+      "sha256": "0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878"
     },
     {
       "path": "docs/GEMINI_READING_INDEX_20261201_CN.md",
-      "bytes": 7029,
-      "sha256": "af094b7529583a676a581ac5d29a643dd824d40a031ccba6e9bfcce92708c45f"
+      "bytes": 7054,
+      "sha256": "3eee0b1168c0153afd262d101343f8adccffffbfe8394b954bffa07d9add7358"
+    },
+    {
+      "path": "manuscripts/english_first_20261201/README_CN.md",
+      "bytes": 4209,
+      "sha256": "da4145753355eb9292b22d293c264acc7497cc0e3a382b70d4d2ca3684eadbde"
     },
     {
       "path": "manuscripts/review_20261201/README_CN.md",
-      "bytes": 5378,
-      "sha256": "f5c46a024e650263989037b2c18490a320b876231bac2fd366b9aedfd9ed263a"
+      "bytes": 5587,
+      "sha256": "a783e2028a1946ee692adbaf4a39346bb4c638c9803fdc918c2c8baaa10b4b78"
     },
     {
       "path": "manuscripts/ONLINE_SYNC_20261201.json",
-      "bytes": 1200,
-      "sha256": "b7dd2af5aeeec1d7b33738165adb510a6029c4822df3ed75249ca13e5b2b83bc"
+      "bytes": 1375,
+      "sha256": "aa0dae729b45e1b41f0403f4d6d4758c8c5153cf91412af7ee25f21ba90fe82e"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
       "bytes": 34912,
-      "sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c"
+      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_zh/main.tex",
-      "bytes": 30865,
-      "sha256": "b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889"
+      "bytes": 30700,
+      "sha256": "83b9f37ff8a85c5f88d002d0e756f3105bdf92f6b4989e69ec84f8ee980818b2"
     },
     {
       "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex",
@@ -1621,13 +1635,13 @@
     },
     {
       "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
-      "bytes": 8833,
-      "sha256": "82c8f679f842b8392e0f2aeff010362b74b7777057c7d4c8843aacf39f876cf9"
+      "bytes": 9338,
+      "sha256": "0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
       "bytes": 34912,
-      "sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c"
+      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/refs.bib",

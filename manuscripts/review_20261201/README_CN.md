@@ -1,3 +1,5 @@
+> 历史修订快照：最新英文主稿与中文翻译见 [后续修订说明](../english_first_20261201/README_CN.md)。本目录正文保留本轮之前的版本，主表口径修正以新说明为准。
+
 # SDE 论文 v0 审阅与叙事修订（2026-12-01）
 
 状态：**已拉取两个 USTC 在线项目、核对后完成修订回传，中英文在线编译均通过。** 下载时两份网页正文、文献和图表均与本地 v0 一致。当前目录和上一级同名稿件目录保存已同步的版本。原稿备份位于 `/home/liying/.local/state/wind-manuscript-backups/20261201_before_online_revision/`，亦可从 Git 提交 `6d5eb36` 的上一级稿件目录追溯；基准哈希保留在 `LOCAL_V0_SOURCE_MANIFEST.json`。
