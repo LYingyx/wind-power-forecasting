@@ -1,0 +1,402 @@
+[
+  {
+    "region": "JL",
+    "model": "J_SW_cdea_car_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.05913531776103709,
+    "MAE_median": 0.08286985668043295,
+    "RMSE_mean": 0.12239828639560275,
+    "original_deterministic_point": null,
+    "old_paper_row": "\\textbf{Ours (power-space neural SDE)} & \\textbf{0.0591} & \\textbf{0.0829} & 0.1224 & \\textbf{0.381} & 0.028 & \\textbf{0.0590} & \\textbf{0.0831} & \\textbf{0.1204} & \\textbf{0.376} & \\textbf{0.021}\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_SW_cdea_car_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.05900735516805907,
+    "MAE_median": 0.0831058993734218,
+    "RMSE_mean": 0.12036557817781293,
+    "original_deterministic_point": null,
+    "old_paper_row": "\\textbf{Ours (power-space neural SDE)} & \\textbf{0.0591} & \\textbf{0.0829} & 0.1224 & \\textbf{0.381} & 0.028 & \\textbf{0.0590} & \\textbf{0.0831} & \\textbf{0.1204} & \\textbf{0.376} & \\textbf{0.021}\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_HET",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.05967762490274884,
+    "MAE_median": 0.08352684163665046,
+    "RMSE_mean": 0.12290326699752394,
+    "original_deterministic_point": null,
+    "old_paper_row": "Gaussian + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_HET",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06020235719084048,
+    "MAE_median": 0.08426377564180754,
+    "RMSE_mean": 0.12123419482939354,
+    "original_deterministic_point": null,
+    "old_paper_row": "Gaussian + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_QR",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.05975619214322634,
+    "MAE_median": 0.08365598748807244,
+    "RMSE_mean": 0.12291964207098346,
+    "original_deterministic_point": null,
+    "old_paper_row": "QR + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \\textbf{0.025} & 0.0612 & 0.0848 & 0.1216 & 0.402 & 0.031\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_QR",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.061147303886067206,
+    "MAE_median": 0.08476869306081439,
+    "RMSE_mean": 0.12162853583352899,
+    "original_deterministic_point": null,
+    "old_paper_row": "QR + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \\textbf{0.025} & 0.0612 & 0.0848 & 0.1216 & 0.402 & 0.031\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_WODE_cop",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06117294910686054,
+    "MAE_median": 0.08661886062708293,
+    "RMSE_mean": 0.1240884952759714,
+    "original_deterministic_point": null,
+    "old_paper_row": "WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0631 & 0.0885 & 0.1244 & 0.404 & 0.039\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_WODE_cop",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06304509214382312,
+    "MAE_median": 0.08853387262603496,
+    "RMSE_mean": 0.12438209169183426,
+    "original_deterministic_point": null,
+    "old_paper_row": "WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0631 & 0.0885 & 0.1244 & 0.404 & 0.039\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_CDEdet_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06215050185692622,
+    "MAE_median": 0.08547133655897358,
+    "RMSE_mean": 0.12440259071132202,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08501905264953773,
+      "RMSE": 0.12313970567451582
+    },
+    "old_paper_row": "Deterministic CDE + noise & 0.0622 & 0.0850 & 0.1231 & 0.411 & 0.079 & 0.0627 & 0.0855 & 0.1210 & 0.415 & 0.058\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_CDEdet_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06269281785820785,
+    "MAE_median": 0.08600810278273072,
+    "RMSE_mean": 0.12201599159841774,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08547202672910045,
+      "RMSE": 0.12100900351195723
+    },
+    "old_paper_row": "Deterministic CDE + noise & 0.0622 & 0.0850 & 0.1231 & 0.411 & 0.079 & 0.0627 & 0.0855 & 0.1210 & 0.415 & 0.058\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_GRUlin_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06153613679338932,
+    "MAE_median": 0.08474451314250983,
+    "RMSE_mean": 0.12323708534683445,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08381663461526236,
+      "RMSE": 0.12225735949145422
+    },
+    "old_paper_row": "GRU (15 min) + noise & 0.0615 & 0.0838 & 0.1223 & 0.405 & 0.083 & 0.0632 & 0.0864 & 0.1229 & 0.418 & 0.060\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_GRUlin_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06323527951061379,
+    "MAE_median": 0.08683577988707912,
+    "RMSE_mean": 0.1230595059004312,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08636400898968852,
+      "RMSE": 0.12287464178091771
+    },
+    "old_paper_row": "GRU (15 min) + noise & 0.0615 & 0.0838 & 0.1223 & 0.405 & 0.083 & 0.0632 & 0.0864 & 0.1229 & 0.418 & 0.060\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_GRUhr_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06148989840680981,
+    "MAE_median": 0.08458198587646965,
+    "RMSE_mean": 0.12338410410092378,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08389066242509416,
+      "RMSE": 0.12259214570124943
+    },
+    "old_paper_row": "GRU (hourly) + noise & 0.0615 & 0.0839 & 0.1226 & 0.406 & 0.086 & 0.0640 & 0.0872 & 0.1237 & 0.423 & 0.057\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_GRUhr_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06401976010135797,
+    "MAE_median": 0.08793356767007929,
+    "RMSE_mean": 0.12439062569448925,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08720177186501993,
+      "RMSE": 0.12367469897946795
+    },
+    "old_paper_row": "GRU (hourly) + noise & 0.0615 & 0.0839 & 0.1226 & 0.406 & 0.086 & 0.0640 & 0.0872 & 0.1237 & 0.423 & 0.057\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_Transformer_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.061832818502310274,
+    "MAE_median": 0.08540084977077167,
+    "RMSE_mean": 0.12294117240933286,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08660618070926931,
+      "RMSE": 0.12186723417705961
+    },
+    "old_paper_row": "Transformer + noise & 0.0618 & 0.0866 & 0.1219 & 0.406 & 0.078 & 0.0625 & 0.0853 & 0.1211 & 0.417 & 0.061\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_Transformer_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06251837008934312,
+    "MAE_median": 0.08541004295616224,
+    "RMSE_mean": 0.1221335114628546,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08526827052638337,
+      "RMSE": 0.12107034208806784
+    },
+    "old_paper_row": "Transformer + noise & 0.0618 & 0.0866 & 0.1219 & 0.406 & 0.078 & 0.0625 & 0.0853 & 0.1211 & 0.417 & 0.061\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_TCN_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06146716295039121,
+    "MAE_median": 0.08493104383775603,
+    "RMSE_mean": 0.12230831769103027,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08535139345460467,
+      "RMSE": 0.12098170990745225
+    },
+    "old_paper_row": "TCN + noise & 0.0615 & 0.0854 & \\textbf{0.1210} & 0.404 & 0.076 & 0.0630 & 0.0865 & 0.1215 & 0.417 & 0.052\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_TCN_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06299303490481674,
+    "MAE_median": 0.08666311115994367,
+    "RMSE_mean": 0.12228062441860044,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08650967188783594,
+      "RMSE": 0.12152149564511068
+    },
+    "old_paper_row": "TCN + noise & 0.0615 & 0.0854 & \\textbf{0.1210} & 0.404 & 0.076 & 0.0630 & 0.0865 & 0.1215 & 0.417 & 0.052\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_TiDE_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06253897201213354,
+    "MAE_median": 0.08628348386430502,
+    "RMSE_mean": 0.12462803942059611,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.086752786156204,
+      "RMSE": 0.12362213780482609
+    },
+    "old_paper_row": "TiDE + noise & 0.0625 & 0.0868 & 0.1236 & -- & -- & 0.0638 & 0.0885 & 0.1240 & -- & --\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_TiDE_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06384265009005644,
+    "MAE_median": 0.08770532726511895,
+    "RMSE_mean": 0.12438769709646894,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08849773978864824,
+      "RMSE": 0.12403680513033996
+    },
+    "old_paper_row": "TiDE + noise & 0.0625 & 0.0868 & 0.1236 & -- & -- & 0.0638 & 0.0885 & 0.1240 & -- & --\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_TFT_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06232492844683729,
+    "MAE_median": 0.08595557570435253,
+    "RMSE_mean": 0.12417875727380674,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.0884088827504052,
+      "RMSE": 0.12390282344486978
+    },
+    "old_paper_row": "TFT + noise & 0.0623 & 0.0884 & 0.1239 & -- & -- & 0.0645 & 0.0887 & 0.1248 & -- & --\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_TFT_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06445962554994525,
+    "MAE_median": 0.0881601154928487,
+    "RMSE_mean": 0.125530007035432,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08866346683856603,
+      "RMSE": 0.12475420015083775
+    },
+    "old_paper_row": "TFT + noise & 0.0623 & 0.0884 & 0.1239 & -- & -- & 0.0645 & 0.0887 & 0.1248 & -- & --\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_NBEATSx_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06445331662020182,
+    "MAE_median": 0.08906431146973486,
+    "RMSE_mean": 0.12781156335610236,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.08864428243703312,
+      "RMSE": 0.12666418684853448
+    },
+    "old_paper_row": "N-BEATSx + noise & 0.0645 & 0.0886 & 0.1267 & -- & -- & 0.0656 & 0.0902 & 0.1273 & -- & --\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_NBEATSx_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06564468730866634,
+    "MAE_median": 0.09012557123080629,
+    "RMSE_mean": 0.12753386151601406,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.09017162963345245,
+      "RMSE": 0.12729987328922426
+    },
+    "old_paper_row": "N-BEATSx + noise & 0.0645 & 0.0886 & 0.1267 & -- & -- & 0.0656 & 0.0902 & 0.1273 & -- & --\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_TimeXer_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.07619536244755458,
+    "MAE_median": 0.1060948587162291,
+    "RMSE_mean": 0.15000632187568605,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.10552654274635845,
+      "RMSE": 0.15038035454021562
+    },
+    "old_paper_row": "TimeXer + noise & 0.0762 & 0.1055 & 0.1504 & -- & -- & 0.0893 & 0.1260 & 0.1829 & -- & --\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_TimeXer_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.08933181868387158,
+    "MAE_median": 0.12295015754847496,
+    "RMSE_mean": 0.17455217726070935,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.12603987882266174,
+      "RMSE": 0.18293770326150433
+    },
+    "old_paper_row": "TimeXer + noise & 0.0762 & 0.1055 & 0.1504 & -- & -- & 0.0893 & 0.1260 & 0.1829 & -- & --\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_TS_DLinear_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.07259771797643773,
+    "MAE_median": 0.10203116331350566,
+    "RMSE_mean": 0.14448591816374012,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.12045819030867681,
+      "RMSE": 0.15896050963136885
+    },
+    "old_paper_row": "DLinear + noise & 0.0726 & 0.1205 & 0.1590 & -- & -- & 0.0732 & 0.1136 & 0.1502 & -- & --\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_TS_DLinear_cop_nt",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.07319949463268219,
+    "MAE_median": 0.10264541385251333,
+    "RMSE_mean": 0.14068605860807404,
+    "original_deterministic_point": {
+      "seeds": 5,
+      "MAE": 0.1135904255348283,
+      "RMSE": 0.1501775083106917
+    },
+    "old_paper_row": "DLinear + noise & 0.0726 & 0.1205 & 0.1590 & -- & -- & 0.0732 & 0.1136 & 0.1502 & -- & --\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_CDIF",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06408053735891979,
+    "MAE_median": 0.08656567682822545,
+    "RMSE_mean": 0.124121905118227,
+    "original_deterministic_point": null,
+    "old_paper_row": "Residual diffusion & 0.0641 & 0.0866 & 0.1241 & 0.446 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_CDIF",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06701715538227879,
+    "MAE_median": 0.08803010522513775,
+    "RMSE_mean": 0.124207337039548,
+    "original_deterministic_point": null,
+    "old_paper_row": "Residual diffusion & 0.0641 & 0.0866 & 0.1241 & 0.446 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\\\"
+  },
+  {
+    "region": "JL",
+    "model": "J_DARc",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.06718274197644657,
+    "MAE_median": 0.0919563938346174,
+    "RMSE_mean": 0.1335624607072936,
+    "original_deterministic_point": null,
+    "old_paper_row": "DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\\\"
+  },
+  {
+    "region": "FJ",
+    "model": "J_DARc",
+    "summary_file": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+    "CRPS_15min": 0.08135561461786966,
+    "MAE_median": 0.10879613608121871,
+    "RMSE_mean": 0.150202582534906,
+    "original_deterministic_point": null,
+    "old_paper_row": "DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\\\"
+  }
+]

@@ -122,3 +122,7 @@ id_ed25519*
 !manuscripts/wpf_powerspace_sde_en/main.pdf
 !manuscripts/wpf_powerspace_sde_zh/main.pdf
 !manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf
+
+# English-master revision: aggregate-score audit and bilingual alignment only.
+!manuscripts/english_first_20261201/*.json
+!manuscripts/english_first_20261201/*.csv

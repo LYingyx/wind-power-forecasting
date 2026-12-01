@@ -10,7 +10,7 @@ WEB_BRIEF = ROOT/'docs/GEMINI_WEB_REVISION_20261201_CN.md'
 def sha(b): return hashlib.sha256(b).hexdigest()
 def rel(p): return p.relative_to(ROOT).as_posix()
 def groups():
-    papers = [BRIEF, WEB_BRIEF, ROOT/'docs/GEMINI_READING_INDEX_20261201_CN.md', ROOT/'manuscripts/review_20261201/README_CN.md', ROOT/'manuscripts/ONLINE_SYNC_20261201.json']
+    papers = [BRIEF, WEB_BRIEF, ROOT/'docs/GEMINI_READING_INDEX_20261201_CN.md', ROOT/'manuscripts/english_first_20261201/README_CN.md', ROOT/'manuscripts/review_20261201/README_CN.md', ROOT/'manuscripts/ONLINE_SYNC_20261201.json']
     papers += sorted((ROOT/'manuscripts').glob('wpf_*/main.tex'))
     papers += sorted((ROOT/'manuscripts/review_20261201').glob('wpf_*/main.tex'))
     papers += [ROOT/'manuscripts/review_20261201/wpf_powerspace_sde_en/refs.bib']
@@ -38,11 +38,11 @@ def bundle(paths):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--check-only',action='store_true');args=ap.parse_args()
     gs=groups();obj={'date':'2026-12-01','status':'snapshot; both USTC online manuscripts synchronized and compiled','attachments':{},'bundles':{},'files':[]}
-    name='00_GEMINI_SDE_WRITING_BRIEF_CN.txt'
-    b=BRIEF.read_bytes()
-    obj['attachments'][name]={'bytes':len(b),'sha256':sha(b),'source':record(BRIEF)}
-    if args.check_only:assert (DEST/name).read_bytes()==b,'Stale writing brief: '+name
-    else:DEST.mkdir(parents=True,exist_ok=True);(DEST/name).write_bytes(b)
+    for name,source in [('00_GEMINI_SDE_WRITING_BRIEF_CN.txt',BRIEF),('05_ENGLISH_MAIN.txt',ROOT/'manuscripts/wpf_powerspace_sde_en/main.tex')]:
+        b=source.read_bytes()
+        obj['attachments'][name]={'bytes':len(b),'sha256':sha(b),'source':record(source)}
+        if args.check_only:assert (DEST/name).read_bytes()==b,'Stale attachment: '+name
+        else:DEST.mkdir(parents=True,exist_ok=True);(DEST/name).write_bytes(b)
     for name,paths in gs.items():
         b=bundle(paths);obj['bundles'][name]={'bytes':len(b),'sha256':sha(b),'source_count':len(paths)}
         obj['files'].extend(record(p) for p in paths)

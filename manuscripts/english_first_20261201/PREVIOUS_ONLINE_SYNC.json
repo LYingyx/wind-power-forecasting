@@ -1,0 +1,29 @@
+{
+  "verified_at": "2026-12-01T14:57:11.298494+08:00",
+  "status": "synced_and_online_compiled",
+  "backup": "/home/liying/.local/state/wind-manuscript-backups/20261201_before_online_revision",
+  "projects": {
+    "en": {
+      "id": "6b0d96edb9724a2088c89578",
+      "url": "https://latex.ustc.edu.cn/project/6b0d96edb9724a2088c89578",
+      "main_tex_sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c",
+      "pdf_sha256": "6e0f3015d8e3a1037283ce04929b0d711044ace94966168bfecf155ef4d1c27e",
+      "pdf_pages": 8,
+      "remote_roundtrip_verified": true,
+      "online_compile": "success",
+      "font_substitution_warnings": false,
+      "unresolved_references": false
+    },
+    "zh": {
+      "id": "6b0d96efb9724a2088c8958f",
+      "url": "https://latex.ustc.edu.cn/project/6b0d96efb9724a2088c8958f",
+      "main_tex_sha256": "b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889",
+      "pdf_sha256": "352c7732d2d3c6c4559671f18dd513e1eb81b5620cf7ebf8cd191c43671137e6",
+      "pdf_pages": 7,
+      "remote_roundtrip_verified": true,
+      "online_compile": "success",
+      "font_substitution_warnings": true,
+      "unresolved_references": false
+    }
+  }
+}
