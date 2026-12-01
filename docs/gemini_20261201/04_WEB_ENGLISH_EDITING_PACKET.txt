@@ -1,16 +1,18 @@
 SDE research snapshot 2026-12-01. Both USTC online manuscripts have been synchronized and compiled; see manuscripts/ONLINE_SYNC_20261201.json.
 
 ===== BEGIN FILE docs/GEMINI_WEB_REVISION_20261201_CN.md =====
-SHA256: 0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878
-BYTES: 9338
+SHA256: da0097d45a251d9b15ddd36df039674b9e2f9db9cd8c75ef67a79c6abb2348d2
+BYTES: 9944
 
 # 网页 Gemini：基于实际英文稿分段润色
 
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
+
 本任务供没有终端和 USTC 登录工具的网页 Gemini 使用。**你负责阅读附件、提出并写出可替换的英文段落；Codex 负责核查、合并、回传 latex.ustc.edu.cn 和编译。** 无须请求登录 token，也不要声称已经更新在线项目。
 
-请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
+请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果，以及概率基线与采样补充核查。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
 
-2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988`。本文不把 Gemini 此前返回的片段应用到论文。
+2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41`。本文不把 Gemini 此前返回的片段应用到论文。
 
 **最新编辑约定：英文是唯一主稿，英文确认后直接翻译中文，不分别改写。** Codex 已按此完成一轮实际修订；本附件包含更新后的英文。当前主表的 MAE/RMSE 已统一为最终集合中位数/均值，不再混入原始点预测，详见[口径说明](../manuscripts/english_first_20261201/README_CN.md)。若 notebook 只返回片段，直接上传[英文正文单文件](gemini_20261201/05_ENGLISH_MAIN.txt)，不要把检索到的旧摘要当正文。
 
@@ -90,8 +92,8 @@ BYTES: 9338
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/wpf_powerspace_sde_en/main.tex =====
-SHA256: 92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988
-BYTES: 34912
+SHA256: dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41
+BYTES: 40342
 
 % English master revision, 2026-12-01; Chinese is translated from this version.
 % Editorial revision, 2026-12-01; based on the freshly downloaded USTC online manuscript. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
@@ -136,13 +138,21 @@ probabilistic wind power forecasting, neural stochastic differential equations, 
 
 % =====================================================================================================
 \section{Introduction}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_toy.pdf}
+\caption{Synthetic illustration (no observed data). (a) An hourly weather forecast is compatible with several 15-min power trajectories that differ in intra-hour variability, ramp timing and sustained level. (b) A deviation from the weather-supported power that relaxes over hours, compared with independent hourly noise of similar size. (c) Autocorrelation of an error composed of a fast and a slow component, and the single exponential fitted at a 1-h lag; one time scale matches short lags but misses the slowly decaying tail (shaded).}
+\label{fig:toy}
+\end{figure*}
+
 Day-ahead wind power decisions depend on the duration as well as the magnitude of forecast errors. Two forecasts can have identical marginal distributions at every quarter-hour yet imply different probabilities of a sustained generation shortfall. Such differences matter for reserve allocation, storage scheduling and energy delivery. A useful forecast must therefore describe the joint distribution of the power trajectory, including the persistence of deviations across time \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.
 
 The available inputs provide complementary but incomplete information about this trajectory. Recent measurements describe the farm's current power state, whereas gridded weather forecasts, such as Pangu-Weather \cite{bi2023pangu}, describe large-scale atmospheric evolution at hourly resolution. Temporal interpolation supplies intermediate values but cannot recover unresolved weather variability. Local flow, turbine response and operating conditions also affect the conversion from weather to power \cite{yan2022uncovering,yan2019uncertainty}. A given weather forecast is consequently compatible with multiple power trajectories.
 
 Trajectory distributions can be constructed by coupling marginal forecasts with a copula \cite{pinson2009scenarios}, or by evolving scenarios through a stochastic dynamical model \cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both approaches represent temporal dependence. The dynamical approach additionally provides an explicit initial condition and a mechanism through which successive innovations influence later states. We use this formulation to describe weather response and uncertainty in the power variable itself.
 
-An empirical diagnostic motivates an additional persistent component. In Jilin, forecast residuals exhibit a rapid initial decay of autocorrelation followed by a weaker tail at 12--18~h. A single exponential fitted at short lags does not describe the full decay. This observation suggests that sustained deviations deserve explicit representation alongside local innovations, without assigning the two components to distinct physical causes.
+Two properties of power deviations motivate the structure of the model. First, deviations of the farm output from the level supported by the weather persist and relax over hours rather than vanishing from one hour to the next. Langevin power-curve models describe the power as relaxing towards a wind-dependent fixed point under a random force \cite{gottschall2008improve,anahua2008markovian}, and dynamic power curves add a slowly varying state because a static curve over- or under-estimates the power for extended periods \cite{iversen2017leveraging}. Second, forecast errors are correlated across lead times \cite{pinson2009scenarios,moller2016probabilistic}, whereas a single relaxation process driven by white noise has an exponential autocorrelation with one time scale \cite{anahua2008markovian}. When the unresolved processes are not much faster than the forecast horizon, reduced models acquire memory and colored-noise terms \cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}, and slow variables integrate fast forcing into red-noise variability \cite{hasselmann1976stochastic}. Fig.~\ref{fig:toy} illustrates these properties with a synthetic example. The residuals of our forecasts show the same qualitative pattern: a rapid initial decay of autocorrelation followed by a weaker, slowly decaying tail. This suggests representing sustained deviations explicitly alongside local innovations, without assigning the two components to distinct physical causes.
 
 We therefore combine a weather-conditioned neural SDE with a smooth, mean-reverting power-level offset. The SDE starts from measured power and propagates stochastic innovations throughout the forecast. The offset adds the possibility of sustained deviations around this dynamical state. We evaluate the components using marginal scores, calibration, temporal dependence and daily-mean scores. This distinction between evaluation scales is essential: local innovations also accumulate into daily uncertainty, so fast and slow components need not have separate effects.
 
@@ -214,7 +224,7 @@ We use projected Euler--Maruyama integration with a 5-min step, clipping the int
 
 \begin{table*}[!t]
 \centering
-\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
+\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final 200-member predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. ``+ MC dropout'' uses stochastic forward passes of a backbone trained with dropout. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -230,8 +240,10 @@ Deterministic CDE + copula & 0.0622 & 0.0855 & 0.1244 & 0.411 & 0.079 & 0.0627 &
 GRU (15 min) + copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\
 GRU (hourly) + copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\
 Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\
-TCN + copula & 0.0615 & 0.0849 & \textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
+Transformer + MC dropout & 0.0771 & 0.0867 & \textbf{0.1217} & 0.693 & 0.389 & 0.0762 & 0.0857 & 0.1212 & 0.683 & 0.389\\
+TCN + copula & 0.0615 & 0.0849 & 0.1223 & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
 TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\
+TiDE + MC dropout & 0.0830 & 0.0858 & 0.1234 & 0.810 & 0.472 & 0.0843 & 0.0875 & 0.1238 & 0.818 & 0.489\\
 TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\
 N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\
 TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\
@@ -245,7 +257,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
-\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled.}
+\caption{CRPS of the plotted baselines relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled. MC-dropout results are reported in Table~\ref{tab:main}.}
 \label{fig:baselines}
 \end{figure*}
 
@@ -291,18 +303,22 @@ All baselines receive the same observed inputs. Deterministic CDE, GRU and gener
 
 The probabilistic baselines also include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual model, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The Gaussian and quantile baselines share the weather/history encoder with the SDE, providing comparisons of alternative probability models under a common representation. WODE denotes the implemented reference backbone. The generative baselines use controlled implementations for this experiment.
 
+As an additional fixed-checkpoint comparison, Transformer and TiDE are evaluated with their native training dropout retained at inference ($p=0.1$). Each stochastic forward pass produces all 96 forecast steps; 200 passes form the ensemble. The weights, dropout rates and sample masks are unchanged, with no added residual distribution or spread calibration. Before sampling, predictions with dropout disabled are checked against the stored deterministic outputs. This is an additional evaluation of the existing checkpoints, not a new hyperparameter search.
+
 \subsection{Metrics}
-All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. In particular, the deterministic-backbone rows use their residual-augmented ensembles rather than the original point trajectories for MAE and RMSE. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. For each deterministic backbone, MAE and RMSE use its specified copula or MC-dropout ensemble, rather than the original point trajectory. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
 
 Scores are averaged over farms and seeds. We report $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.
 
 \subsection{Main results}
-Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: the TCN ensemble has a slightly lower RMSE in Jilin (0.1223 versus 0.1224). The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
+Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: Transformer with MC dropout has the lowest RMSE in Jilin (0.1217 versus 0.1224 for the SDE). Its relative RMSE difference from the SDE is $-0.56\%$ with a paired 95\% interval of $[-1.51,0.37]\%$, so this point estimate does not establish a resolved advantage. The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
 
 The Gaussian--copula model is the strongest CRPS comparator. Across 20 training seeds, its CRPS on the evaluation period is 1.42\% higher in Jilin, with a 95\% interval of $[0.72,2.13]\%$. In Fujian the difference is $0.36\%$ $[-0.58,1.28]\%$, leaving the ranking unresolved. The corresponding development-period differences are 1.87\% and 2.09\%. Figs.~\ref{fig:baselines} and \ref{fig:seeds} show the comparisons available for the first two seed sets; the 20-seed estimates additionally include the third set.
 
 
 
+
+MC dropout illustrates why point and probabilistic scores need separate assessment. Relative to the same backbones with copula residuals, its RMSE decreases by 0.50--1.00\%, but CRPS increases by 21.81--32.79\%. The nominal 80\% intervals cover only 22.6/23.0\% of observations for Transformer in Jilin/Fujian and 9.2/8.1\% for TiDE. These fixed-rate dropout ensembles are severely under-dispersed. This result concerns the evaluated construction, which contains no explicit observation-noise model; it does not rule out likelihood-based or separately calibrated dropout alternatives.
 
 \subsection{Calibration}
 Table~\ref{tab:cover} and Fig.~\ref{fig:coverage} assess interval calibration. The proposed model has ACE values of 0.028 in Jilin and 0.021 in Fujian, although the highest nominal coverage levels remain under-covered. The deterministic-backbone ensembles tend to over-cover central intervals and under-cover wider intervals; for example, the Jilin Transformer ensemble covers about 62\% of observations at the 50\% nominal level. The residual diffusion model under-covers throughout the reported range. In Fujian, the proposed model's 80\% coverage increases from 0.76 in development to 0.79 in evaluation, indicating variation in calibration between periods.
@@ -398,7 +414,7 @@ Slow offset & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
 \subsection{Discussion and limitations}
 The results support stochastic evolution in power space as a competitive approach to conditional trajectory forecasting. Short-time diffusion contributes to both marginal and daily-mean scores. The explicit slow offset provides a smaller supplement to temporal dependence and daily-mean uncertainty, rather than a general improvement in point accuracy. The strongest copula comparison also depends on location and lead time: its full-horizon difference is resolved in Jilin but not Fujian, and the largest advantages occur near the forecast origin.
 
-The stochastic components represent statistical uncertainty rather than identified physical sources. Neither the residual autocorrelation diagnostic nor the comparisons with ERA5 establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
+The stochastic components represent statistical uncertainty rather than identified physical sources. The residual diagnostics that motivate the model do not establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
 
 % =====================================================================================================
 \FloatBarrier
@@ -408,6 +424,31 @@ We presented a weather-driven neural SDE for 24-h wind power trajectory forecast
 
 \section*{Acknowledgment}
 \todo{Funding and data acknowledgment.}
+
+\appendices
+\section{Sensitivity to Ensemble Size}
+This post-hoc check keeps the model weights and evaluation samples fixed. We subsample the saved 200-member ensembles for the SDE, its no-slow-offset ablation, Gaussian--copula, and the Transformer, TCN and TiDE copula baselines. For each farm and training seed, five prespecified random permutations provide nested 50- and 100-member subsets, with the same index rule across models. Scores are averaged over the five subsets, farms and training seeds 0--4; the 200-member result uses the full ensemble. These subset repetitions measure Monte Carlo sensitivity within the saved ensemble and are not additional training seeds.
+
+Across the two provinces and six models, reducing 200 members to 50 changes fair CRPS by $-0.045$ to $+0.055\%$, while MAE increases by 0.85--1.48\% and RMSE by 0.52--0.78\%. Nominal 80\% coverage decreases by 1.54--2.45 percentage points. At 100 members, MAE remains 0.29--0.51\% higher and RMSE 0.17--0.25\% higher than at 200. The fair CRPS estimator corrects its leading finite-ensemble bias, whereas sample means, medians and empirical quantiles remain sensitive to ensemble size. We therefore retain 200 members for all main-table models. This check does not establish convergence to an infinite ensemble; differences of only a few tenths of a percent in point scores require particular care.
+
+\begin{table}[!t]
+\centering
+\caption{SDE sensitivity to ensemble size on the designated odd months, seeds 0--4. Subsets at 50/100 members are averaged over five draws.}
+\label{tab:ensemble_size}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llcccc}
+\toprule
+Province & Members & CRPS & MAE & RMSE & Cov.$_{80}$\\
+\midrule
+JL & 50 & 0.059168 & 0.083868 & 0.123356 & 0.785\\
+JL & 100 & 0.059136 & 0.083192 & 0.122707 & 0.799\\
+JL & 200 & 0.059135 & 0.082870 & 0.122398 & 0.806\\
+FJ & 50 & 0.059032 & 0.083988 & 0.121193 & 0.765\\
+FJ & 100 & 0.059020 & 0.083410 & 0.120647 & 0.779\\
+FJ & 200 & 0.059007 & 0.083106 & 0.120366 & 0.786\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
@@ -3320,4 +3361,3831 @@ BYTES: 20223
   }
  }
 }
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/PLAN_CN.md =====
+SHA256: 5d36d7bb72448a265c5baa63ae184dab5b4af2924da34ef8bd01a7b6914d134d
+BYTES: 2018
+
+# 概率基线与集合成员数核查（2026-12-01）
+
+在读取新结果前冻结本方案。主表采用最终集合的中位数 MAE、均值 RMSE、fair CRPS；评价期各模型均为 200 个成员。使用原来的 2024 奇数月、吉林 18 站和福建 37 站、训练 seeds 0–4、样本掩码和已冻结权重，不重新选择模型或调参。
+
+1. 采样稳定性：SDE CAR、无慢偏移 SDE、Gaussian + copula、Transformer + copula、TCN + copula、TiDE + copula。对已保存的 200 成员集合，分别取 50/100/200 个成员。50/100 使用 5 次预定随机排列的嵌套无放回子集；200 使用完整集合。各模型使用相同索引规则。报告 fair CRPS、中位数 MAE、均值 RMSE、80% 覆盖率和区间评分、ACE、日均 CRPS、6/12 小时 VS。子集重复只衡量有限集合内的抽样敏感性，不是 5 个新训练 seed，也不能证明 200 成员已收敛到无限集合。
+2. MC dropout：复用训练时已有 p=0.1 dropout 的 Transformer、TiDE，两个省、各 5 个训练 seeds。固定原训练 dropout 概率；不加 copula、不根据评价结果校准或放大方差。每次随机前向产生完整的 96 步轨迹，输出按现有基线边界截断至 [0,1.05]（P/C）。各样本 200 条轨迹。只启用 dropout 及 Transformer 内部 attention dropout；冻结所有权重和统计。先验证关闭 dropout 时逐样本输出可复现原始点预测。
+3. MC dropout 作为另一种概率构造单独报告，不替换已有 copula 基线。它主要表达参数/子网络不确定性，未显式加入观测噪声，须报告覆盖率，避免仅凭 MAE/RMSE 判断概率预测质量。
+4. 资源：CPU 计算已存集合的指标；GPU 推理优先使用空闲 V100。忙碌且已有他人进程的 4090/V100 不启动新任务。空闲卡每卡可放两个推理进程，保留显存余量。
+5. 所有输出写入本目录；原实验文件只读。结果作为事后稳健性与新增基线补充，不用于重新选择主模型。
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/RESULTS_CN.md =====
+SHA256: c45328f98f2f63fb7f0dbb25f7267aac2e3933818bbbb2e959601b640e386fae
+BYTES: 5896
+
+# 概率基线与集合成员数核查结果
+
+结论：统一 200 成员的主表口径应保留。50/100/200 的附录检查有必要：50 相对 200 的 fair CRPS 变化不足 0.06%，但 MAE 高 0.85%–1.48%、RMSE 高 0.52%–0.78%，80% 覆盖率低 1.54–2.45 个百分点。100 相对 200 的 MAE 仍高 0.29%–0.51%、RMSE 高 0.17%–0.25%。不能把这些小幅点指标差异一概解释为模型结构优势。
+
+新增 MC dropout 的 20 个固定检查点评价已经完成。相对同骨干 copula，RMSE 降低约 0.50%–1.00%，但 CRPS 增加 21.81%–32.79%，名义 80% 覆盖率只有 8.1%–23.0%。保留 copula 概率基线，同时完整报告 dropout 的点指标优势和区间不足。吉林 Transformer + MC dropout 的 RMSE 为 0.121713，低于 SDE 的 0.122398；相对差为 −0.56%，95% 配对区间 [−1.51%, 0.37%]，差异未明确。该区间不是非劣效检验。
+
+口径：2024 奇数月；吉林 18 站、福建 37 站；seeds 0–4；各站等权、再对种子平均。所有模型使用最终集合：MAE 取逐时刻集合中位数，RMSE 取逐时刻集合均值。数值单位为 P/C。
+
+## 50 / 100 / 200 成员
+
+固定原模型及已保存的 200 成员集合。50/100 为五次随机排列下的嵌套无放回子集平均，200 为完整集合；fair CRPS 使用 M(M−1) 分母。没有重训。子集重复不是新的训练 seed，不能估计 200 成员相对无限集合的绝对偏差。
+
+| 省份 | 模型 | 成员 | CRPS | MAE | RMSE | 80%覆盖 | 日均CRPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| JL | CAR | 50 | 0.059168 | 0.083868 | 0.123356 | 0.7848 | 0.033331 |
+| JL | CAR | 100 | 0.059136 | 0.083192 | 0.122707 | 0.7991 | 0.033306 |
+| JL | CAR | 200 | 0.059135 | 0.082870 | 0.122398 | 0.8063 | 0.033302 |
+| JL | no_slow | 50 | 0.058959 | 0.083594 | 0.123240 | 0.7613 | 0.033164 |
+| JL | no_slow | 100 | 0.058944 | 0.082983 | 0.122655 | 0.7759 | 0.033145 |
+| JL | no_slow | 200 | 0.058953 | 0.082698 | 0.122401 | 0.7832 | 0.033148 |
+| JL | Gaussian_copula | 50 | 0.059651 | 0.084239 | 0.123565 | 0.7569 | 0.033339 |
+| JL | Gaussian_copula | 100 | 0.059671 | 0.083773 | 0.123126 | 0.7730 | 0.033357 |
+| JL | Gaussian_copula | 200 | 0.059678 | 0.083527 | 0.122903 | 0.7814 | 0.033363 |
+| JL | Transformer_copula | 50 | 0.061831 | 0.086666 | 0.123633 | 0.8171 | 0.035766 |
+| JL | Transformer_copula | 100 | 0.061829 | 0.085835 | 0.123174 | 0.8275 | 0.035788 |
+| JL | Transformer_copula | 200 | 0.061833 | 0.085401 | 0.122941 | 0.8325 | 0.035781 |
+| JL | TCN_copula | 50 | 0.061461 | 0.086147 | 0.122973 | 0.8160 | 0.035483 |
+| JL | TCN_copula | 100 | 0.061462 | 0.085350 | 0.122530 | 0.8264 | 0.035497 |
+| JL | TCN_copula | 200 | 0.061467 | 0.084931 | 0.122308 | 0.8314 | 0.035488 |
+| JL | TiDE_copula | 50 | 0.062525 | 0.087514 | 0.125281 | 0.8135 | 0.036618 |
+| JL | TiDE_copula | 100 | 0.062529 | 0.086698 | 0.124843 | 0.8242 | 0.036639 |
+| JL | TiDE_copula | 200 | 0.062539 | 0.086283 | 0.124628 | 0.8290 | 0.036637 |
+| FJ | CAR | 50 | 0.059032 | 0.083988 | 0.121193 | 0.7648 | 0.035046 |
+| FJ | CAR | 100 | 0.059020 | 0.083410 | 0.120647 | 0.7792 | 0.035024 |
+| FJ | CAR | 200 | 0.059007 | 0.083106 | 0.120366 | 0.7865 | 0.035015 |
+| FJ | no_slow | 50 | 0.059169 | 0.084171 | 0.121681 | 0.7644 | 0.035304 |
+| FJ | no_slow | 100 | 0.059165 | 0.083606 | 0.121157 | 0.7789 | 0.035297 |
+| FJ | no_slow | 200 | 0.059170 | 0.083333 | 0.120903 | 0.7860 | 0.035300 |
+| FJ | Gaussian_copula | 50 | 0.060206 | 0.084987 | 0.121881 | 0.7445 | 0.035676 |
+| FJ | Gaussian_copula | 100 | 0.060205 | 0.084508 | 0.121452 | 0.7603 | 0.035680 |
+| FJ | Gaussian_copula | 200 | 0.060202 | 0.084264 | 0.121234 | 0.7681 | 0.035682 |
+| FJ | Transformer_copula | 50 | 0.062522 | 0.086659 | 0.122797 | 0.7912 | 0.037713 |
+| FJ | Transformer_copula | 100 | 0.062524 | 0.085848 | 0.122363 | 0.8019 | 0.037702 |
+| FJ | Transformer_copula | 200 | 0.062518 | 0.085410 | 0.122134 | 0.8075 | 0.037704 |
+| FJ | TCN_copula | 50 | 0.062991 | 0.087821 | 0.122944 | 0.7877 | 0.037910 |
+| FJ | TCN_copula | 100 | 0.062999 | 0.087068 | 0.122515 | 0.7988 | 0.037909 |
+| FJ | TCN_copula | 200 | 0.062993 | 0.086663 | 0.122281 | 0.8046 | 0.037904 |
+| FJ | TiDE_copula | 50 | 0.063837 | 0.088848 | 0.125042 | 0.7860 | 0.039045 |
+| FJ | TiDE_copula | 100 | 0.063845 | 0.088102 | 0.124613 | 0.7972 | 0.039048 |
+| FJ | TiDE_copula | 200 | 0.063842 | 0.087705 | 0.124388 | 0.8029 | 0.039050 |
+
+## MC dropout
+
+复用相同 Transformer / TiDE 检查点和训练 dropout p=0.1，不附加 copula、不拟合方差放大系数。每个随机前向同时输出 96 步完整轨迹，每个样本 200 成员。独立控制 dropout 与 attention dropout，所有参数冻结；关闭 dropout 时先与原始逐样本点预测核对。
+
+| 省份 | 模型 | CRPS | MAE | RMSE | 80%覆盖 | CRPS相对同骨干copula | MAE相对copula | RMSE相对copula |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| JL | Transformer + MC dropout | 0.077136 | 0.086695 | 0.121713 | 0.2260 | +24.75% | +1.52% | -1.00% |
+| JL | TiDE + MC dropout | 0.083047 | 0.085751 | 0.123387 | 0.0919 | +32.79% | -0.62% | -1.00% |
+| FJ | Transformer + MC dropout | 0.076156 | 0.085736 | 0.121187 | 0.2296 | +21.81% | +0.38% | -0.78% |
+| FJ | TiDE + MC dropout | 0.084271 | 0.087506 | 0.123765 | 0.0806 | +32.00% | -0.23% | -0.50% |
+
+相对差采用 100 × (MC dropout / 对照 − 1)，正值表示 MC dropout 误差更大。配对两级 bootstrap 区间及逐站胜率见 MC_DROPOUT_SUMMARY.json，区间覆盖 seed 与站点变异、条件于现有日期。
+
+这些结果属于事后稳健性检查与新增固定设置基线，不用于重选主模型。MC dropout 未显式加入观测噪声；若覆盖不足，应描述为本设置的不确定性不足，不能泛化成所有 dropout 概率模型无效。
+
+完成情况：采样 36 个汇总单元；MC dropout 完整组合 4/4；缺失任务 0。
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/SAMPLING_SUMMARY.json =====
+SHA256: b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae
+BYTES: 86714
+
+{
+  "JL": {
+    "CAR": {
+      "50": {
+        "CRPS": {
+          "mean": 0.05916761791606433,
+          "subset_sd": 2.6859730175823086e-05,
+          "subset_minmax": [
+            0.05913145865377861,
+            0.059198050620911394
+          ],
+          "relative_to_200_pct": 0.054614094274008096
+        },
+        "MAE": {
+          "mean": 0.083868005954557,
+          "subset_sd": 3.5322411428718045e-05,
+          "subset_minmax": [
+            0.08381757732066843,
+            0.0839098013109631
+          ],
+          "relative_to_200_pct": 1.2044775426313992
+        },
+        "RMSE": {
+          "mean": 0.12335555275281271,
+          "subset_sd": 5.1766947439655103e-05,
+          "subset_minmax": [
+            0.12329038422968652,
+            0.12340628827611605
+          ],
+          "relative_to_200_pct": 0.7821045303391116
+        },
+        "cover80": {
+          "mean": 0.7848295375783965,
+          "subset_sd": 0.000445218995397981,
+          "subset_minmax": [
+            0.784412399216551,
+            0.7854892048216933
+          ],
+          "relative_to_200_pct": -2.6676721215072474
+        },
+        "IS80": {
+          "mean": 0.3884264961216185,
+          "subset_sd": 0.00032278380562213724,
+          "subset_minmax": [
+            0.38815826177597046,
+            0.38896515071392057
+          ],
+          "relative_to_200_pct": 2.0356060101659246
+        },
+        "ACE": {
+          "mean": 0.026619477829448956,
+          "subset_sd": 0.00025419291766781075,
+          "subset_minmax": [
+            0.026260159868939335,
+            0.02688887322942249
+          ],
+          "relative_to_200_pct": -6.120162414342967
+        },
+        "daily_CRPS": {
+          "mean": 0.033330502293961756,
+          "subset_sd": 3.9623401643450774e-05,
+          "subset_minmax": [
+            0.03327770120211179,
+            0.033379321258923844
+          ],
+          "relative_to_200_pct": 0.08528075358369414
+        },
+        "VS_6h": {
+          "mean": 0.024837087988853455,
+          "subset_sd": 1.3633288958685286e-05,
+          "subset_minmax": [
+            0.024821306102805668,
+            0.024856106026305093
+          ],
+          "relative_to_200_pct": 1.3534027603565368
+        },
+        "VS_12h": {
+          "mean": 0.026580993516577615,
+          "subset_sd": 2.1343016272742365e-05,
+          "subset_minmax": [
+            0.026555980576409233,
+            0.02661304513199462
+          ],
+          "relative_to_200_pct": 1.3733714596693591
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.05913623986769331,
+          "subset_sd": 1.8088558325957855e-05,
+          "subset_minmax": [
+            0.05911449361102138,
+            0.05915726102149718
+          ],
+          "relative_to_200_pct": 0.0015526625082751266
+        },
+        "MAE": {
+          "mean": 0.08319233612881767,
+          "subset_sd": 3.7129554417670244e-05,
+          "subset_minmax": [
+            0.08315585669544008,
+            0.08323804036610656
+          ],
+          "relative_to_200_pct": 0.38913907205513354
+        },
+        "RMSE": {
+          "mean": 0.1227065225607819,
+          "subset_sd": 4.24038663854803e-05,
+          "subset_minmax": [
+            0.12266757041215896,
+            0.12276649740007188
+          ],
+          "relative_to_200_pct": 0.2518436122297407
+        },
+        "cover80": {
+          "mean": 0.7991298254071368,
+          "subset_sd": 0.00015928741996913776,
+          "subset_minmax": [
+            0.7988548068902296,
+            0.7992554796566688
+          ],
+          "relative_to_200_pct": -0.8941910825564947
+        },
+        "IS80": {
+          "mean": 0.38316776547167036,
+          "subset_sd": 0.00010700033419355312,
+          "subset_minmax": [
+            0.3830499870909585,
+            0.38327271077367997
+          ],
+          "relative_to_200_pct": 0.6541920899793663
+        },
+        "ACE": {
+          "mean": 0.027045275063096272,
+          "subset_sd": 7.786729772957665e-05,
+          "subset_minmax": [
+            0.026937109796346063,
+            0.027136433702335695
+          ],
+          "relative_to_200_pct": -4.618488512422569
+        },
+        "daily_CRPS": {
+          "mean": 0.03330579773898263,
+          "subset_sd": 2.7314038904841584e-05,
+          "subset_minmax": [
+            0.033264625773989795,
+            0.033333491752024214
+          ],
+          "relative_to_200_pct": 0.011097583490093932
+        },
+        "VS_6h": {
+          "mean": 0.024611707085536585,
+          "subset_sd": 1.0750796560699702e-05,
+          "subset_minmax": [
+            0.024596100528207092,
+            0.024625327396723958
+          ],
+          "relative_to_200_pct": 0.4336845760581465
+        },
+        "VS_12h": {
+          "mean": 0.0263411357295182,
+          "subset_sd": 8.646007077030043e-06,
+          "subset_minmax": [
+            0.02633166683630811,
+            0.026353929792013432
+          ],
+          "relative_to_200_pct": 0.45861285480743863
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.05913532169572419,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.05913532169572419,
+            0.05913532169572419
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08286985713574621,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08286985713574621,
+            0.08286985713574621
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12239827033546236,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12239827033546236,
+            0.12239827033546236
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.8063400461952971,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.8063400461952971,
+            0.8063400461952971
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.3806774040063222,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.3806774040063222,
+            0.3806774040063222
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.02835484009562867,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02835484009562867,
+            0.02835484009562867
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03330210201040807,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03330210201040807,
+            0.03330210201040807
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.02450543081180917,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02450543081180917,
+            0.02450543081180917
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.02622088338765833,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02622088338765833,
+            0.02622088338765833
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "no_slow": {
+      "50": {
+        "CRPS": {
+          "mean": 0.05895930374236098,
+          "subset_sd": 4.538295120898616e-05,
+          "subset_minmax": [
+            0.05889864055614454,
+            0.0590246871809579
+          ],
+          "relative_to_200_pct": 0.009858029371501154
+        },
+        "MAE": {
+          "mean": 0.08359353731903765,
+          "subset_sd": 7.195928634820607e-05,
+          "subset_minmax": [
+            0.08353397597869237,
+            0.08371408846643236
+          ],
+          "relative_to_200_pct": 1.0834062378438425
+        },
+        "RMSE": {
+          "mean": 0.12324027862813737,
+          "subset_sd": 0.00010514728638606107,
+          "subset_minmax": [
+            0.12309544028507338,
+            0.12338474690914154
+          ],
+          "relative_to_200_pct": 0.6854469482501235
+        },
+        "cover80": {
+          "mean": 0.7612662554971696,
+          "subset_sd": 0.0004490037398799114,
+          "subset_minmax": [
+            0.7607724129862163,
+            0.7618821184573517
+          ],
+          "relative_to_200_pct": -2.802513285067032
+        },
+        "IS80": {
+          "mean": 0.38729893498950535,
+          "subset_sd": 0.0003470260818477113,
+          "subset_minmax": [
+            0.3867017285691367,
+            0.3875839359230465
+          ],
+          "relative_to_200_pct": 2.050946583861557
+        },
+        "ACE": {
+          "mean": 0.030316136649193685,
+          "subset_sd": 0.0001298577174727709,
+          "subset_minmax": [
+            0.030183377083835162,
+            0.03047377926726682
+          ],
+          "relative_to_200_pct": 29.015701797449612
+        },
+        "daily_CRPS": {
+          "mean": 0.03316355671225883,
+          "subset_sd": 6.456246420689968e-05,
+          "subset_minmax": [
+            0.0330711427950788,
+            0.03322071834357983
+          ],
+          "relative_to_200_pct": 0.04704814010585423
+        },
+        "VS_6h": {
+          "mean": 0.024801982111401027,
+          "subset_sd": 1.332460130498112e-05,
+          "subset_minmax": [
+            0.024789609987702636,
+            0.02482406948175695
+          ],
+          "relative_to_200_pct": 1.2753419562428592
+        },
+        "VS_12h": {
+          "mean": 0.02667249961031808,
+          "subset_sd": 5.270791193431025e-05,
+          "subset_minmax": [
+            0.026623800210654736,
+            0.02673971357031001
+          ],
+          "relative_to_200_pct": 1.2165133579006726
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.05894373097689989,
+          "subset_sd": 1.9580897628554194e-05,
+          "subset_minmax": [
+            0.05890956197496074,
+            0.05895706407547846
+          ],
+          "relative_to_200_pct": -0.01655731077049305
+        },
+        "MAE": {
+          "mean": 0.08298271189961169,
+          "subset_sd": 3.92409020341978e-05,
+          "subset_minmax": [
+            0.08292030257483324,
+            0.08302058560980691
+          ],
+          "relative_to_200_pct": 0.34478078912540955
+        },
+        "RMSE": {
+          "mean": 0.12265464694963561,
+          "subset_sd": 3.819940532330735e-05,
+          "subset_minmax": [
+            0.12259019530481763,
+            0.12268757679396206
+          ],
+          "relative_to_200_pct": 0.2069947088250368
+        },
+        "cover80": {
+          "mean": 0.7758845122208952,
+          "subset_sd": 0.00019787796009418954,
+          "subset_minmax": [
+            0.7755652384818345,
+            0.7760422619381404
+          ],
+          "relative_to_200_pct": -0.936073253816927
+        },
+        "IS80": {
+          "mean": 0.38194483399391177,
+          "subset_sd": 0.00019120795903348757,
+          "subset_minmax": [
+            0.38174730473094515,
+            0.38215880658891466
+          ],
+          "relative_to_200_pct": 0.6401730821974594
+        },
+        "ACE": {
+          "mean": 0.02514006591759153,
+          "subset_sd": 5.0477361599510044e-05,
+          "subset_minmax": [
+            0.025071049296433,
+            0.025213115230484032
+          ],
+          "relative_to_200_pct": 6.9880138463645824
+        },
+        "daily_CRPS": {
+          "mean": 0.03314532879384834,
+          "subset_sd": 1.5585798352672553e-05,
+          "subset_minmax": [
+            0.033123187315601925,
+            0.033159021227129104
+          ],
+          "relative_to_200_pct": -0.007941421072121813
+        },
+        "VS_6h": {
+          "mean": 0.024592880552841558,
+          "subset_sd": 1.0915588646401694e-05,
+          "subset_minmax": [
+            0.024576997343036863,
+            0.024607575746874014
+          ],
+          "relative_to_200_pct": 0.4215056881746282
+        },
+        "VS_12h": {
+          "mean": 0.02645703788018889,
+          "subset_sd": 1.6425281035326405e-05,
+          "subset_minmax": [
+            0.026428815701769456,
+            0.0264692316038741
+          ],
+          "relative_to_200_pct": 0.39888151220364154
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.05895349208979525,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.05895349208979525,
+            0.05895349208979525
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08269758650826084,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08269758650826084,
+            0.08269758650826084
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12240128277076615,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12240128277076615,
+            0.12240128277076615
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.783215987600441,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.783215987600441,
+            0.783215987600441
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.3795152793327967,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.3795152793327967,
+            0.3795152793327967
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.02349802095933177,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02349802095933177,
+            0.02349802095933177
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.033147961213025094,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.033147961213025094,
+            0.033147961213025094
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.0244896552628941,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.0244896552628941,
+            0.0244896552628941
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.02635192492355903,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02635192492355903,
+            0.02635192492355903
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "Gaussian_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.05965096807526947,
+          "subset_sd": 2.097521375487115e-05,
+          "subset_minmax": [
+            0.059632611652721844,
+            0.059682273065093175
+          ],
+          "relative_to_200_pct": -0.044637735588004546
+        },
+        "MAE": {
+          "mean": 0.08423939201566909,
+          "subset_sd": 4.4304933006913205e-05,
+          "subset_minmax": [
+            0.08417087785071797,
+            0.08427944920129246
+          ],
+          "relative_to_200_pct": 0.853000657002867
+        },
+        "RMSE": {
+          "mean": 0.12356503329343266,
+          "subset_sd": 4.023222406632236e-05,
+          "subset_minmax": [
+            0.1235230008761088,
+            0.12362108876307805
+          ],
+          "relative_to_200_pct": 0.5385903279917947
+        },
+        "cover80": {
+          "mean": 0.756850848339137,
+          "subset_sd": 0.00033892877047305944,
+          "subset_minmax": [
+            0.7562585452799845,
+            0.7571060050373246
+          ],
+          "relative_to_200_pct": -3.1388590460755372
+        },
+        "IS80": {
+          "mean": 0.3939259417851766,
+          "subset_sd": 0.0002726600001955198,
+          "subset_minmax": [
+            0.3936109294493993,
+            0.3942192220025592
+          ],
+          "relative_to_200_pct": 2.0506674686282977
+        },
+        "ACE": {
+          "mean": 0.041518621902836735,
+          "subset_sd": 0.00023737795239754992,
+          "subset_minmax": [
+            0.041200499560481676,
+            0.04180475789471828
+          ],
+          "relative_to_200_pct": 31.663068400099647
+        },
+        "daily_CRPS": {
+          "mean": 0.033338686125225746,
+          "subset_sd": 3.0011776180194412e-05,
+          "subset_minmax": [
+            0.033304741272611446,
+            0.03338579893695803
+          ],
+          "relative_to_200_pct": -0.07351274017696197
+        },
+        "VS_6h": {
+          "mean": 0.024467489073673885,
+          "subset_sd": 2.0620474056342998e-05,
+          "subset_minmax": [
+            0.024442727180818715,
+            0.024498486891388893
+          ],
+          "relative_to_200_pct": 1.0562709176273666
+        },
+        "VS_12h": {
+          "mean": 0.02652547647555669,
+          "subset_sd": 2.3718153906195953e-05,
+          "subset_minmax": [
+            0.026496245877610312,
+            0.026554809986717172
+          ],
+          "relative_to_200_pct": 1.1073981255570908
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.05967126324116491,
+          "subset_sd": 1.886218745857515e-05,
+          "subset_minmax": [
+            0.05965890464795465,
+            0.059703501256559495
+          ],
+          "relative_to_200_pct": -0.010629726585775767
+        },
+        "MAE": {
+          "mean": 0.08377271002365483,
+          "subset_sd": 2.139737584158978e-05,
+          "subset_minmax": [
+            0.0837539857874314,
+            0.08380845603015688
+          ],
+          "relative_to_200_pct": 0.29428010927536885
+        },
+        "RMSE": {
+          "mean": 0.12312608157594998,
+          "subset_sd": 4.463975106751138e-05,
+          "subset_minmax": [
+            0.12309212014079093,
+            0.12320421669218275
+          ],
+          "relative_to_200_pct": 0.18143761478888187
+        },
+        "cover80": {
+          "mean": 0.7730200797239937,
+          "subset_sd": 0.00021063911735907622,
+          "subset_minmax": [
+            0.7727455506641473,
+            0.7732973063302312
+          ],
+          "relative_to_200_pct": -1.0695342858244472
+        },
+        "IS80": {
+          "mean": 0.38857706593142616,
+          "subset_sd": 0.00017067521160109327,
+          "subset_minmax": [
+            0.38840252094798616,
+            0.3888560695780648
+          ],
+          "relative_to_200_pct": 0.664984797899959
+        },
+        "ACE": {
+          "mean": 0.03406176427606327,
+          "subset_sd": 0.0001393484419657287,
+          "subset_minmax": [
+            0.03382389093201441,
+            0.03415978599694036
+          ],
+          "relative_to_200_pct": 8.016022550136137
+        },
+        "daily_CRPS": {
+          "mean": 0.033357344971425444,
+          "subset_sd": 1.5968628047826592e-05,
+          "subset_minmax": [
+            0.03334476916205867,
+            0.03338369214269416
+          ],
+          "relative_to_200_pct": -0.017586332337926613
+        },
+        "VS_6h": {
+          "mean": 0.02430104632758432,
+          "subset_sd": 1.095088507206391e-05,
+          "subset_minmax": [
+            0.02428864555226432,
+            0.024318753617505233
+          ],
+          "relative_to_200_pct": 0.3688246827295405
+        },
+        "VS_12h": {
+          "mean": 0.026334009344379107,
+          "subset_sd": 1.136761535996919e-05,
+          "subset_minmax": [
+            0.026315680104825233,
+            0.02634451101637549
+          ],
+          "relative_to_200_pct": 0.3775811332866752
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.059677606807601494,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.059677606807601494,
+            0.059677606807601494
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08352690695060624,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08352690695060624,
+            0.08352690695060624
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12290308914250797,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12290308914250797,
+            0.12290308914250797
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.7813771765285737,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.7813771765285737,
+            0.7813771765285737
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.38601015706857045,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.38601015706857045,
+            0.38601015706857045
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.03153399233919518,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03153399233919518,
+            0.03153399233919518
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.033363212336825605,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.033363212336825605,
+            0.033363212336825605
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.024211747426953582,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.024211747426953582,
+            0.024211747426953582
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.026234951118628183,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.026234951118628183,
+            0.026234951118628183
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "Transformer_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.061830512368281874,
+          "subset_sd": 1.5726773204873512e-05,
+          "subset_minmax": [
+            0.06180389415696267,
+            0.06184461404446003
+          ],
+          "relative_to_200_pct": -0.003685766414351921
+        },
+        "MAE": {
+          "mean": 0.08666605845093728,
+          "subset_sd": 1.0321389366751957e-05,
+          "subset_minmax": [
+            0.0866507136159473,
+            0.08667918174631066
+          ],
+          "relative_to_200_pct": 1.4815185293798327
+        },
+        "RMSE": {
+          "mean": 0.12363301475842793,
+          "subset_sd": 3.344033616359465e-05,
+          "subset_minmax": [
+            0.12358738664123747,
+            0.12366066094901827
+          ],
+          "relative_to_200_pct": 0.5627906405292205
+        },
+        "cover80": {
+          "mean": 0.8171295259638698,
+          "subset_sd": 0.0003776477124529846,
+          "subset_minmax": [
+            0.8165808037858988,
+            0.8175395588704952
+          ],
+          "relative_to_200_pct": -1.8472638364720462
+        },
+        "IS80": {
+          "mean": 0.41240412188900843,
+          "subset_sd": 0.0003451497323912055,
+          "subset_minmax": [
+            0.41190393533971575,
+            0.41275248494413164
+          ],
+          "relative_to_200_pct": 1.5176714634256294
+        },
+        "ACE": {
+          "mean": 0.06531519415891815,
+          "subset_sd": 0.00015839070527237065,
+          "subset_minmax": [
+            0.06514532557338706,
+            0.0655239530435976
+          ],
+          "relative_to_200_pct": -15.986049041264527
+        },
+        "daily_CRPS": {
+          "mean": 0.03576571549182213,
+          "subset_sd": 4.594335857399969e-05,
+          "subset_minmax": [
+            0.03569768584643455,
+            0.03582040063672928
+          ],
+          "relative_to_200_pct": -0.0430632101652062
+        },
+        "VS_6h": {
+          "mean": 0.02645239724053277,
+          "subset_sd": 1.982332623959788e-05,
+          "subset_minmax": [
+            0.02641912671840853,
+            0.026468255370855332
+          ],
+          "relative_to_200_pct": 1.2929039464658398
+        },
+        "VS_12h": {
+          "mean": 0.027316795210871433,
+          "subset_sd": 2.6235898222458186e-05,
+          "subset_minmax": [
+            0.02728782780468464,
+            0.027350707414249577
+          ],
+          "relative_to_200_pct": 1.2922616783098917
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.06182937501525686,
+          "subset_sd": 1.564612280152911e-05,
+          "subset_minmax": [
+            0.061803530699439356,
+            0.06184473695545998
+          ],
+          "relative_to_200_pct": -0.005525167482334226
+        },
+        "MAE": {
+          "mean": 0.08583530983991093,
+          "subset_sd": 1.941978549070828e-05,
+          "subset_minmax": [
+            0.08581213669644462,
+            0.0858607774393426
+          ],
+          "relative_to_200_pct": 0.5087544269157362
+        },
+        "RMSE": {
+          "mean": 0.12317362243930499,
+          "subset_sd": 2.7188498365023326e-05,
+          "subset_minmax": [
+            0.1231346853905254,
+            0.12321151453587743
+          ],
+          "relative_to_200_pct": 0.1891220561296869
+        },
+        "cover80": {
+          "mean": 0.8275197939572948,
+          "subset_sd": 0.00023395262155828853,
+          "subset_minmax": [
+            0.8271744753742396,
+            0.8277862411103565
+          ],
+          "relative_to_200_pct": -0.5991958122209096
+        },
+        "IS80": {
+          "mean": 0.40829607705275217,
+          "subset_sd": 0.0001738447101910041,
+          "subset_minmax": [
+            0.4080097943544388,
+            0.4084283149904675
+          ],
+          "relative_to_200_pct": 0.506432428922654
+        },
+        "ACE": {
+          "mean": 0.07367299308767945,
+          "subset_sd": 9.855495962470233e-05,
+          "subset_minmax": [
+            0.07355948736051367,
+            0.07377720947704036
+          ],
+          "relative_to_200_pct": -5.235538101720005
+        },
+        "daily_CRPS": {
+          "mean": 0.03578785849726804,
+          "subset_sd": 1.9629855165262833e-05,
+          "subset_minmax": [
+            0.035758370522717325,
+            0.03580996556528212
+          ],
+          "relative_to_200_pct": 0.018821389800360855
+        },
+        "VS_6h": {
+          "mean": 0.02622304603457451,
+          "subset_sd": 1.288206002476769e-05,
+          "subset_minmax": [
+            0.026204634975228045,
+            0.026240401487383578
+          ],
+          "relative_to_200_pct": 0.4146603051092823
+        },
+        "VS_12h": {
+          "mean": 0.027080723018281988,
+          "subset_sd": 1.2413342459399764e-05,
+          "subset_minmax": [
+            0.027066895779636172,
+            0.027091527171432973
+          ],
+          "relative_to_200_pct": 0.4168922902776595
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06183279138053963,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06183279138053963,
+            0.06183279138053963
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08540082934002081,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08540082934002081,
+            0.08540082934002081
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12294111367728976,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12294111367728976,
+            0.12294111367728976
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.8325081479160054,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.8325081479160054,
+            0.8325081479160054
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.406238752272394,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.406238752272394,
+            0.406238752272394
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.07774327169900454,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.07774327169900454,
+            0.07774327169900454
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03578112399244647,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03578112399244647,
+            0.03578112399244647
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.02611475849731101,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02611475849731101,
+            0.02611475849731101
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.02696829427861505,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02696829427861505,
+            0.02696829427861505
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "TCN_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.061461338747891316,
+          "subset_sd": 1.0323880336316664e-05,
+          "subset_minmax": [
+            0.06144844657557401,
+            0.061474727851356874
+          ],
+          "relative_to_200_pct": -0.009395019195401755
+        },
+        "MAE": {
+          "mean": 0.08614739305443234,
+          "subset_sd": 1.4098994282112177e-05,
+          "subset_minmax": [
+            0.08612532392144204,
+            0.0861622762762838
+          ],
+          "relative_to_200_pct": 1.4321812993476346
+        },
+        "RMSE": {
+          "mean": 0.12297309938404295,
+          "subset_sd": 2.4633919360895965e-05,
+          "subset_minmax": [
+            0.12294580116868019,
+            0.12300524918569458
+          ],
+          "relative_to_200_pct": 0.5436496338744989
+        },
+        "cover80": {
+          "mean": 0.8160105255967447,
+          "subset_sd": 0.0004222539561001616,
+          "subset_minmax": [
+            0.8155406323089628,
+            0.8166580105843405
+          ],
+          "relative_to_200_pct": -1.8559797574525416
+        },
+        "IS80": {
+          "mean": 0.41020885467529294,
+          "subset_sd": 0.0002969577039200547,
+          "subset_minmax": [
+            0.40991622739368017,
+            0.410555671983295
+          ],
+          "relative_to_200_pct": 1.5326494329946927
+        },
+        "ACE": {
+          "mean": 0.06444635482968979,
+          "subset_sd": 9.908025051081983e-05,
+          "subset_minmax": [
+            0.0643223673629423,
+            0.06456048696891639
+          ],
+          "relative_to_200_pct": -15.741345856596533
+        },
+        "daily_CRPS": {
+          "mean": 0.03548321094460644,
+          "subset_sd": 3.634318095940848e-05,
+          "subset_minmax": [
+            0.035437845748893054,
+            0.03553305237992545
+          ],
+          "relative_to_200_pct": -0.014670433481156486
+        },
+        "VS_6h": {
+          "mean": 0.026043422954777875,
+          "subset_sd": 1.9678176056504428e-05,
+          "subset_minmax": [
+            0.026009930132163895,
+            0.02606115931024154
+          ],
+          "relative_to_200_pct": 1.300723701983597
+        },
+        "VS_12h": {
+          "mean": 0.02716533246139685,
+          "subset_sd": 2.5346109598576367e-05,
+          "subset_minmax": [
+            0.027136151616772016,
+            0.027206176954011122
+          ],
+          "relative_to_200_pct": 1.2612670259776415
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.06146154030357427,
+          "subset_sd": 1.0043866757844572e-05,
+          "subset_minmax": [
+            0.0614470127527204,
+            0.061474975463637734
+          ],
+          "relative_to_200_pct": -0.009067111032534658
+        },
+        "MAE": {
+          "mean": 0.08534994455675284,
+          "subset_sd": 1.0520033555233402e-05,
+          "subset_minmax": [
+            0.08533657764395078,
+            0.0853635928283135
+          ],
+          "relative_to_200_pct": 0.49324469632807677
+        },
+        "RMSE": {
+          "mean": 0.12252961008085145,
+          "subset_sd": 1.9767100334477796e-05,
+          "subset_minmax": [
+            0.12250613081786367,
+            0.12255994901061058
+          ],
+          "relative_to_200_pct": 0.1810497373133435
+        },
+        "cover80": {
+          "mean": 0.8263956725055889,
+          "subset_sd": 0.00016810689869839715,
+          "subset_minmax": [
+            0.8261867617809252,
+            0.826623539997421
+          ],
+          "relative_to_200_pct": -0.6069271576737978
+        },
+        "IS80": {
+          "mean": 0.40602800952063667,
+          "subset_sd": 0.00013827262840605088,
+          "subset_minmax": [
+            0.40586442152659097,
+            0.4061833831999037
+          ],
+          "relative_to_200_pct": 0.49782953434243105
+        },
+        "ACE": {
+          "mean": 0.07260792747988734,
+          "subset_sd": 7.437417640658234e-05,
+          "subset_minmax": [
+            0.07250001593019041,
+            0.0727091223283807
+          ],
+          "relative_to_200_pct": -5.070717098514354
+        },
+        "daily_CRPS": {
+          "mean": 0.03549692933273494,
+          "subset_sd": 9.732208613309801e-06,
+          "subset_minmax": [
+            0.03548588840750371,
+            0.03551179011484178
+          ],
+          "relative_to_200_pct": 0.023985525820013898
+        },
+        "VS_6h": {
+          "mean": 0.0258194989628262,
+          "subset_sd": 1.0841580483325038e-05,
+          "subset_minmax": [
+            0.02580686023251878,
+            0.025835948892765574
+          ],
+          "relative_to_200_pct": 0.42972980543127814
+        },
+        "VS_12h": {
+          "mean": 0.02693491995334625,
+          "subset_sd": 1.0918448162184156e-05,
+          "subset_minmax": [
+            0.026923353783786297,
+            0.02695068522459931
+          ],
+          "relative_to_200_pct": 0.4023832800491567
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.061467113595012425,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.061467113595012425,
+            0.061467113595012425
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08493102677166461,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08493102677166461,
+            0.08493102677166461
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.1223081714577145,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.1223081714577145,
+            0.1223081714577145
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.831441919314191,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.831441919314191,
+            0.831441919314191
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.4040166950888104,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.4040166950888104,
+            0.4040166950888104
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.0764863330477671,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.0764863330477671,
+            0.0764863330477671
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03548841724925251,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03548841724925251,
+            0.03548841724925251
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.025709019642737176,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.025709019642737176,
+            0.025709019642737176
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.026826972700655462,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.026826972700655462,
+            0.026826972700655462
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "TiDE_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.06252509149017772,
+          "subset_sd": 1.1355120525772057e-05,
+          "subset_minmax": [
+            0.06251169689387295,
+            0.06254274115940771
+          ],
+          "relative_to_200_pct": -0.022122908362598448
+        },
+        "MAE": {
+          "mean": 0.0875139735556311,
+          "subset_sd": 1.2518845196413748e-05,
+          "subset_minmax": [
+            0.08749977184666527,
+            0.08753366366856628
+          ],
+          "relative_to_200_pct": 1.426151983392554
+        },
+        "RMSE": {
+          "mean": 0.12528121021058825,
+          "subset_sd": 2.5301671576036942e-05,
+          "subset_minmax": [
+            0.12525036831696829,
+            0.12532089435391955
+          ],
+          "relative_to_200_pct": 0.5242059956502398
+        },
+        "cover80": {
+          "mean": 0.8134658959973662,
+          "subset_sd": 0.00030936761640738895,
+          "subset_minmax": [
+            0.8132271146805634,
+            0.8139294629059268
+          ],
+          "relative_to_200_pct": -1.877620034888694
+        },
+        "IS80": {
+          "mean": 0.41807419922616745,
+          "subset_sd": 0.0002654014523055052,
+          "subset_minmax": [
+            0.41778909663359326,
+            0.41844404604699875
+          ],
+          "relative_to_200_pct": 1.544829929760394
+        },
+        "ACE": {
+          "mean": 0.06462466898381687,
+          "subset_sd": 0.00018249043740005215,
+          "subset_minmax": [
+            0.06437654977776132,
+            0.06487185733719024
+          ],
+          "relative_to_200_pct": -15.210492964811383
+        },
+        "daily_CRPS": {
+          "mean": 0.03661816464546106,
+          "subset_sd": 2.997111564037903e-05,
+          "subset_minmax": [
+            0.03658269723948553,
+            0.03666472339394853
+          ],
+          "relative_to_200_pct": -0.05093786578637127
+        },
+        "VS_6h": {
+          "mean": 0.02628353040665388,
+          "subset_sd": 1.2243543025721053e-05,
+          "subset_minmax": [
+            0.02626312445435259,
+            0.026293023634288044
+          ],
+          "relative_to_200_pct": 1.2948866832936945
+        },
+        "VS_12h": {
+          "mean": 0.027317459024488927,
+          "subset_sd": 3.0076454230050903e-05,
+          "subset_minmax": [
+            0.02728662093480428,
+            0.02736559955196248
+          ],
+          "relative_to_200_pct": 1.288881630759131
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.0625286746795716,
+          "subset_sd": 1.0927911502468033e-05,
+          "subset_minmax": [
+            0.06251367752213446,
+            0.06254183222824766
+          ],
+          "relative_to_200_pct": -0.01639337386245554
+        },
+        "MAE": {
+          "mean": 0.08669820278882981,
+          "subset_sd": 2.2123595820696086e-05,
+          "subset_minmax": [
+            0.08667732290923595,
+            0.08672582043541802
+          ],
+          "relative_to_200_pct": 0.4806973729399866
+        },
+        "RMSE": {
+          "mean": 0.1248433706495497,
+          "subset_sd": 1.6595315482048027e-05,
+          "subset_minmax": [
+            0.12483148508601719,
+            0.1248720955517557
+          ],
+          "relative_to_200_pct": 0.17288855424859584
+        },
+        "cover80": {
+          "mean": 0.8241537336431111,
+          "subset_sd": 0.00019375983537121643,
+          "subset_minmax": [
+            0.8239591530710134,
+            0.8244038235474346
+          ],
+          "relative_to_200_pct": -0.5884251569701737
+        },
+        "IS80": {
+          "mean": 0.41376271214750077,
+          "subset_sd": 0.00012936835724886258,
+          "subset_minmax": [
+            0.4136030375957489,
+            0.41391469339529674
+          ],
+          "relative_to_200_pct": 0.49762533555695043
+        },
+        "ACE": {
+          "mean": 0.0724368732001089,
+          "subset_sd": 7.953692189218694e-05,
+          "subset_minmax": [
+            0.07235333562006144,
+            0.07255112864777137
+          ],
+          "relative_to_200_pct": -4.960646354014853
+        },
+        "daily_CRPS": {
+          "mean": 0.03663865098127116,
+          "subset_sd": 9.445217087786488e-06,
+          "subset_minmax": [
+            0.036624517238517194,
+            0.03664618215513047
+          ],
+          "relative_to_200_pct": 0.004979465696819396
+        },
+        "VS_6h": {
+          "mean": 0.026056340667936537,
+          "subset_sd": 1.0677177855789544e-05,
+          "subset_minmax": [
+            0.02604555758751101,
+            0.026073833058277766
+          ],
+          "relative_to_200_pct": 0.41931333059239684
+        },
+        "VS_12h": {
+          "mean": 0.027081725067562526,
+          "subset_sd": 1.148700700322647e-05,
+          "subset_minmax": [
+            0.027068598257998625,
+            0.02709863382495112
+          ],
+          "relative_to_200_pct": 0.4148168490360815
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06253892691967111,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06253892691967111,
+            0.06253892691967111
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08628344055679109,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08628344055679109,
+            0.08628344055679109
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12462790326939689,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12462790326939689,
+            0.12462790326939689
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.8290319662920983,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.8290319662920983,
+            0.8290319662920983
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.4117139193746779,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.4117139193746779,
+            0.4117139193746779
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.07621776708407668,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.07621776708407668,
+            0.07621776708407668
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03663682666305507,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03663682666305507,
+            0.03663682666305507
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.02594753917720583,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02594753917720583,
+            0.02594753917720583
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.02696984958731466,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02696984958731466,
+            0.02696984958731466
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    }
+  },
+  "FJ": {
+    "CAR": {
+      "50": {
+        "CRPS": {
+          "mean": 0.05903200468105706,
+          "subset_sd": 1.4985726203853684e-05,
+          "subset_minmax": [
+            0.059015224363501734,
+            0.059050674677725755
+          ],
+          "relative_to_200_pct": 0.041761510145499336
+        },
+        "MAE": {
+          "mean": 0.08398817089763848,
+          "subset_sd": 1.344830351075075e-05,
+          "subset_minmax": [
+            0.08397491354797337,
+            0.08400448909079707
+          ],
+          "relative_to_200_pct": 1.061637201443566
+        },
+        "RMSE": {
+          "mean": 0.12119284560551515,
+          "subset_sd": 2.5744042550969302e-05,
+          "subset_minmax": [
+            0.12117171078114897,
+            0.12123483620785377
+          ],
+          "relative_to_200_pct": 0.6873244241104137
+        },
+        "cover80": {
+          "mean": 0.7647764044804551,
+          "subset_sd": 0.0002135392537085095,
+          "subset_minmax": [
+            0.76453492597918,
+            0.7650830707811522
+          ],
+          "relative_to_200_pct": -2.761889908073989
+        },
+        "IS80": {
+          "mean": 0.3847556856194058,
+          "subset_sd": 0.00019756446342882644,
+          "subset_minmax": [
+            0.3845254264973305,
+            0.3850052345443416
+          ],
+          "relative_to_200_pct": 2.286547912418646
+        },
+        "ACE": {
+          "mean": 0.02659642300727758,
+          "subset_sd": 0.0001488498670475646,
+          "subset_minmax": [
+            0.02641599935717972,
+            0.026788063173042782
+          ],
+          "relative_to_200_pct": 27.559565471300406
+        },
+        "daily_CRPS": {
+          "mean": 0.03504643196933216,
+          "subset_sd": 3.274344015170101e-05,
+          "subset_minmax": [
+            0.034991691726412255,
+            0.03506821581031876
+          ],
+          "relative_to_200_pct": 0.0886755014003926
+        },
+        "VS_6h": {
+          "mean": 0.02268439092950241,
+          "subset_sd": 2.1508804568354883e-05,
+          "subset_minmax": [
+            0.0226542025099735,
+            0.02270931651866114
+          ],
+          "relative_to_200_pct": 1.31480541718898
+        },
+        "VS_12h": {
+          "mean": 0.024686074091776,
+          "subset_sd": 1.3294332873505998e-05,
+          "subset_minmax": [
+            0.024672257698870995,
+            0.02470737201337879
+          ],
+          "relative_to_200_pct": 1.34689394144194
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.05902007490748434,
+          "subset_sd": 8.001510928970424e-06,
+          "subset_minmax": [
+            0.05900966006089791,
+            0.059031647809283716
+          ],
+          "relative_to_200_pct": 0.021544077769952708
+        },
+        "MAE": {
+          "mean": 0.08340998197729523,
+          "subset_sd": 1.1000619552070752e-05,
+          "subset_minmax": [
+            0.08339486949749896,
+            0.0834232005114491
+          ],
+          "relative_to_200_pct": 0.3659116215539937
+        },
+        "RMSE": {
+          "mean": 0.12064669855543085,
+          "subset_sd": 1.2907491630543345e-05,
+          "subset_minmax": [
+            0.12062581326510455,
+            0.12065995967871435
+          ],
+          "relative_to_200_pct": 0.23358406559039757
+        },
+        "cover80": {
+          "mean": 0.7792191739527731,
+          "subset_sd": 0.0001721162269321006,
+          "subset_minmax": [
+            0.7789216751513884,
+            0.7793472304714263
+          ],
+          "relative_to_200_pct": -0.925552385428241
+        },
+        "IS80": {
+          "mean": 0.37902959575524203,
+          "subset_sd": 0.00013623880087904421,
+          "subset_minmax": [
+            0.37882067835008776,
+            0.37916421406977885
+          ],
+          "relative_to_200_pct": 0.7642781003463384
+        },
+        "ACE": {
+          "mean": 0.022124990606190643,
+          "subset_sd": 0.00013352432723395875,
+          "subset_minmax": [
+            0.021931380069179034,
+            0.022303006014950964
+          ],
+          "relative_to_200_pct": 6.114051013928767
+        },
+        "daily_CRPS": {
+          "mean": 0.03502393677187027,
+          "subset_sd": 2.5364842643199788e-05,
+          "subset_minmax": [
+            0.03498805353161763,
+            0.03505261772356338
+          ],
+          "relative_to_200_pct": 0.024431742689845493
+        },
+        "VS_6h": {
+          "mean": 0.02248761166793269,
+          "subset_sd": 9.759902534970676e-06,
+          "subset_minmax": [
+            0.02247452195230368,
+            0.022497661431898942
+          ],
+          "relative_to_200_pct": 0.43593445001015585
+        },
+        "VS_12h": {
+          "mean": 0.024471174698020962,
+          "subset_sd": 6.352700631261772e-06,
+          "subset_minmax": [
+            0.02446296545299324,
+            0.024477125442511325
+          ],
+          "relative_to_200_pct": 0.4646400040194898
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.0590073623154571,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.0590073623154571,
+            0.0590073623154571
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08310588787536363,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08310588787536363,
+            0.08310588787536363
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12036554382459537,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12036554382459537,
+            0.12036554382459537
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.7864986307914236,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.7864986307914236,
+            0.7864986307914236
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.3761547275491663,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.3761547275491663,
+            0.3761547275491663
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.020850198814185754,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.020850198814185754,
+            0.020850198814185754
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03501538190386165,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03501538190386165,
+            0.03501538190386165
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.022390005918773444,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.022390005918773444,
+            0.022390005918773444
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.024357997696544672,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.024357997696544672,
+            0.024357997696544672
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "no_slow": {
+      "50": {
+        "CRPS": {
+          "mean": 0.05916882499824536,
+          "subset_sd": 1.9105047984193026e-05,
+          "subset_minmax": [
+            0.05915576305346783,
+            0.05920243602977335
+          ],
+          "relative_to_200_pct": -0.0023072021643311125
+        },
+        "MAE": {
+          "mean": 0.08417057067961306,
+          "subset_sd": 2.9736153374783378e-05,
+          "subset_minmax": [
+            0.0841401928985441,
+            0.08421960400568472
+          ],
+          "relative_to_200_pct": 1.0051817814666908
+        },
+        "RMSE": {
+          "mean": 0.12168130793281504,
+          "subset_sd": 3.541748650962339e-05,
+          "subset_minmax": [
+            0.12165259831660502,
+            0.1217423155098348
+          ],
+          "relative_to_200_pct": 0.6441075647848349
+        },
+        "cover80": {
+          "mean": 0.7643822275296082,
+          "subset_sd": 0.00037288739368376785,
+          "subset_minmax": [
+            0.7637618138054498,
+            0.7647262953006483
+          ],
+          "relative_to_200_pct": -2.7538818781621455
+        },
+        "IS80": {
+          "mean": 0.3858080192514368,
+          "subset_sd": 0.00016548470069704997,
+          "subset_minmax": [
+            0.385603911812241,
+            0.3860654321876732
+          ],
+          "relative_to_200_pct": 2.2646099782754003
+        },
+        "ACE": {
+          "mean": 0.02594253590872717,
+          "subset_sd": 0.00011145705057337811,
+          "subset_minmax": [
+            0.02577914417949833,
+            0.026063071488884943
+          ],
+          "relative_to_200_pct": 34.996732706818555
+        },
+        "daily_CRPS": {
+          "mean": 0.035304124093813914,
+          "subset_sd": 2.672508223693051e-05,
+          "subset_minmax": [
+            0.03527116469439205,
+            0.03533295931956895
+          ],
+          "relative_to_200_pct": 0.010685733397486352
+        },
+        "VS_6h": {
+          "mean": 0.022707706647547517,
+          "subset_sd": 7.819186938704378e-06,
+          "subset_minmax": [
+            0.02269581465705021,
+            0.02271646405192646
+          ],
+          "relative_to_200_pct": 1.2867982355265317
+        },
+        "VS_12h": {
+          "mean": 0.024802424335801924,
+          "subset_sd": 1.8128239351951257e-05,
+          "subset_minmax": [
+            0.024786226421191885,
+            0.02483090939554008
+          ],
+          "relative_to_200_pct": 1.28152089985627
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.059165137806472604,
+          "subset_sd": 1.3212300584059885e-05,
+          "subset_minmax": [
+            0.059152426087127105,
+            0.05918467842576699
+          ],
+          "relative_to_200_pct": -0.008538704483163073
+        },
+        "MAE": {
+          "mean": 0.08360572533833013,
+          "subset_sd": 1.716217576504496e-05,
+          "subset_minmax": [
+            0.083587758444451,
+            0.08363207703506624
+          ],
+          "relative_to_200_pct": 0.327364036926725
+        },
+        "RMSE": {
+          "mean": 0.12115734556236783,
+          "subset_sd": 2.4932930453903864e-05,
+          "subset_minmax": [
+            0.12112866777020531,
+            0.12118895347859408
+          ],
+          "relative_to_200_pct": 0.21073183874229517
+        },
+        "cover80": {
+          "mean": 0.7789104770743357,
+          "subset_sd": 0.0002093942131017884,
+          "subset_minmax": [
+            0.7786787538155404,
+            0.7791312991392485
+          ],
+          "relative_to_200_pct": -0.905571150300033
+        },
+        "IS80": {
+          "mean": 0.38006230380084066,
+          "subset_sd": 0.00010711072481533317,
+          "subset_minmax": [
+            0.37993872793945105,
+            0.3802197820431477
+          ],
+          "relative_to_200_pct": 0.7416158457495214
+        },
+        "ACE": {
+          "mean": 0.02085769269270074,
+          "subset_sd": 6.964983800306911e-05,
+          "subset_minmax": [
+            0.020765418966688518,
+            0.020950102589869016
+          ],
+          "relative_to_200_pct": 8.536820580067705
+        },
+        "daily_CRPS": {
+          "mean": 0.03529744918619525,
+          "subset_sd": 1.5640717703205744e-05,
+          "subset_minmax": [
+            0.035278487052683084,
+            0.03531161015998601
+          ],
+          "relative_to_200_pct": -0.00822316479174301
+        },
+        "VS_6h": {
+          "mean": 0.022515704428424706,
+          "subset_sd": 4.07326304245118e-06,
+          "subset_minmax": [
+            0.02251083119898229,
+            0.02252203681178995
+          ],
+          "relative_to_200_pct": 0.4303801775116023
+        },
+        "VS_12h": {
+          "mean": 0.024591002744194623,
+          "subset_sd": 8.973083572486846e-06,
+          "subset_minmax": [
+            0.024580902183378064,
+            0.024601395468454103
+          ],
+          "relative_to_200_pct": 0.4181738310720995
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.0591701901741537,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.0591701901741537,
+            0.0591701901741537
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08333292331647228,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08333292331647228,
+            0.08333292331647228
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12090256536329115,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12090256536329115,
+            0.12090256536329115
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.7860285246264821,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.7860285246264821,
+            0.7860285246264821
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.37726445085293536,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.37726445085293536,
+            0.37726445085293536
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.019217158362690386,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.019217158362690386,
+            0.019217158362690386
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03530035199231164,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03530035199231164,
+            0.03530035199231164
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.022419216564378223,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.022419216564378223,
+            0.022419216564378223
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.024488597836446118,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.024488597836446118,
+            0.024488597836446118
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "Gaussian_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.06020588236888482,
+          "subset_sd": 1.982938253924354e-05,
+          "subset_minmax": [
+            0.06018215658148822,
+            0.06023093111105056
+          ],
+          "relative_to_200_pct": 0.005890004742115096
+        },
+        "MAE": {
+          "mean": 0.08498728270868998,
+          "subset_sd": 3.714540817686396e-05,
+          "subset_minmax": [
+            0.0849333900253515,
+            0.08503243935269278
+          ],
+          "relative_to_200_pct": 0.8586503180986416
+        },
+        "RMSE": {
+          "mean": 0.12188096317890527,
+          "subset_sd": 2.9357764305466176e-05,
+          "subset_minmax": [
+            0.12183979874527132,
+            0.12192007621397843
+          ],
+          "relative_to_200_pct": 0.5335714772216837
+        },
+        "cover80": {
+          "mean": 0.7445414086347916,
+          "subset_sd": 0.0002583275263506242,
+          "subset_minmax": [
+            0.7442037662959661,
+            0.7447848381270828
+          ],
+          "relative_to_200_pct": -3.0676360288020343
+        },
+        "IS80": {
+          "mean": 0.39797027839196697,
+          "subset_sd": 0.00012254892620566587,
+          "subset_minmax": [
+            0.39779357700734524,
+            0.3981033747260635
+          ],
+          "relative_to_200_pct": 2.2536338236423203
+        },
+        "ACE": {
+          "mean": 0.04279856445797792,
+          "subset_sd": 0.00020714447093090414,
+          "subset_minmax": [
+            0.042563415765285946,
+            0.04297121054858546
+          ],
+          "relative_to_200_pct": 43.82459175733084
+        },
+        "daily_CRPS": {
+          "mean": 0.03567594134555134,
+          "subset_sd": 2.3735058083258962e-05,
+          "subset_minmax": [
+            0.03565087863113456,
+            0.035714079836686306
+          ],
+          "relative_to_200_pct": -0.016543752487774288
+        },
+        "VS_6h": {
+          "mean": 0.022915591974113438,
+          "subset_sd": 1.0134744122761671e-05,
+          "subset_minmax": [
+            0.022898607278192366,
+            0.02292303237560633
+          ],
+          "relative_to_200_pct": 1.1126452116491103
+        },
+        "VS_12h": {
+          "mean": 0.02504200853206016,
+          "subset_sd": 1.4622165085137495e-05,
+          "subset_minmax": [
+            0.025024493511866877,
+            0.025057609107446026
+          ],
+          "relative_to_200_pct": 1.117148413239799
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.060204873603304024,
+          "subset_sd": 8.317057389536288e-06,
+          "subset_minmax": [
+            0.06019217468158515,
+            0.060213235648786424
+          ],
+          "relative_to_200_pct": 0.0042143794419802205
+        },
+        "MAE": {
+          "mean": 0.08450796313382483,
+          "subset_sd": 6.378366794159659e-06,
+          "subset_minmax": [
+            0.08449825318278494,
+            0.08451392131077276
+          ],
+          "relative_to_200_pct": 0.2898178545681862
+        },
+        "RMSE": {
+          "mean": 0.1214518412786561,
+          "subset_sd": 1.9700189525162336e-05,
+          "subset_minmax": [
+            0.12143124084214907,
+            0.12147487623466027
+          ],
+          "relative_to_200_pct": 0.17961007007545327
+        },
+        "cover80": {
+          "mean": 0.760257098167735,
+          "subset_sd": 0.00016091222823150922,
+          "subset_minmax": [
+            0.7601210004677197,
+            0.7605102646020112
+          ],
+          "relative_to_200_pct": -1.0215994750274238
+        },
+        "IS80": {
+          "mean": 0.39211728553514225,
+          "subset_sd": 0.0001443876350522614,
+          "subset_minmax": [
+            0.39190882605475347,
+            0.3922866052872426
+          ],
+          "relative_to_200_pct": 0.7497783327941043
+        },
+        "ACE": {
+          "mean": 0.033818624919966046,
+          "subset_sd": 7.535242570734174e-05,
+          "subset_minmax": [
+            0.03374734391175869,
+            0.033938015683571285
+          ],
+          "relative_to_200_pct": 13.647501604501633
+        },
+        "daily_CRPS": {
+          "mean": 0.03568046132469107,
+          "subset_sd": 9.983864268849758e-06,
+          "subset_minmax": [
+            0.03566910063224274,
+            0.03569556105987797
+          ],
+          "relative_to_200_pct": -0.003876304355732163
+        },
+        "VS_6h": {
+          "mean": 0.022746016248255164,
+          "subset_sd": 4.076313031091565e-06,
+          "subset_minmax": [
+            0.022742218524217605,
+            0.022751771950641195
+          ],
+          "relative_to_200_pct": 0.3644101137042277
+        },
+        "VS_12h": {
+          "mean": 0.024853970577587953,
+          "subset_sd": 4.631589568066231e-06,
+          "subset_minmax": [
+            0.02484812669053271,
+            0.024858833980318663
+          ],
+          "relative_to_200_pct": 0.3578697904669692
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06020233644841315,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06020233644841315,
+            0.06020233644841315
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08426375173636384,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08426375173636384,
+            0.08426375173636384
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12123409263991021,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12123409263991021,
+            0.12123409263991021
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.7681040450597296,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.7681040450597296,
+            0.7681040450597296
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.38919915460251475,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.38919915460251475,
+            0.38919915460251475
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.029757473277024923,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.029757473277024923,
+            0.029757473277024923
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03568184446158214,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03568184446158214,
+            0.03568184446158214
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.022663428422969742,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.022663428422969742,
+            0.022663428422969742
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.024765342896854555,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.024765342896854555,
+            0.024765342896854555
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "Transformer_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.06252175340522145,
+          "subset_sd": 1.089082537859852e-05,
+          "subset_minmax": [
+            0.06251297150864324,
+            0.06254061518937865
+          ],
+          "relative_to_200_pct": 0.005792021491268784
+        },
+        "MAE": {
+          "mean": 0.08665868708410779,
+          "subset_sd": 2.457734236896109e-05,
+          "subset_minmax": [
+            0.08663479673701363,
+            0.08669831354070354
+          ],
+          "relative_to_200_pct": 1.4620074311330278
+        },
+        "RMSE": {
+          "mean": 0.12279711190107706,
+          "subset_sd": 2.279448929949321e-05,
+          "subset_minmax": [
+            0.12277646568175908,
+            0.12283485773447397
+          ],
+          "relative_to_200_pct": 0.5433343400439217
+        },
+        "cover80": {
+          "mean": 0.7911839800220986,
+          "subset_sd": 0.00024608804901199026,
+          "subset_minmax": [
+            0.7909125051090928,
+            0.7915274533427077
+          ],
+          "relative_to_200_pct": -2.0169304779182218
+        },
+        "IS80": {
+          "mean": 0.4239643406545794,
+          "subset_sd": 0.00013021444455566853,
+          "subset_minmax": [
+            0.42386505974305644,
+            0.4241771880033854
+          ],
+          "relative_to_200_pct": 1.6071271829247946
+        },
+        "ACE": {
+          "mean": 0.05239867386411393,
+          "subset_sd": 0.00016024301807218634,
+          "subset_minmax": [
+            0.05221450412439773,
+            0.05260567362755754
+          ],
+          "relative_to_200_pct": -13.9975803248642
+        },
+        "daily_CRPS": {
+          "mean": 0.037712979260301226,
+          "subset_sd": 2.8898339138712142e-05,
+          "subset_minmax": [
+            0.03767528756913202,
+            0.03774983325059773
+          ],
+          "relative_to_200_pct": 0.024006665915332626
+        },
+        "VS_6h": {
+          "mean": 0.02547267985706394,
+          "subset_sd": 9.870985720161848e-06,
+          "subset_minmax": [
+            0.02546316776928064,
+            0.02548865659816845
+          ],
+          "relative_to_200_pct": 1.21106486416378
+        },
+        "VS_12h": {
+          "mean": 0.026854178224866455,
+          "subset_sd": 1.7626151077285173e-05,
+          "subset_minmax": [
+            0.026835174264537322,
+            0.026874398389780844
+          ],
+          "relative_to_200_pct": 1.1597876877994073
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.06252424538465856,
+          "subset_sd": 1.2029825479256388e-05,
+          "subset_minmax": [
+            0.06251288192410477,
+            0.06253959796603471
+          ],
+          "relative_to_200_pct": 0.0097780321793417
+        },
+        "MAE": {
+          "mean": 0.08584755024394473,
+          "subset_sd": 2.6268710435096033e-05,
+          "subset_minmax": [
+            0.08582093933144132,
+            0.085880842039714
+          ],
+          "relative_to_200_pct": 0.5123095430907831
+        },
+        "RMSE": {
+          "mean": 0.12236293659016893,
+          "subset_sd": 2.620551101510439e-05,
+          "subset_minmax": [
+            0.12233891450875514,
+            0.12239779366834744
+          ],
+          "relative_to_200_pct": 0.18784199359529463
+        },
+        "cover80": {
+          "mean": 0.8019365132189433,
+          "subset_sd": 0.0001454371926056791,
+          "subset_minmax": [
+            0.8017096905709644,
+            0.8020997261518966
+          ],
+          "relative_to_200_pct": -0.6852980961105093
+        },
+        "IS80": {
+          "mean": 0.41951085879996014,
+          "subset_sd": 0.00011045478326678734,
+          "subset_minmax": [
+            0.419371303674337,
+            0.4196243811298061
+          ],
+          "relative_to_200_pct": 0.5398074727092972
+        },
+        "ACE": {
+          "mean": 0.057851441247281914,
+          "subset_sd": 0.0001550809325569848,
+          "subset_minmax": [
+            0.057668165425696756,
+            0.05802631388705657
+          ],
+          "relative_to_200_pct": -5.047903657583641
+        },
+        "daily_CRPS": {
+          "mean": 0.03770193407417489,
+          "subset_sd": 2.4268540890515725e-05,
+          "subset_minmax": [
+            0.037666917042911606,
+            0.037726253348167725
+          ],
+          "relative_to_200_pct": -0.0052878579434589845
+        },
+        "VS_6h": {
+          "mean": 0.025273501631375907,
+          "subset_sd": 6.419736457050288e-06,
+          "subset_minmax": [
+            0.025265489609257594,
+            0.02528132686542498
+          ],
+          "relative_to_200_pct": 0.4196663763423203
+        },
+        "VS_12h": {
+          "mean": 0.026653274265495505,
+          "subset_sd": 5.534706772484501e-06,
+          "subset_minmax": [
+            0.02664548354978497,
+            0.026658470445388074
+          ],
+          "relative_to_200_pct": 0.4029817373278233
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06251813234156028,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06251813234156028,
+            0.06251813234156028
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08540998673116838,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08540998673116838,
+            0.08540998673116838
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.1221335185540689,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.1221335185540689,
+            0.1221335185540689
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.8074700903749447,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.8074700903749447,
+            0.8074700903749447
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.417258466417725,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.417258466417725,
+            0.417258466417725
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.060926976313043134,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.060926976313043134,
+            0.060926976313043134
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.037703927804316285,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.037703927804316285,
+            0.037703927804316285
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.0251678804992824,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.0251678804992824,
+            0.0251678804992824
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.026546297534494785,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.026546297534494785,
+            0.026546297534494785
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "TCN_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.06299119879754832,
+          "subset_sd": 1.282495372403313e-05,
+          "subset_minmax": [
+            0.06297578515791563,
+            0.06300446767365142
+          ],
+          "relative_to_200_pct": -0.0024662099926686665
+        },
+        "MAE": {
+          "mean": 0.08782083468662726,
+          "subset_sd": 2.2977396896576928e-05,
+          "subset_minmax": [
+            0.0877897700345194,
+            0.08784535829279874
+          ],
+          "relative_to_200_pct": 1.3358620023434353
+        },
+        "RMSE": {
+          "mean": 0.12294407577128023,
+          "subset_sd": 1.936592811907892e-05,
+          "subset_minmax": [
+            0.12292386446450208,
+            0.12296286128662728
+          ],
+          "relative_to_200_pct": 0.5426235449970118
+        },
+        "cover80": {
+          "mean": 0.787725579542183,
+          "subset_sd": 0.0003091261960647097,
+          "subset_minmax": [
+            0.7873849836943834,
+            0.7881806797059585
+          ],
+          "relative_to_200_pct": -2.0932919959353202
+        },
+        "IS80": {
+          "mean": 0.42396343772475786,
+          "subset_sd": 9.86191027579422e-05,
+          "subset_minmax": [
+            0.4238078516882819,
+            0.4240493785690617
+          ],
+          "relative_to_200_pct": 1.6941253901430198
+        },
+        "ACE": {
+          "mean": 0.04504825127840747,
+          "subset_sd": 0.00013300808346612968,
+          "subset_minmax": [
+            0.044952321184768676,
+            0.04527932309863243
+          ],
+          "relative_to_200_pct": -13.676868897039174
+        },
+        "daily_CRPS": {
+          "mean": 0.03791022441048321,
+          "subset_sd": 2.2717275254771192e-05,
+          "subset_minmax": [
+            0.03788643719367973,
+            0.037936689868788134
+          ],
+          "relative_to_200_pct": 0.016276969134865205
+        },
+        "VS_6h": {
+          "mean": 0.025563927029032964,
+          "subset_sd": 8.842969134716245e-06,
+          "subset_minmax": [
+            0.02555868546100887,
+            0.025579563155770303
+          ],
+          "relative_to_200_pct": 1.1880767563946737
+        },
+        "VS_12h": {
+          "mean": 0.027074808138045105,
+          "subset_sd": 1.5476126574556333e-05,
+          "subset_minmax": [
+            0.02706061409333268,
+            0.027095793691035864
+          ],
+          "relative_to_200_pct": 1.1477471860653843
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.0629985982012985,
+          "subset_sd": 1.1613080868384955e-05,
+          "subset_minmax": [
+            0.06297791288740008,
+            0.0630056267393766
+          ],
+          "relative_to_200_pct": 0.009280226662911062
+        },
+        "MAE": {
+          "mean": 0.0870681505106591,
+          "subset_sd": 2.1849957692093547e-05,
+          "subset_minmax": [
+            0.08703002418215211,
+            0.08708501671617096
+          ],
+          "relative_to_200_pct": 0.4673448667522395
+        },
+        "RMSE": {
+          "mean": 0.12251464058418532,
+          "subset_sd": 1.9930243256145452e-05,
+          "subset_minmax": [
+            0.12248132099976411,
+            0.12252769071508099
+          ],
+          "relative_to_200_pct": 0.191435087300329
+        },
+        "cover80": {
+          "mean": 0.7988111905161552,
+          "subset_sd": 0.00018970118538853988,
+          "subset_minmax": [
+            0.7986595750632465,
+            0.7990827314882695
+          ],
+          "relative_to_200_pct": -0.7154572462930053
+        },
+        "IS80": {
+          "mean": 0.4192966812365764,
+          "subset_sd": 5.054831807126153e-05,
+          "subset_minmax": [
+            0.41921818643002895,
+            0.4193589788836402
+          ],
+          "relative_to_200_pct": 0.5747323546933636
+        },
+        "ACE": {
+          "mean": 0.049584392012983,
+          "subset_sd": 0.00011576208028164256,
+          "subset_minmax": [
+            0.049442771066107206,
+            0.04976094636924327
+          ],
+          "relative_to_200_pct": -4.984547658813132
+        },
+        "daily_CRPS": {
+          "mean": 0.037909269682145044,
+          "subset_sd": 2.200472524991215e-05,
+          "subset_minmax": [
+            0.037872013654420535,
+            0.03792933229575336
+          ],
+          "relative_to_200_pct": 0.013758166479771461
+        },
+        "VS_6h": {
+          "mean": 0.02536670899673088,
+          "subset_sd": 8.331353637334084e-06,
+          "subset_minmax": [
+            0.02535623797291034,
+            0.025374188978929776
+          ],
+          "relative_to_200_pct": 0.4074410830231967
+        },
+        "VS_12h": {
+          "mean": 0.02687483162493319,
+          "subset_sd": 3.3494074676845137e-06,
+          "subset_minmax": [
+            0.02687058995503026,
+            0.02687883123352721
+          ],
+          "relative_to_200_pct": 0.4006625275790432
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06299275233110097,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06299275233110097,
+            0.06299275233110097
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08666313479881028,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08666313479881028,
+            0.08666313479881028
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12228055270137013,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12228055270137013,
+            0.12228055270137013
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.804567527190762,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.804567527190762,
+            0.804567527190762
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.4169006184951679,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.4169006184951679,
+            0.4169006184951679
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.05218560854179019,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.05218560854179019,
+            0.05218560854179019
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.03790405477918594,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.03790405477918594,
+            0.03790405477918594
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.02526377400232328,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.02526377400232328,
+            0.02526377400232328
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.026767583946521217,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.026767583946521217,
+            0.026767583946521217
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    },
+    "TiDE_copula": {
+      "50": {
+        "CRPS": {
+          "mean": 0.06383747349884564,
+          "subset_sd": 1.765349676317608e-05,
+          "subset_minmax": [
+            0.06381713165490609,
+            0.06386355238021543
+          ],
+          "relative_to_200_pct": -0.007713074232362782
+        },
+        "MAE": {
+          "mean": 0.08884839311644838,
+          "subset_sd": 3.0452148562374424e-05,
+          "subset_minmax": [
+            0.08882024123056514,
+            0.08889724439060366
+          ],
+          "relative_to_200_pct": 1.3033287157252271
+        },
+        "RMSE": {
+          "mean": 0.12504159451336475,
+          "subset_sd": 3.160767601853279e-05,
+          "subset_minmax": [
+            0.12500979529844747,
+            0.12509102430698035
+          ],
+          "relative_to_200_pct": 0.5257741627441082
+        },
+        "cover80": {
+          "mean": 0.7860152129671076,
+          "subset_sd": 0.0003225655840224342,
+          "subset_minmax": [
+            0.7855625136934872,
+            0.7862841530219483
+          ],
+          "relative_to_200_pct": -2.1068584209140817
+        },
+        "IS80": {
+          "mean": 0.43076232201344256,
+          "subset_sd": 8.876737983625674e-05,
+          "subset_minmax": [
+            0.43065386414527895,
+            0.43087381607777364
+          ],
+          "relative_to_200_pct": 1.6935106433493496
+        },
+        "ACE": {
+          "mean": 0.04688741317943912,
+          "subset_sd": 0.00013768147822355086,
+          "subset_minmax": [
+            0.046737442042922,
+            0.047105578659380275
+          ],
+          "relative_to_200_pct": -12.61030722030081
+        },
+        "daily_CRPS": {
+          "mean": 0.0390453874114252,
+          "subset_sd": 2.692874382487517e-05,
+          "subset_minmax": [
+            0.0390159570367864,
+            0.03908612324353006
+          ],
+          "relative_to_200_pct": -0.011454166187585546
+        },
+        "VS_6h": {
+          "mean": 0.025582418236378076,
+          "subset_sd": 9.878992353957128e-06,
+          "subset_minmax": [
+            0.025574351565257922,
+            0.025599424722226892
+          ],
+          "relative_to_200_pct": 1.2241795646390274
+        },
+        "VS_12h": {
+          "mean": 0.026989570733260464,
+          "subset_sd": 1.978871692168777e-05,
+          "subset_minmax": [
+            0.026966230359834593,
+            0.02701417531918835
+          ],
+          "relative_to_200_pct": 1.1690155599876517
+        }
+      },
+      "100": {
+        "CRPS": {
+          "mean": 0.06384543906516346,
+          "subset_sd": 1.1210828739576223e-05,
+          "subset_minmax": [
+            0.0638303191338741,
+            0.06386116835377993
+          ],
+          "relative_to_200_pct": 0.004763848006628102
+        },
+        "MAE": {
+          "mean": 0.08810220672472104,
+          "subset_sd": 2.2658452406389954e-05,
+          "subset_minmax": [
+            0.08807854463119764,
+            0.08813476924960678
+          ],
+          "relative_to_200_pct": 0.4525405059116361
+        },
+        "RMSE": {
+          "mean": 0.12461316388201069,
+          "subset_sd": 2.472048800677874e-05,
+          "subset_minmax": [
+            0.12458584884534012,
+            0.12464583258371095
+          ],
+          "relative_to_200_pct": 0.18134220744543406
+        },
+        "cover80": {
+          "mean": 0.7971658569298041,
+          "subset_sd": 0.000126571042729005,
+          "subset_minmax": [
+            0.7970052960181444,
+            0.7973247199311471
+          ],
+          "relative_to_200_pct": -0.7181174014906921
+        },
+        "IS80": {
+          "mean": 0.42599900342322683,
+          "subset_sd": 7.244104314396722e-05,
+          "subset_minmax": [
+            0.4259120117973637,
+            0.4261072964281649
+          ],
+          "relative_to_200_pct": 0.5689958819662833
+        },
+        "ACE": {
+          "mean": 0.05112846159862624,
+          "subset_sd": 0.00010081593516146102,
+          "subset_minmax": [
+            0.05097113131411323,
+            0.05120563090543111
+          ],
+          "relative_to_200_pct": -4.705756866921195
+        },
+        "daily_CRPS": {
+          "mean": 0.03904785453674959,
+          "subset_sd": 1.885990799453614e-05,
+          "subset_minmax": [
+            0.03901913852031607,
+            0.039066844742296214
+          ],
+          "relative_to_200_pct": -0.0051362810305932705
+        },
+        "VS_6h": {
+          "mean": 0.0253807442756118,
+          "subset_sd": 7.52740924324085e-06,
+          "subset_minmax": [
+            0.02537172756887771,
+            0.025389493528652836
+          ],
+          "relative_to_200_pct": 0.4261986611336477
+        },
+        "VS_12h": {
+          "mean": 0.02678579769625857,
+          "subset_sd": 4.68242531054762e-06,
+          "subset_minmax": [
+            0.026779418197032567,
+            0.0267903164532539
+          ],
+          "relative_to_200_pct": 0.40518282789663296
+        }
+      },
+      "200": {
+        "CRPS": {
+          "mean": 0.06384239771037276,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.06384239771037276,
+            0.06384239771037276
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "MAE": {
+          "mean": 0.08770530469514229,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.08770530469514229,
+            0.08770530469514229
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "RMSE": {
+          "mean": 0.12438759666842383,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.12438759666842383,
+            0.12438759666842383
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "cover80": {
+          "mean": 0.8029318502686948,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.8029318502686948,
+            0.8029318502686948
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "IS80": {
+          "mean": 0.4235888005913915,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.4235888005913915,
+            0.4235888005913915
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "ACE": {
+          "mean": 0.05365325324765435,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.05365325324765435,
+            0.05365325324765435
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "daily_CRPS": {
+          "mean": 0.039049860247313946,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.039049860247313946,
+            0.039049860247313946
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_6h": {
+          "mean": 0.025273030956049224,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.025273030956049224,
+            0.025273030956049224
+          ],
+          "relative_to_200_pct": 0.0
+        },
+        "VS_12h": {
+          "mean": 0.026677704219882553,
+          "subset_sd": null,
+          "subset_minmax": [
+            0.026677704219882553,
+            0.026677704219882553
+          ],
+          "relative_to_200_pct": 0.0
+        }
+      }
+    }
+  }
+}
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/MC_DROPOUT_SUMMARY.json =====
+SHA256: 5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e
+BYTES: 14293
+
+{
+  "results": {
+    "JL": {
+      "Transformer": {
+        "seeds": 5,
+        "members": 200,
+        "farms": 18,
+        "mean": {
+          "CRPS": 0.07713610232262871,
+          "MAE": 0.08669486575656467,
+          "RMSE": 0.121713062044647,
+          "cover80": 0.22598046004902986,
+          "IS80": 0.6929163545370102,
+          "ACE": 0.3887179407004678,
+          "daily_CRPS": 0.044050674473346214,
+          "VS_6h": 0.031668269054757225,
+          "VS_12h": 0.03261732659820053
+        },
+        "versus_copula": {
+          "CRPS": {
+            "relative_pct": 24.749506856171834,
+            "ci95": [
+              22.939343323291652,
+              26.203828501216165
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "MAE": {
+            "relative_pct": 1.5152504097960096,
+            "ci95": [
+              0.12426400677852889,
+              3.11804940182011
+            ],
+            "farms_improved": 4,
+            "farms": 18
+          },
+          "RMSE": {
+            "relative_pct": -0.9988941826786113,
+            "ci95": [
+              -1.5091612114003516,
+              -0.37921587242637866
+            ],
+            "farms_improved": 16,
+            "farms": 18
+          },
+          "IS80": {
+            "relative_pct": 70.5687482203547,
+            "ci95": [
+              66.42224360735199,
+              74.29396983644111
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "ACE": {
+            "relative_pct": 400.00203516704465,
+            "ci95": [
+              334.2452507985604,
+              482.0293866128736
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "daily_CRPS": {
+            "relative_pct": 23.111488847151573,
+            "ci95": [
+              19.398387957144276,
+              27.349663247474265
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          }
+        },
+        "versus_CAR": {
+          "CRPS": {
+            "relative_pct": 30.439980895895037,
+            "ci95": [
+              28.834513827067696,
+              31.957572401799705
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "MAE": {
+            "relative_pct": 4.615681446817077,
+            "ci95": [
+              3.1312045103144004,
+              6.169285843404994
+            ],
+            "farms_improved": 1,
+            "farms": 18
+          },
+          "RMSE": {
+            "relative_pct": -0.5598186060451371,
+            "ci95": [
+              -1.505423827503344,
+              0.37355831911082726
+            ],
+            "farms_improved": 12,
+            "farms": 18
+          },
+          "IS80": {
+            "relative_pct": 82.0219291307089,
+            "ci95": [
+              77.87998207369417,
+              85.8708530104021
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "ACE": {
+            "relative_pct": 1270.9050708432476,
+            "ci95": [
+              1002.674134863346,
+              1676.9646819489878
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "daily_CRPS": {
+            "relative_pct": 32.275958014838935,
+            "ci95": [
+              27.073153778658,
+              37.491794554846095
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          }
+        },
+        "max_deterministic_replay_error": 6.556510925292969e-07,
+        "peak_cuda_mb": 40.73046875
+      },
+      "TiDE": {
+        "seeds": 5,
+        "members": 200,
+        "farms": 18,
+        "mean": {
+          "CRPS": 0.08304665513935762,
+          "MAE": 0.0857512426459127,
+          "RMSE": 0.1233868858880467,
+          "cover80": 0.09194448260247247,
+          "IS80": 0.8102408501836988,
+          "ACE": 0.47219178953508156,
+          "daily_CRPS": 0.04588715341462459,
+          "VS_6h": 0.03260935391816828,
+          "VS_12h": 0.03305165554500288
+        },
+        "versus_copula": {
+          "CRPS": {
+            "relative_pct": 32.79194132324641,
+            "ci95": [
+              31.399702362641467,
+              34.46791420769502
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "MAE": {
+            "relative_pct": -0.6168019117504864,
+            "ci95": [
+              -1.6773443019613268,
+              0.5989875417662571
+            ],
+            "farms_improved": 13,
+            "farms": 18
+          },
+          "RMSE": {
+            "relative_pct": -0.9957781113171804,
+            "ci95": [
+              -1.560098110564013,
+              -0.4665590331890857
+            ],
+            "farms_improved": 16,
+            "farms": 18
+          },
+          "IS80": {
+            "relative_pct": 96.79705058656126,
+            "ci95": [
+              93.65223737096832,
+              100.22246781044173
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "ACE": {
+            "relative_pct": 519.5298125359687,
+            "ci95": [
+              447.50398962502356,
+              607.9120882040742
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "daily_CRPS": {
+            "relative_pct": 25.248711731078053,
+            "ci95": [
+              22.3154973855398,
+              28.069581759527747
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          }
+        },
+        "versus_CAR": {
+          "CRPS": {
+            "relative_pct": 40.434942700856816,
+            "ci95": [
+              38.47913762691155,
+              42.91933897470456
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "MAE": {
+            "relative_pct": 3.4770006969441214,
+            "ci95": [
+              2.080800452936171,
+              5.3329220371133355
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "RMSE": {
+            "relative_pct": 0.807703858783948,
+            "ci95": [
+              -0.2447944958604481,
+              2.19109286933418
+            ],
+            "farms_improved": 5,
+            "farms": 18
+          },
+          "IS80": {
+            "relative_pct": 112.84185550720065,
+            "ci95": [
+              108.6889962470684,
+              117.10714470253328
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "ACE": {
+            "relative_pct": 1565.2951945508487,
+            "ci95": [
+              1250.5290445521446,
+              2061.293076788917
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          },
+          "daily_CRPS": {
+            "relative_pct": 37.790561689719325,
+            "ci95": [
+              32.98748572213467,
+              43.65510352849438
+            ],
+            "farms_improved": 0,
+            "farms": 18
+          }
+        },
+        "max_deterministic_replay_error": 3.5762786865234375e-07,
+        "peak_cuda_mb": 27.29345703125
+      }
+    },
+    "FJ": {
+      "Transformer": {
+        "seeds": 5,
+        "members": 200,
+        "farms": 37,
+        "mean": {
+          "CRPS": 0.07615557175078741,
+          "MAE": 0.08573619840112892,
+          "RMSE": 0.1211865367518889,
+          "cover80": 0.22956867883508725,
+          "IS80": 0.6828300134555714,
+          "ACE": 0.388798887431756,
+          "daily_CRPS": 0.04690814419761547,
+          "VS_6h": 0.028663283012606,
+          "VS_12h": 0.029448476695531123
+        },
+        "versus_copula": {
+          "CRPS": {
+            "relative_pct": 21.813574555811456,
+            "ci95": [
+              20.30087613854721,
+              23.19281058990332
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "MAE": {
+            "relative_pct": 0.381936214306311,
+            "ci95": [
+              -0.273535002176242,
+              0.9623343471413308
+            ],
+            "farms_improved": 11,
+            "farms": 37
+          },
+          "RMSE": {
+            "relative_pct": -0.7753660202303725,
+            "ci95": [
+              -1.0271633907049738,
+              -0.5202008815750665
+            ],
+            "farms_improved": 33,
+            "farms": 37
+          },
+          "IS80": {
+            "relative_pct": 63.64677254313107,
+            "ci95": [
+              60.01123613813217,
+              67.02489637270077
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "ACE": {
+            "relative_pct": 538.139147812137,
+            "ci95": [
+              467.78032315103434,
+              622.7447235749203
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "daily_CRPS": {
+            "relative_pct": 24.411823725817495,
+            "ci95": [
+              22.43424430625796,
+              26.276993163876394
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          }
+        },
+        "versus_CAR": {
+          "CRPS": {
+            "relative_pct": 29.061135360795998,
+            "ci95": [
+              26.98634942111105,
+              31.45017948596834
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "MAE": {
+            "relative_pct": 3.1650110395427644,
+            "ci95": [
+              1.5799769768851342,
+              4.690079367176627
+            ],
+            "farms_improved": 3,
+            "farms": 37
+          },
+          "RMSE": {
+            "relative_pct": 0.6820830124690369,
+            "ci95": [
+              -0.6321005240014856,
+              1.911107121676788
+            ],
+            "farms_improved": 12,
+            "farms": 37
+          },
+          "IS80": {
+            "relative_pct": 81.52902607513295,
+            "ci95": [
+              77.29310317166288,
+              86.02154325826913
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "ACE": {
+            "relative_pct": 1764.725084382556,
+            "ci95": [
+              1513.3336685998918,
+              2079.8609756267933
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "daily_CRPS": {
+            "relative_pct": 33.96439406660372,
+            "ci95": [
+              31.189072213669807,
+              36.866985175933905
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          }
+        },
+        "max_deterministic_replay_error": 7.748603820800781e-07,
+        "peak_cuda_mb": 39.7578125
+      },
+      "TiDE": {
+        "seeds": 5,
+        "members": 200,
+        "farms": 37,
+        "mean": {
+          "CRPS": 0.08427094013685522,
+          "MAE": 0.08750629203545081,
+          "RMSE": 0.12376454472541809,
+          "cover80": 0.08063884004415962,
+          "IS80": 0.8178036129152453,
+          "ACE": 0.4887515772446583,
+          "daily_CRPS": 0.05036016502245588,
+          "VS_6h": 0.030221439565758446,
+          "VS_12h": 0.03098096200139136
+        },
+        "versus_copula": {
+          "CRPS": {
+            "relative_pct": 31.99839473316548,
+            "ci95": [
+              31.245695730189954,
+              32.721713458683155
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "MAE": {
+            "relative_pct": -0.22691063030136904,
+            "ci95": [
+              -0.6636557200811907,
+              0.1846904455259826
+            ],
+            "farms_improved": 20,
+            "farms": 37
+          },
+          "RMSE": {
+            "relative_pct": -0.5008955552590955,
+            "ci95": [
+              -0.7665997548097555,
+              -0.25547967557743273
+            ],
+            "farms_improved": 32,
+            "farms": 37
+          },
+          "IS80": {
+            "relative_pct": 93.06544738044838,
+            "ci95": [
+              90.73268193727426,
+              95.31005574337397
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "ACE": {
+            "relative_pct": 810.9449057798296,
+            "ci95": [
+              724.1307232777627,
+              911.3521473642826
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "daily_CRPS": {
+            "relative_pct": 28.96375224779433,
+            "ci95": [
+              27.02777812784604,
+              30.72667785015451
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          }
+        },
+        "versus_CAR": {
+          "CRPS": {
+            "relative_pct": 42.81428084573149,
+            "ci95": [
+              41.13586176554958,
+              44.37524291846267
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "MAE": {
+            "relative_pct": 5.2949367037466555,
+            "ci95": [
+              3.8854707354170386,
+              6.642384473723461
+            ],
+            "farms_improved": 1,
+            "farms": 37
+          },
+          "RMSE": {
+            "relative_pct": 2.8238985949134765,
+            "ci95": [
+              1.8772309892765378,
+              3.8319958790341415
+            ],
+            "farms_improved": 5,
+            "farms": 37
+          },
+          "IS80": {
+            "relative_pct": 117.41149399972706,
+            "ci95": [
+              114.81903775565213,
+              119.81299509521942
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "ACE": {
+            "relative_pct": 2244.1099128135347,
+            "ci95": [
+              1923.478434139735,
+              2632.7038888136753
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          },
+          "daily_CRPS": {
+            "relative_pct": 43.82297802926989,
+            "ci95": [
+              39.32512315983037,
+              48.31294172929364
+            ],
+            "farms_improved": 0,
+            "farms": 37
+          }
+        },
+        "max_deterministic_replay_error": 4.76837158203125e-07,
+        "peak_cuda_mb": 27.06689453125
+      }
+    }
+  },
+  "missing": []
+}
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/VERIFICATION.json =====
+SHA256: e76d38cdb386622995fbb5d6f9cf2764fa8cd4102260ac462d5b68750e9e8cf6
+BYTES: 4894
+
+{
+  "checked_at": "2026-12-01T16:14:14.014883+08:00",
+  "sampling_combinations": 1650,
+  "mc_tasks": 20,
+  "mc_ensemble_files": 550,
+  "archive_score_checks": [
+    {
+      "region": "JL",
+      "model": "CAR",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 3.9346871039125375e-09,
+        "MAE": 4.553132593176912e-10,
+        "RMSE": 1.606014039812198e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "no_slow",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.506462654429999e-09,
+        "MAE": 5.691415733144467e-08,
+        "RMSE": 1.7715824973674188e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "Gaussian_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 1.809514734579798e-08,
+        "MAE": 6.531395578546206e-08,
+        "RMSE": 1.7785501596478959e-07
+      }
+    },
+    {
+      "region": "JL",
+      "model": "Transformer_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.7121770641846954e-08,
+        "MAE": 2.043075085500501e-08,
+        "RMSE": 5.873204310391511e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "TCN_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.935537878392182e-08,
+        "MAE": 1.706609141505222e-08,
+        "RMSE": 1.4623331577590104e-07
+      }
+    },
+    {
+      "region": "JL",
+      "model": "TiDE_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.509246243067366e-08,
+        "MAE": 4.330751393610832e-08,
+        "RMSE": 1.3615119921761565e-07
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "CAR",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 7.147398027596008e-09,
+        "MAE": 1.1498058172243475e-08,
+        "RMSE": 3.4353217562288485e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "no_slow",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 1.7065575973196356e-08,
+        "MAE": 1.6109363842886637e-10,
+        "RMSE": 1.731756572864729e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "Gaussian_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.0742427331299496e-08,
+        "MAE": 2.3905443694016704e-08,
+        "RMSE": 1.0218948333362565e-07
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "Transformer_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.3774778283580655e-07,
+        "MAE": 5.6224993855158445e-08,
+        "RMSE": 7.091214296317538e-09
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "TCN_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.825737157735597e-07,
+        "MAE": 2.3638866614161813e-08,
+        "RMSE": 7.17172303071889e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "TiDE_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.523796836795267e-07,
+        "MAE": 2.2569976665387514e-08,
+        "RMSE": 1.0042804510224101e-07
+      }
+    }
+  ],
+  "files": {
+    "summarize.py": {
+      "bytes": 7640,
+      "sha256": "dff66222f95f7a141fcee6f960b07fe44c2d98ae506b385331f6e6a7cf86b3ba"
+    },
+    "run_queue.py": {
+      "bytes": 2761,
+      "sha256": "1f0082510e3c4bacc3a2bbb5e77a7e6033c3fd831720735c403ef015eabd274f"
+    },
+    "mc_dropout.py": {
+      "bytes": 4424,
+      "sha256": "4904292011fa056aa279d3ab3cd26c5842ce9ac9ed9046928e6a4c20f5e178c2"
+    },
+    "sampling_audit.py": {
+      "bytes": 2469,
+      "sha256": "8822437295f26a3e3f705b8aeb28ed52b03f9da4a534ae06f31890f6c0bf106b"
+    },
+    "export_inputs.py": {
+      "bytes": 2461,
+      "sha256": "8065d9fa2f66b90e74af8a5cd354aaf3355613e376be3e1ce128af6aee87dddd"
+    },
+    "metrics.py": {
+      "bytes": 2053,
+      "sha256": "528403bc14f32fc048be4f1a8b6a03136026272b0ce2d74068f74e1d3a803174"
+    },
+    "ts_baselines.py": {
+      "bytes": 8014,
+      "sha256": "01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1"
+    },
+    "PLAN_CN.md": {
+      "bytes": 2018,
+      "sha256": "5d36d7bb72448a265c5baa63ae184dab5b4af2924da34ef8bd01a7b6914d134d"
+    },
+    "SAMPLING_SUMMARY.json": {
+      "bytes": 86714,
+      "sha256": "b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae"
+    },
+    "MC_DROPOUT_SUMMARY.json": {
+      "bytes": 14293,
+      "sha256": "5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e"
+    },
+    "inputs/JL/manifest.json": {
+      "bytes": 5432,
+      "sha256": "4e3b7aaf1368c214eaadd527768d0fa25a3f0797e91a4b9061f8e3158473c2e6"
+    },
+    "inputs/FJ/manifest.json": {
+      "bytes": 4169,
+      "sha256": "f8eddd73dc1fb1fa81e3ff5efa3915e2e1c5048392f967771be57b5271012fb5"
+    }
+  },
+  "original_results_read_only": true,
+  "training_performed": false,
+  "note": "SDE and baseline archive ensembles are float16; MC ensembles are saved float32. Maximum archive metric roundtrip discrepancies are recorded above."
+}
+
 ===== END FILE =====

@@ -1,0 +1,116 @@
+{
+  "region": "FJ",
+  "farms": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+  ],
+  "days": 4634,
+  "fw": 57,
+  "checkpoints": [
+    {
+      "family": "Transformer",
+      "seed": 0,
+      "source": "/shared_data_ssd3/liying/fujian_proto/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s0.pt",
+      "sha256": "a8383aaab37a0ac7cbbf8bb4d0a9b12e5057e160dc1ccacf1142d0a3d4571f94",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_Transformer_s0_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 1,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v2/joint_J53_J_TS_Transformer_roll_esw_nt_s1.pt",
+      "sha256": "ef3954f08d8146fafabda2e222348b0315c13eaf99912b6ceca12a49bbb8439b",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_Transformer_s1_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 2,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v1/joint_J53_J_TS_Transformer_roll_esw_nt_s2.pt",
+      "sha256": "4a578140e6480e4cd8e07a4042c7178f6d0fcc8424c4fb167ed9bd16c605b587",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_Transformer_s2_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 3,
+      "source": "/shared_data_ssd3/liying/fujian_proto/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s3.pt",
+      "sha256": "a923fdccad3910957eeed943f6bae7b20291e65c6b424f8f9368db0ba85035ab",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_Transformer_s3_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 4,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v2/joint_J53_J_TS_Transformer_roll_esw_nt_s4.pt",
+      "sha256": "3050297dd3cc2ca0bef30527482ba1624b8b5398ffd89a875b78853cd448f092",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_Transformer_s4_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 0,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v2/joint_J53_J_TS_TiDE_roll_esw_nt_s0.pt",
+      "sha256": "87025cb800db877d46801531276f7e78bb8d9bfd13e723da25cadc6e21bed7df",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_TiDE_s0_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 1,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v1/joint_J53_J_TS_TiDE_roll_esw_nt_s1.pt",
+      "sha256": "fb47d0220865f965d727d40511c8d859adb6e34d8e16a734c7fc4efd53c9213b",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_TiDE_s1_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 2,
+      "source": "/shared_data_ssd3/liying/fujian_proto/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s2.pt",
+      "sha256": "2224bc74a00784ace017c667df2539b271dd690b985368725da9558561f09b07",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_TiDE_s2_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 3,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v2/joint_J53_J_TS_TiDE_roll_esw_nt_s3.pt",
+      "sha256": "084040bae20ed46aafaa22fdf052e4ef7a928f04d7e09507cad2e82325294caf",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_TiDE_s3_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 4,
+      "source": "/shared_data_ssd3/liying/fujian_proto/ck_v1/joint_J53_J_TS_TiDE_roll_esw_nt_s4.pt",
+      "sha256": "a8794816469abe9a7cfced464138b12d0c2e6dbd3ba9fa6049e2246dc1c63733",
+      "previous_check": "/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode/oddcheck_J_TS_TiDE_s4_roll_esw_nt.json"
+    }
+  ]
+}

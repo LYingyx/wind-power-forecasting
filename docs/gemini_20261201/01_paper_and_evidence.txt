@@ -1,10 +1,12 @@
 SDE research snapshot 2026-12-01. Both USTC online manuscripts have been synchronized and compiled; see manuscripts/ONLINE_SYNC_20261201.json.
 
 ===== BEGIN FILE docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md =====
-SHA256: 8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0
-BYTES: 25394
+SHA256: 9ba85203362bd798c8a76f2bf089e8b645c4e88c2b2e7cfcce9327a6e137b9fc
+BYTES: 25981
 
 # 给 Gemini 的 SDE 论文修改任务书
+
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
 
 日期：2026-12-01。请先阅读本文件和指定证据，再连接 **latex.ustc.edu.cn**，在现有中英文初稿上直接完成润色、结构调整和必要的事实更正，回传并编译。用户需要的是修改后的论文，不只是审稿意见。写作应围绕科学问题和方法逻辑展开，不必按代码模块的顺序介绍，但公式、实验设定和结论必须有依据。
 
@@ -24,7 +26,7 @@ BYTES: 25394
 | [上一轮修订说明][review] | 已改过的逻辑链、容易误写的技术点 |
 | [在线同步记录][sync] | 已拉取网页稿、回传、编译和回读核验的记录 |
 
-截至本任务书生成，两份初稿已由 Codex 完成一轮证据审阅和改写，并已同步网页：英文 8 页、中文 7 页。**请以新拉取的网页版本为改稿起点**；如果作者又改过，合并这些改动，不用仓库快照覆盖它们。当前英文标题是 *Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty*。标题可改善，但不要把尚未成立的机制写进标题。
+截至本任务书生成，两份初稿已由 Codex 完成一轮证据审阅和改写，并已同步网页：英文 9 页、中文 8 页。**请以新拉取的网页版本为改稿起点**；如果作者又改过，合并这些改动，不用仓库快照覆盖它们。当前英文标题是 *Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty*。标题可改善，但不要把尚未成立的机制写进标题。
 
 快照基准提交：阅读分支 `32e21730f3ae2f631e62751562b84314fdef0239`；完整证据分支 `21671310797dde5913648bdc71d7cbdef1f7c1fd`。本任务书将在后续提交中加入；这些哈希标识它所依据的已修订初稿。原始 v0 可在完整分支的历史提交 `6d5eb36` 中追溯，**不应退回 v0 改稿**。
 
@@ -151,7 +153,7 @@ project/runs/alignment_error_diagnostic_20261120/
 | CAR 与 OU | 精度相近 | CAR 可按建模形式解释，不能声称显著更准 |
 | 漂移拆分、复杂天气路径的独立消融 | 变化通常不足 1%，证据不稳健 | 作为组织模型的设计，不作为已验证的独立机制 |
 | 相对强 copula 的时效分解，seeds 0–4 | 优势主要在 0–3 h；其后接近 | 不写成全天各时效都优越 |
-| 点预测例外 | 吉林 TCN 集合均值 RMSE 0.1223，CAR 0.1224；TCN 原始点预测 0.1210 单独存档 | 不写“所有点指标全面最佳” |
+| 点预测例外 | 吉林 Transformer + MC dropout 集合均值 RMSE 0.1217，CAR 0.1224；差异 −0.56%，95% CI [−1.51%,0.37%] | 不写“所有点指标全面最佳” |
 
 JSON 快速定位：
 
@@ -280,16 +282,18 @@ cmp "$gemini_sde_work/zh/main.tex" "$gemini_sde_work/zh_remote.tex"
 ===== END FILE =====
 
 ===== BEGIN FILE docs/GEMINI_WEB_REVISION_20261201_CN.md =====
-SHA256: 0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878
-BYTES: 9338
+SHA256: da0097d45a251d9b15ddd36df039674b9e2f9db9cd8c75ef67a79c6abb2348d2
+BYTES: 9944
 
 # 网页 Gemini：基于实际英文稿分段润色
 
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
+
 本任务供没有终端和 USTC 登录工具的网页 Gemini 使用。**你负责阅读附件、提出并写出可替换的英文段落；Codex 负责核查、合并、回传 latex.ustc.edu.cn 和编译。** 无须请求登录 token，也不要声称已经更新在线项目。
 
-请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
+请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果，以及概率基线与采样补充核查。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
 
-2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988`。本文不把 Gemini 此前返回的片段应用到论文。
+2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41`。本文不把 Gemini 此前返回的片段应用到论文。
 
 **最新编辑约定：英文是唯一主稿，英文确认后直接翻译中文，不分别改写。** Codex 已按此完成一轮实际修订；本附件包含更新后的英文。当前主表的 MAE/RMSE 已统一为最终集合中位数/均值，不再混入原始点预测，详见[口径说明](../manuscripts/english_first_20261201/README_CN.md)。若 notebook 只返回片段，直接上传[英文正文单文件](gemini_20261201/05_ENGLISH_MAIN.txt)，不要把检索到的旧摘要当正文。
 
@@ -369,10 +373,12 @@ BYTES: 9338
 ===== END FILE =====
 
 ===== BEGIN FILE docs/GEMINI_READING_INDEX_20261201_CN.md =====
-SHA256: 3eee0b1168c0153afd262d101343f8adccffffbfe8394b954bffa07d9add7358
-BYTES: 7054
+SHA256: 57abee8826181a09b3a2fe846cc57f030c4560554683f2a39ff13d4e7b9322a8
+BYTES: 7618
 
 # Gemini 阅读入口：SDE 论文与实验（2026-12-01）
+
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
 
 **改稿任务请从 [Gemini SDE 论文修改任务书](GEMINI_SDE_WRITING_BRIEF_20261201_CN.md) 开始**（[独立 TXT 附件](gemini_20261201/00_GEMINI_SDE_WRITING_BRIEF_CN.txt)）。它说明具体方法逻辑和结果位置，并要求连接两个 USTC 项目，基于当前初稿直接完成修改、回传和编译。
 
@@ -437,10 +443,12 @@ BYTES: 7054
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/english_first_20261201/README_CN.md =====
-SHA256: da4145753355eb9292b22d293c264acc7497cc0e3a382b70d4d2ca3684eadbde
-BYTES: 4209
+SHA256: 84eee5e042de65dcedba56210529bbb3a982a5f35dcf82d44473c273147afc82
+BYTES: 4566
 
 # 英文主稿与中文翻译版（2026-12-01）
+
+本文件记录较早一轮英文改写及口径统一。后续已补充 MC dropout 基线与集合成员数敏感性检查，当前稿为英文 9 页、中文 8 页；最新结果见[概率基线核查](../../project/runs/probability_audit_20261201/RESULTS_CN.md)，最新同步记录见上级目录。以下 8/7 页与 219 段检查属于当时版本。
 
 本轮按用户要求，以英文为唯一主稿完成行文修订，再逐段形成中文版。两个 USTC 项目已更新，英文 8 页、中文 7 页，均在线编译通过，回读正文与本地提交逐字节一致。当前正文位于上级的 `wpf_powerspace_sde_en/` 和 `wpf_powerspace_sde_zh/`；`review_20261201/` 保留上一轮修订快照，不再作为最新稿。
 
@@ -547,21 +555,21 @@ BYTES: 5587
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/ONLINE_SYNC_20261201.json =====
-SHA256: aa0dae729b45e1b41f0403f4d6d4758c8c5153cf91412af7ee25f21ba90fe82e
-BYTES: 1375
+SHA256: d962ebae127bec2e98e70becb927759d1296e5504c4af07e10461c30c7b1b5a0
+BYTES: 1412
 
 {
-  "verified_at": "2026-12-01T16:00:22.921792+08:00",
+  "verified_at": "2026-12-01T16:20:53.131082+08:00",
   "status": "synced_and_online_compiled",
-  "revision": "English master; Chinese translation; main table uses ensemble metrics throughout",
-  "backup": "/home/liying/.local/state/wind-manuscript-backups/20261201_before_english_first_revision",
+  "revision": "200-member main table; native MC dropout baselines; 50/100/200-member sensitivity appendix; Chinese translation of English",
+  "backup": "/home/liying/.local/state/wind-manuscript-backups/20261201_before_probability_audit",
   "projects": {
     "en": {
       "id": "6b0d96edb9724a2088c89578",
       "url": "https://latex.ustc.edu.cn/project/6b0d96edb9724a2088c89578",
-      "main_tex_sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988",
-      "pdf_sha256": "acb852386c5a77382c010dc89fe1a35cc23099d7af4c7b32cd97bd278e979ff9",
-      "pdf_pages": 8,
+      "main_tex_sha256": "dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41",
+      "pdf_sha256": "b425d61537a6cbae2152e5095642b608ad3e56cd7a08060eb5f97afceffaf7e0",
+      "pdf_pages": 9,
       "remote_roundtrip_verified": true,
       "online_compile": "success",
       "font_substitution_warnings": false,
@@ -571,9 +579,9 @@ BYTES: 1375
     "zh": {
       "id": "6b0d96efb9724a2088c8958f",
       "url": "https://latex.ustc.edu.cn/project/6b0d96efb9724a2088c8958f",
-      "main_tex_sha256": "83b9f37ff8a85c5f88d002d0e756f3105bdf92f6b4989e69ec84f8ee980818b2",
-      "pdf_sha256": "e7b96d522da908824480e09b68a7a1c975f17f6fb4a3fa362ce750bac1756980",
-      "pdf_pages": 7,
+      "main_tex_sha256": "01af96e0aee9d7eadb0be97124e2addc31fbd374eb69ccb24dcc4fb7cbece699",
+      "pdf_sha256": "585d10e7eb65e7863ac6d5f4a8aa7f7e11cd69f02aa6bb5f90dfa7e3acddb7fe",
+      "pdf_pages": 8,
       "remote_roundtrip_verified": true,
       "online_compile": "success",
       "font_substitution_warnings": true,
@@ -585,9 +593,83 @@ BYTES: 1375
 
 ===== END FILE =====
 
+===== BEGIN FILE project/runs/probability_audit_20261201/RESULTS_CN.md =====
+SHA256: c45328f98f2f63fb7f0dbb25f7267aac2e3933818bbbb2e959601b640e386fae
+BYTES: 5896
+
+# 概率基线与集合成员数核查结果
+
+结论：统一 200 成员的主表口径应保留。50/100/200 的附录检查有必要：50 相对 200 的 fair CRPS 变化不足 0.06%，但 MAE 高 0.85%–1.48%、RMSE 高 0.52%–0.78%，80% 覆盖率低 1.54–2.45 个百分点。100 相对 200 的 MAE 仍高 0.29%–0.51%、RMSE 高 0.17%–0.25%。不能把这些小幅点指标差异一概解释为模型结构优势。
+
+新增 MC dropout 的 20 个固定检查点评价已经完成。相对同骨干 copula，RMSE 降低约 0.50%–1.00%，但 CRPS 增加 21.81%–32.79%，名义 80% 覆盖率只有 8.1%–23.0%。保留 copula 概率基线，同时完整报告 dropout 的点指标优势和区间不足。吉林 Transformer + MC dropout 的 RMSE 为 0.121713，低于 SDE 的 0.122398；相对差为 −0.56%，95% 配对区间 [−1.51%, 0.37%]，差异未明确。该区间不是非劣效检验。
+
+口径：2024 奇数月；吉林 18 站、福建 37 站；seeds 0–4；各站等权、再对种子平均。所有模型使用最终集合：MAE 取逐时刻集合中位数，RMSE 取逐时刻集合均值。数值单位为 P/C。
+
+## 50 / 100 / 200 成员
+
+固定原模型及已保存的 200 成员集合。50/100 为五次随机排列下的嵌套无放回子集平均，200 为完整集合；fair CRPS 使用 M(M−1) 分母。没有重训。子集重复不是新的训练 seed，不能估计 200 成员相对无限集合的绝对偏差。
+
+| 省份 | 模型 | 成员 | CRPS | MAE | RMSE | 80%覆盖 | 日均CRPS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| JL | CAR | 50 | 0.059168 | 0.083868 | 0.123356 | 0.7848 | 0.033331 |
+| JL | CAR | 100 | 0.059136 | 0.083192 | 0.122707 | 0.7991 | 0.033306 |
+| JL | CAR | 200 | 0.059135 | 0.082870 | 0.122398 | 0.8063 | 0.033302 |
+| JL | no_slow | 50 | 0.058959 | 0.083594 | 0.123240 | 0.7613 | 0.033164 |
+| JL | no_slow | 100 | 0.058944 | 0.082983 | 0.122655 | 0.7759 | 0.033145 |
+| JL | no_slow | 200 | 0.058953 | 0.082698 | 0.122401 | 0.7832 | 0.033148 |
+| JL | Gaussian_copula | 50 | 0.059651 | 0.084239 | 0.123565 | 0.7569 | 0.033339 |
+| JL | Gaussian_copula | 100 | 0.059671 | 0.083773 | 0.123126 | 0.7730 | 0.033357 |
+| JL | Gaussian_copula | 200 | 0.059678 | 0.083527 | 0.122903 | 0.7814 | 0.033363 |
+| JL | Transformer_copula | 50 | 0.061831 | 0.086666 | 0.123633 | 0.8171 | 0.035766 |
+| JL | Transformer_copula | 100 | 0.061829 | 0.085835 | 0.123174 | 0.8275 | 0.035788 |
+| JL | Transformer_copula | 200 | 0.061833 | 0.085401 | 0.122941 | 0.8325 | 0.035781 |
+| JL | TCN_copula | 50 | 0.061461 | 0.086147 | 0.122973 | 0.8160 | 0.035483 |
+| JL | TCN_copula | 100 | 0.061462 | 0.085350 | 0.122530 | 0.8264 | 0.035497 |
+| JL | TCN_copula | 200 | 0.061467 | 0.084931 | 0.122308 | 0.8314 | 0.035488 |
+| JL | TiDE_copula | 50 | 0.062525 | 0.087514 | 0.125281 | 0.8135 | 0.036618 |
+| JL | TiDE_copula | 100 | 0.062529 | 0.086698 | 0.124843 | 0.8242 | 0.036639 |
+| JL | TiDE_copula | 200 | 0.062539 | 0.086283 | 0.124628 | 0.8290 | 0.036637 |
+| FJ | CAR | 50 | 0.059032 | 0.083988 | 0.121193 | 0.7648 | 0.035046 |
+| FJ | CAR | 100 | 0.059020 | 0.083410 | 0.120647 | 0.7792 | 0.035024 |
+| FJ | CAR | 200 | 0.059007 | 0.083106 | 0.120366 | 0.7865 | 0.035015 |
+| FJ | no_slow | 50 | 0.059169 | 0.084171 | 0.121681 | 0.7644 | 0.035304 |
+| FJ | no_slow | 100 | 0.059165 | 0.083606 | 0.121157 | 0.7789 | 0.035297 |
+| FJ | no_slow | 200 | 0.059170 | 0.083333 | 0.120903 | 0.7860 | 0.035300 |
+| FJ | Gaussian_copula | 50 | 0.060206 | 0.084987 | 0.121881 | 0.7445 | 0.035676 |
+| FJ | Gaussian_copula | 100 | 0.060205 | 0.084508 | 0.121452 | 0.7603 | 0.035680 |
+| FJ | Gaussian_copula | 200 | 0.060202 | 0.084264 | 0.121234 | 0.7681 | 0.035682 |
+| FJ | Transformer_copula | 50 | 0.062522 | 0.086659 | 0.122797 | 0.7912 | 0.037713 |
+| FJ | Transformer_copula | 100 | 0.062524 | 0.085848 | 0.122363 | 0.8019 | 0.037702 |
+| FJ | Transformer_copula | 200 | 0.062518 | 0.085410 | 0.122134 | 0.8075 | 0.037704 |
+| FJ | TCN_copula | 50 | 0.062991 | 0.087821 | 0.122944 | 0.7877 | 0.037910 |
+| FJ | TCN_copula | 100 | 0.062999 | 0.087068 | 0.122515 | 0.7988 | 0.037909 |
+| FJ | TCN_copula | 200 | 0.062993 | 0.086663 | 0.122281 | 0.8046 | 0.037904 |
+| FJ | TiDE_copula | 50 | 0.063837 | 0.088848 | 0.125042 | 0.7860 | 0.039045 |
+| FJ | TiDE_copula | 100 | 0.063845 | 0.088102 | 0.124613 | 0.7972 | 0.039048 |
+| FJ | TiDE_copula | 200 | 0.063842 | 0.087705 | 0.124388 | 0.8029 | 0.039050 |
+
+## MC dropout
+
+复用相同 Transformer / TiDE 检查点和训练 dropout p=0.1，不附加 copula、不拟合方差放大系数。每个随机前向同时输出 96 步完整轨迹，每个样本 200 成员。独立控制 dropout 与 attention dropout，所有参数冻结；关闭 dropout 时先与原始逐样本点预测核对。
+
+| 省份 | 模型 | CRPS | MAE | RMSE | 80%覆盖 | CRPS相对同骨干copula | MAE相对copula | RMSE相对copula |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| JL | Transformer + MC dropout | 0.077136 | 0.086695 | 0.121713 | 0.2260 | +24.75% | +1.52% | -1.00% |
+| JL | TiDE + MC dropout | 0.083047 | 0.085751 | 0.123387 | 0.0919 | +32.79% | -0.62% | -1.00% |
+| FJ | Transformer + MC dropout | 0.076156 | 0.085736 | 0.121187 | 0.2296 | +21.81% | +0.38% | -0.78% |
+| FJ | TiDE + MC dropout | 0.084271 | 0.087506 | 0.123765 | 0.0806 | +32.00% | -0.23% | -0.50% |
+
+相对差采用 100 × (MC dropout / 对照 − 1)，正值表示 MC dropout 误差更大。配对两级 bootstrap 区间及逐站胜率见 MC_DROPOUT_SUMMARY.json，区间覆盖 seed 与站点变异、条件于现有日期。
+
+这些结果属于事后稳健性检查与新增固定设置基线，不用于重选主模型。MC dropout 未显式加入观测噪声；若覆盖不足，应描述为本设置的不确定性不足，不能泛化成所有 dropout 概率模型无效。
+
+完成情况：采样 36 个汇总单元；MC dropout 完整组合 4/4；缺失任务 0。
+
+===== END FILE =====
+
 ===== BEGIN FILE manuscripts/wpf_powerspace_sde_en/main.tex =====
-SHA256: 92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988
-BYTES: 34912
+SHA256: dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41
+BYTES: 40342
 
 % English master revision, 2026-12-01; Chinese is translated from this version.
 % Editorial revision, 2026-12-01; based on the freshly downloaded USTC online manuscript. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
@@ -632,13 +714,21 @@ probabilistic wind power forecasting, neural stochastic differential equations, 
 
 % =====================================================================================================
 \section{Introduction}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_toy.pdf}
+\caption{Synthetic illustration (no observed data). (a) An hourly weather forecast is compatible with several 15-min power trajectories that differ in intra-hour variability, ramp timing and sustained level. (b) A deviation from the weather-supported power that relaxes over hours, compared with independent hourly noise of similar size. (c) Autocorrelation of an error composed of a fast and a slow component, and the single exponential fitted at a 1-h lag; one time scale matches short lags but misses the slowly decaying tail (shaded).}
+\label{fig:toy}
+\end{figure*}
+
 Day-ahead wind power decisions depend on the duration as well as the magnitude of forecast errors. Two forecasts can have identical marginal distributions at every quarter-hour yet imply different probabilities of a sustained generation shortfall. Such differences matter for reserve allocation, storage scheduling and energy delivery. A useful forecast must therefore describe the joint distribution of the power trajectory, including the persistence of deviations across time \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.
 
 The available inputs provide complementary but incomplete information about this trajectory. Recent measurements describe the farm's current power state, whereas gridded weather forecasts, such as Pangu-Weather \cite{bi2023pangu}, describe large-scale atmospheric evolution at hourly resolution. Temporal interpolation supplies intermediate values but cannot recover unresolved weather variability. Local flow, turbine response and operating conditions also affect the conversion from weather to power \cite{yan2022uncovering,yan2019uncertainty}. A given weather forecast is consequently compatible with multiple power trajectories.
 
 Trajectory distributions can be constructed by coupling marginal forecasts with a copula \cite{pinson2009scenarios}, or by evolving scenarios through a stochastic dynamical model \cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both approaches represent temporal dependence. The dynamical approach additionally provides an explicit initial condition and a mechanism through which successive innovations influence later states. We use this formulation to describe weather response and uncertainty in the power variable itself.
 
-An empirical diagnostic motivates an additional persistent component. In Jilin, forecast residuals exhibit a rapid initial decay of autocorrelation followed by a weaker tail at 12--18~h. A single exponential fitted at short lags does not describe the full decay. This observation suggests that sustained deviations deserve explicit representation alongside local innovations, without assigning the two components to distinct physical causes.
+Two properties of power deviations motivate the structure of the model. First, deviations of the farm output from the level supported by the weather persist and relax over hours rather than vanishing from one hour to the next. Langevin power-curve models describe the power as relaxing towards a wind-dependent fixed point under a random force \cite{gottschall2008improve,anahua2008markovian}, and dynamic power curves add a slowly varying state because a static curve over- or under-estimates the power for extended periods \cite{iversen2017leveraging}. Second, forecast errors are correlated across lead times \cite{pinson2009scenarios,moller2016probabilistic}, whereas a single relaxation process driven by white noise has an exponential autocorrelation with one time scale \cite{anahua2008markovian}. When the unresolved processes are not much faster than the forecast horizon, reduced models acquire memory and colored-noise terms \cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}, and slow variables integrate fast forcing into red-noise variability \cite{hasselmann1976stochastic}. Fig.~\ref{fig:toy} illustrates these properties with a synthetic example. The residuals of our forecasts show the same qualitative pattern: a rapid initial decay of autocorrelation followed by a weaker, slowly decaying tail. This suggests representing sustained deviations explicitly alongside local innovations, without assigning the two components to distinct physical causes.
 
 We therefore combine a weather-conditioned neural SDE with a smooth, mean-reverting power-level offset. The SDE starts from measured power and propagates stochastic innovations throughout the forecast. The offset adds the possibility of sustained deviations around this dynamical state. We evaluate the components using marginal scores, calibration, temporal dependence and daily-mean scores. This distinction between evaluation scales is essential: local innovations also accumulate into daily uncertainty, so fast and slow components need not have separate effects.
 
@@ -710,7 +800,7 @@ We use projected Euler--Maruyama integration with a 5-min step, clipping the int
 
 \begin{table*}[!t]
 \centering
-\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
+\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final 200-member predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. ``+ MC dropout'' uses stochastic forward passes of a backbone trained with dropout. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -726,8 +816,10 @@ Deterministic CDE + copula & 0.0622 & 0.0855 & 0.1244 & 0.411 & 0.079 & 0.0627 &
 GRU (15 min) + copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\
 GRU (hourly) + copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\
 Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\
-TCN + copula & 0.0615 & 0.0849 & \textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
+Transformer + MC dropout & 0.0771 & 0.0867 & \textbf{0.1217} & 0.693 & 0.389 & 0.0762 & 0.0857 & 0.1212 & 0.683 & 0.389\\
+TCN + copula & 0.0615 & 0.0849 & 0.1223 & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
 TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\
+TiDE + MC dropout & 0.0830 & 0.0858 & 0.1234 & 0.810 & 0.472 & 0.0843 & 0.0875 & 0.1238 & 0.818 & 0.489\\
 TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\
 N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\
 TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\
@@ -741,7 +833,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
-\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled.}
+\caption{CRPS of the plotted baselines relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled. MC-dropout results are reported in Table~\ref{tab:main}.}
 \label{fig:baselines}
 \end{figure*}
 
@@ -787,18 +879,22 @@ All baselines receive the same observed inputs. Deterministic CDE, GRU and gener
 
 The probabilistic baselines also include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual model, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The Gaussian and quantile baselines share the weather/history encoder with the SDE, providing comparisons of alternative probability models under a common representation. WODE denotes the implemented reference backbone. The generative baselines use controlled implementations for this experiment.
 
+As an additional fixed-checkpoint comparison, Transformer and TiDE are evaluated with their native training dropout retained at inference ($p=0.1$). Each stochastic forward pass produces all 96 forecast steps; 200 passes form the ensemble. The weights, dropout rates and sample masks are unchanged, with no added residual distribution or spread calibration. Before sampling, predictions with dropout disabled are checked against the stored deterministic outputs. This is an additional evaluation of the existing checkpoints, not a new hyperparameter search.
+
 \subsection{Metrics}
-All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. In particular, the deterministic-backbone rows use their residual-augmented ensembles rather than the original point trajectories for MAE and RMSE. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. For each deterministic backbone, MAE and RMSE use its specified copula or MC-dropout ensemble, rather than the original point trajectory. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
 
 Scores are averaged over farms and seeds. We report $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.
 
 \subsection{Main results}
-Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: the TCN ensemble has a slightly lower RMSE in Jilin (0.1223 versus 0.1224). The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
+Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: Transformer with MC dropout has the lowest RMSE in Jilin (0.1217 versus 0.1224 for the SDE). Its relative RMSE difference from the SDE is $-0.56\%$ with a paired 95\% interval of $[-1.51,0.37]\%$, so this point estimate does not establish a resolved advantage. The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
 
 The Gaussian--copula model is the strongest CRPS comparator. Across 20 training seeds, its CRPS on the evaluation period is 1.42\% higher in Jilin, with a 95\% interval of $[0.72,2.13]\%$. In Fujian the difference is $0.36\%$ $[-0.58,1.28]\%$, leaving the ranking unresolved. The corresponding development-period differences are 1.87\% and 2.09\%. Figs.~\ref{fig:baselines} and \ref{fig:seeds} show the comparisons available for the first two seed sets; the 20-seed estimates additionally include the third set.
 
 
 
+
+MC dropout illustrates why point and probabilistic scores need separate assessment. Relative to the same backbones with copula residuals, its RMSE decreases by 0.50--1.00\%, but CRPS increases by 21.81--32.79\%. The nominal 80\% intervals cover only 22.6/23.0\% of observations for Transformer in Jilin/Fujian and 9.2/8.1\% for TiDE. These fixed-rate dropout ensembles are severely under-dispersed. This result concerns the evaluated construction, which contains no explicit observation-noise model; it does not rule out likelihood-based or separately calibrated dropout alternatives.
 
 \subsection{Calibration}
 Table~\ref{tab:cover} and Fig.~\ref{fig:coverage} assess interval calibration. The proposed model has ACE values of 0.028 in Jilin and 0.021 in Fujian, although the highest nominal coverage levels remain under-covered. The deterministic-backbone ensembles tend to over-cover central intervals and under-cover wider intervals; for example, the Jilin Transformer ensemble covers about 62\% of observations at the 50\% nominal level. The residual diffusion model under-covers throughout the reported range. In Fujian, the proposed model's 80\% coverage increases from 0.76 in development to 0.79 in evaluation, indicating variation in calibration between periods.
@@ -894,7 +990,7 @@ Slow offset & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
 \subsection{Discussion and limitations}
 The results support stochastic evolution in power space as a competitive approach to conditional trajectory forecasting. Short-time diffusion contributes to both marginal and daily-mean scores. The explicit slow offset provides a smaller supplement to temporal dependence and daily-mean uncertainty, rather than a general improvement in point accuracy. The strongest copula comparison also depends on location and lead time: its full-horizon difference is resolved in Jilin but not Fujian, and the largest advantages occur near the forecast origin.
 
-The stochastic components represent statistical uncertainty rather than identified physical sources. Neither the residual autocorrelation diagnostic nor the comparisons with ERA5 establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
+The stochastic components represent statistical uncertainty rather than identified physical sources. The residual diagnostics that motivate the model do not establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
 
 % =====================================================================================================
 \FloatBarrier
@@ -905,6 +1001,31 @@ We presented a weather-driven neural SDE for 24-h wind power trajectory forecast
 \section*{Acknowledgment}
 \todo{Funding and data acknowledgment.}
 
+\appendices
+\section{Sensitivity to Ensemble Size}
+This post-hoc check keeps the model weights and evaluation samples fixed. We subsample the saved 200-member ensembles for the SDE, its no-slow-offset ablation, Gaussian--copula, and the Transformer, TCN and TiDE copula baselines. For each farm and training seed, five prespecified random permutations provide nested 50- and 100-member subsets, with the same index rule across models. Scores are averaged over the five subsets, farms and training seeds 0--4; the 200-member result uses the full ensemble. These subset repetitions measure Monte Carlo sensitivity within the saved ensemble and are not additional training seeds.
+
+Across the two provinces and six models, reducing 200 members to 50 changes fair CRPS by $-0.045$ to $+0.055\%$, while MAE increases by 0.85--1.48\% and RMSE by 0.52--0.78\%. Nominal 80\% coverage decreases by 1.54--2.45 percentage points. At 100 members, MAE remains 0.29--0.51\% higher and RMSE 0.17--0.25\% higher than at 200. The fair CRPS estimator corrects its leading finite-ensemble bias, whereas sample means, medians and empirical quantiles remain sensitive to ensemble size. We therefore retain 200 members for all main-table models. This check does not establish convergence to an infinite ensemble; differences of only a few tenths of a percent in point scores require particular care.
+
+\begin{table}[!t]
+\centering
+\caption{SDE sensitivity to ensemble size on the designated odd months, seeds 0--4. Subsets at 50/100 members are averaged over five draws.}
+\label{tab:ensemble_size}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llcccc}
+\toprule
+Province & Members & CRPS & MAE & RMSE & Cov.$_{80}$\\
+\midrule
+JL & 50 & 0.059168 & 0.083868 & 0.123356 & 0.785\\
+JL & 100 & 0.059136 & 0.083192 & 0.122707 & 0.799\\
+JL & 200 & 0.059135 & 0.082870 & 0.122398 & 0.806\\
+FJ & 50 & 0.059032 & 0.083988 & 0.121193 & 0.765\\
+FJ & 100 & 0.059020 & 0.083410 & 0.120647 & 0.779\\
+FJ & 200 & 0.059007 & 0.083106 & 0.120366 & 0.786\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
@@ -913,8 +1034,8 @@ We presented a weather-driven neural SDE for 24-h wind power trajectory forecast
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/wpf_powerspace_sde_zh/main.tex =====
-SHA256: 83b9f37ff8a85c5f88d002d0e756f3105bdf92f6b4989e69ec84f8ee980818b2
-BYTES: 30700
+SHA256: 01af96e0aee9d7eadb0be97124e2addc31fbd374eb69ccb24dcc4fb7cbece699
+BYTES: 35607
 
 % 中文由本轮定稿英文逐段翻译；公式、数值和引用以英文主稿为准。
 % 中英文同步修订，2026-12-01。已依据刚下载的 USTC 网页稿核对。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
@@ -968,13 +1089,21 @@ BYTES: 30700
 
 % =====================================================================================================
 \section{引言}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_toy.pdf}
+\caption{合成示例（不使用实测数据）。(a) 同一条逐小时天气预报可以对应多条 15 分钟功率轨迹，它们在小时内波动、爬坡时刻和持续水平上不同。(b) 相对天气所支持功率的偏离在数小时内逐渐回落，与大小相近的逐时独立噪声对比。(c) 由快变和慢变两个成分组成的误差的自相关，以及按 1 小时滞后拟合的单指数；单一时间尺度能吻合短滞后，但无法描述缓慢衰减的长尾（阴影）。}
+\label{fig:toy}
+\end{figure*}
+
 日前风电决策既取决于预测误差的大小，也取决于误差的持续时间。两组预测在每个 15 分钟时刻可以具有相同的边际分布，却对持续出力不足给出不同的概率。这些差异关系到备用配置、储能调度和电量交付。因此，有用的预测需要描述整条功率轨迹的联合分布，包括偏离如何跨时刻持续\cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}。
 
 可用输入对这条轨迹提供了互补但不完整的信息。近期观测描述风场当前的功率状态，而 Pangu-Weather 等格点天气预报\cite{bi2023pangu}以小时分辨率描述大尺度大气演化。时间插值提供中间时刻的取值，却不能恢复未解析的天气变化。局地流动、机组响应和运行条件也影响天气向功率的转换\cite{yan2022uncovering,yan2019uncertainty}。因此，给定的天气预报可以对应多条功率轨迹。
 
 轨迹分布可以通过 copula 耦合各时刻的边际预测来构造\cite{pinson2009scenarios}，也可以通过随机动力学模型演化生成情景\cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}。两种方法都能表示时间依赖。动力学方法还明确给出了初始条件，以及连续注入的随机创新影响后续状态的机制。本文采用这一形式，在功率变量本身中描述天气响应和不确定性。
 
-一项实证诊断为增加持续成分提供了动机。在吉林，预测残差的自相关先快速衰减，随后在 12--18 小时处保留较弱的长尾。在短滞后上拟合的单指数不能描述完整的衰减过程。这一观察提示，应在局部随机创新之外显式表示持续偏离，但不将两类成分归因于不同的物理原因。
+功率偏离的两个性质决定了模型的结构。第一，风电场出力相对天气所支持水平的偏离会持续并在数小时内逐渐回落，而不是逐小时独立地消失。风机功率曲线的 Langevin 模型把功率描述为在随机力作用下向风速决定的不动点弛豫\cite{gottschall2008improve,anahua2008markovian}；动态功率曲线引入慢变状态，是因为静态功率曲线会在较长时间内持续高估或低估出力\cite{iversen2017leveraging}。第二，预测误差在不同提前期之间相关\cite{pinson2009scenarios,moller2016probabilistic}，而由白噪声驱动的单一弛豫过程只有一个时间尺度的指数自相关\cite{anahua2008markovian}。当未解析过程并不远快于预测时长时，约化模型会出现记忆项和有色噪声项\cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}，慢变量也会把快变强迫累积成红噪声式的变化\cite{hasselmann1976stochastic}。图~\ref{fig:toy} 用一个合成示例说明这些性质。本文预测的残差也呈现相同的定性特征：自相关先快速衰减，随后保留较弱、缓慢衰减的长尾。这提示应在局部随机创新之外显式表示持续偏离，但不将两类成分归因于不同的物理原因。
 
 为此，本文将天气条件化的神经 SDE 与平滑、均值回复的功率水平偏移结合。SDE 从实测功率出发，在整个预测过程中传播随机创新；偏移项则增加围绕该动力学状态持续偏离的可能性。本文通过边际评分、校准、时间依赖和日均评分评价这两个成分。区分评价尺度十分必要：局部随机创新也会累积形成日尺度不确定性，因此快慢成分的作用并不需要彼此分离。
 
@@ -1046,7 +1175,7 @@ $F\,\dd H/\dd t$ 允许对编码天气变化的响应随功率状态及其历史
 
 \begin{table*}[!t]
 \centering
-\caption{指定的 2024 年奇数月评价（种子 0--4；先按风场平均，再按种子平均）。所有评分均对应最终预测集合：MAE 使用集合中位数，RMSE 使用集合均值。“+ copula”表示确定性骨干结合拟合的高斯 copula 残差模型。数值越低越好；粗体标记各列最低值。ACE 为 10 个名义水平下绝对覆盖偏差的平均值。}
+\caption{指定的 2024 年奇数月评价（种子 0--4；先按风场平均，再按种子平均）。所有评分均对应最终的 200 成员预测集合：MAE 使用集合中位数，RMSE 使用集合均值。“+ copula”表示确定性骨干结合拟合的高斯 copula 残差模型。“+ MC dropout”使用训练时含 dropout 的骨干进行随机前向计算。数值越低越好；粗体标记各列最低值。ACE 为 10 个名义水平下绝对覆盖偏差的平均值。}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -1062,8 +1191,10 @@ WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0630 & 0.0885 & 0.1
 GRU（15 分钟）+ copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\
 GRU（小时级）+ copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\
 Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\
-TCN + copula & 0.0615 & 0.0849 & \textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
+Transformer + MC dropout & 0.0771 & 0.0867 & \textbf{0.1217} & 0.693 & 0.389 & 0.0762 & 0.0857 & 0.1212 & 0.683 & 0.389\\
+TCN + copula & 0.0615 & 0.0849 & 0.1223 & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
 TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\
+TiDE + MC dropout & 0.0830 & 0.0858 & 0.1234 & 0.810 & 0.472 & 0.0843 & 0.0875 & 0.1238 & 0.818 & 0.489\\
 TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\
 N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\
 TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\
@@ -1077,7 +1208,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
-\caption{各基线相对本文模型在指定评价期的 CRPS 差异（正值表示本文模型更好）。柱为种子 0--4 与第二组种子的平均值（15 分钟/小时 GRU、TiDE、TFT、N-BEATSx、TimeXer、DLinear 和 DeepAR 仅使用种子 0--4）；误差线为种子与风场重抽样的 95\% 区间；点为各个种子。确定性骨干中的“+ 噪声”表示高斯 copula 残差构造。超过 15\% 的柱截断并标注数值。}
+\caption{所示基线相对本文模型在指定评价期的 CRPS 差异（正值表示本文模型更好）。柱为种子 0--4 与第二组种子的平均值（15 分钟/小时 GRU、TiDE、TFT、N-BEATSx、TimeXer、DLinear 和 DeepAR 仅使用种子 0--4）；误差线为种子与风场重抽样的 95\% 区间；点为各个种子。确定性骨干中的“+ 噪声”表示高斯 copula 残差构造。超过 15\% 的柱截断并标注数值。MC dropout 结果见表~\ref{tab:main}。}
 \label{fig:baselines}
 \end{figure*}
 
@@ -1123,18 +1254,22 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 
 概率基线还包括结合 copula 的异方差高斯头和非交叉分位数头、结合按功率水平分箱的高斯残差模型的天气驱动 ODE（WODE）、条件残差扩散模型，以及 DeepAR 式自回归模型。高斯和分位数基线与 SDE 共享天气及历史编码器，从而在共同表示下比较不同的概率模型。WODE 指本文实现的参考骨干。生成式基线采用针对本实验的受控实现。
 
+作为固定检查点的补充比较，Transformer 和 TiDE 在推断时保留训练中原有的 dropout（$p=0.1$）。每次随机前向同时产生全部 96 个预测步，200 次前向组成预测集合。权重、dropout 概率和样本掩码均保持不变，不叠加残差分布，也不做离散度校准。采样前，先将关闭 dropout 时的预测与已保存的确定性输出核对。这是对已有检查点的补充评价，不是新的超参数搜索。
+
 \subsection{评价指标}
-主表的全部指标均由最终预测集合计算。边际表现采用 fair ensemble CRPS、集合中位数的 MAE、集合均值的 RMSE、中心区间评分及覆盖率衡量\cite{gneiting2007strictly,ferro2014fair}。特别地，确定性骨干所在行的 MAE 和 RMSE 使用补充残差后的集合，而非原始点预测轨迹。轨迹表现采用能量分数（ES）、变差分数（VS，$p=0.5$）以及 24 小时平均功率的 CRPS 衡量\cite{gneiting2008assessing,scheuerer2015variogram}。在这一固定窗口内，日均功率与交付电量成正比。平均绝对覆盖偏差（ACE）汇总 10\% 至 95\% 的十个名义区间宽度。
+主表的全部指标均由最终预测集合计算。边际表现采用 fair ensemble CRPS、集合中位数的 MAE、集合均值的 RMSE、中心区间评分及覆盖率衡量\cite{gneiting2007strictly,ferro2014fair}。对于每个确定性骨干，MAE 和 RMSE 使用其对应的 copula 或 MC dropout 集合，而非原始点预测轨迹。轨迹表现采用能量分数（ES）、变差分数（VS，$p=0.5$）以及 24 小时平均功率的 CRPS 衡量\cite{gneiting2008assessing,scheuerer2015variogram}。在这一固定窗口内，日均功率与交付电量成正比。平均绝对覆盖偏差（ACE）汇总 10\% 至 95\% 的十个名义区间宽度。
 
 评分按风场和种子平均，相对差定义为 $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$：正数表示对照误差更大，分母为本文模型评分。合并的 95\% 自助法区间重抽样种子与风场，刻画给定评价日期下这两种变异来源，而非任意未来年份的不确定性。开发期与评价期合并的结果明确标注，用作描述性组件分析，而非仅测试期的确认。
 
 \subsection{主要结果}
-表~\ref{tab:main} 报告种子 0--4 在奇数月的评价。本文模型在两省均取得所列基线中最低的 CRPS 和 80\% 区间评分。其 CRPS 也低于结合拟合残差分布的确定性骨干，以及所实现的 WODE、残差扩散和 DeepAR 式模型。点指标的排序有所不同：吉林的 TCN 集合具有略低的 RMSE（0.1223 对 0.1224）。该表评价完整预测系统；下文的组件比较进一步检验差异的来源。
+表~\ref{tab:main} 报告种子 0--4 在奇数月的评价。本文模型在两省均取得所列基线中最低的 CRPS 和 80\% 区间评分。其 CRPS 也低于结合拟合残差分布的确定性骨干，以及所实现的 WODE、残差扩散和 DeepAR 式模型。点指标的排序有所不同：Transformer 加 MC dropout 在吉林的 RMSE 最低（0.1217，而 SDE 为 0.1224）。其相对 SDE 的 RMSE 差异为 $-0.56\%$，配对 95\% 区间为 $[-1.51,0.37]\%$，因此这一点估计尚不能确立明确优势。该表评价完整预测系统；下文的组件比较进一步检验差异的来源。
 
 高斯 copula 模型是 CRPS 上最强的对照。在 20 个训练种子下，其评价期 CRPS 在吉林高出 1.42\%，95\% 区间为 $[0.72,2.13]\%$；福建差异为 $0.36\%$ $[-0.58,1.28]\%$，排序尚不明确。对应的开发期差异为 1.87\% 和 2.09\%。图~\ref{fig:baselines} 和图~\ref{fig:seeds} 展示前两组种子中可用的比较；20 种子估计还包括第三组。
 
 
 
+
+MC dropout 说明点指标与概率评分需要分别评价。相对同骨干的 copula 残差版本，其 RMSE 降低 0.50--1.00\%，但 CRPS 增加 21.81--32.79\%。名义 80\% 区间在吉林/福建的实际覆盖率，Transformer 仅为 22.6/23.0\%，TiDE 仅为 9.2/8.1\%。这些固定 dropout 概率的集合存在严重的离散度不足。该结果针对本次没有显式观测噪声模型的实现，不能排除基于似然或经过独立校准的其他 dropout 方案。
 
 \subsection{校准}
 表~\ref{tab:cover} 和图~\ref{fig:coverage} 评价区间校准。本文模型在吉林和福建的 ACE 分别为 0.028 和 0.021，但最高名义覆盖水平仍存在覆盖不足。确定性骨干集合通常在中心区间覆盖偏高，而在更宽区间覆盖不足；例如吉林 Transformer 集合在 50\% 名义水平下覆盖约 62\% 的观测。残差扩散模型在所报告范围内均覆盖不足。福建中，本文模型的 80\% 覆盖率从开发期的 0.76 增至评价期的 0.79，表明校准会随评价时期变化。
@@ -1230,7 +1365,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \subsection{讨论与局限}
 结果支持将功率空间中的随机演化作为一种具有竞争力的条件轨迹预测方法。短时扩散同时改善边际和日均评分。显式慢偏移对时间依赖和日均不确定性提供较小的补充，而非普遍提升点预测精度。与最强 copula 基线的比较还依赖地点和时效：全时效差异在吉林得到明确支持，在福建则尚不明确；最大的优势出现在接近功率起报的时段。
 
-随机成分表示统计不确定性，而非已识别的物理来源。残差自相关诊断和与 ERA5 的比较均不能确立天气误差与运行误差的因果分解，单指数拟合不足也不能排除更丰富的非线性单扩散模型。利用已测试特征的回归，在样本外至多解释约 2\% 的剩余日均残差；这并不证明残差不可约。日均区间仍存在离散度不足，福建部分数据在额定功率附近的区间也过窄。ERA5 初值后报与事后质量筛选限制了将结果解释为在线业务表现。场站身份限制了模型在未见风场上的直接使用，而共享训练并不提供经过校准的跨风场联合分布。这些局限提示，后续应采用业务天气输入、更广泛的运行工况和空间联合情景开展评价。
+随机成分表示统计不确定性，而非已识别的物理来源。启发模型设计的残差诊断不能确立天气误差与运行误差的因果分解，单指数拟合不足也不能排除更丰富的非线性单扩散模型。利用已测试特征的回归，在样本外至多解释约 2\% 的剩余日均残差；这并不证明残差不可约。日均区间仍存在离散度不足，福建部分数据在额定功率附近的区间也过窄。ERA5 初值后报与事后质量筛选限制了将结果解释为在线业务表现。场站身份限制了模型在未见风场上的直接使用，而共享训练并不提供经过校准的跨风场联合分布。这些局限提示，后续应采用业务天气输入、更广泛的运行工况和空间联合情景开展评价。
 
 % =====================================================================================================
 \FloatBarrier
@@ -1240,6 +1375,31 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 
 \section*{致谢}
 \todo{基金与数据致谢。}
+
+\appendices
+\section{集合成员数的敏感性}
+这项事后检查固定模型权重和评价样本，对已保存的 200 成员集合进行子采样，涵盖 SDE、去除慢偏移的消融、高斯 copula，以及 Transformer、TCN 和 TiDE 的 copula 基线。对每个风场及训练种子，五次预先指定的随机排列生成嵌套的 50 和 100 成员子集，各模型采用相同的索引规则。评分对五个子集、风场和训练种子 0--4 求平均；200 成员结果使用完整集合。子集重复度量已保存集合内部的蒙特卡洛敏感性，并不代表新增训练种子。
+
+在两省六种模型中，将成员数从 200 减至 50，fair CRPS 的变化为 $-0.045$ 至 $+0.055\%$，但 MAE 增加 0.85--1.48\%，RMSE 增加 0.52--0.78\%；名义 80\% 覆盖率下降 1.54--2.45 个百分点。采用 100 成员时，MAE 相对 200 成员仍高 0.29--0.51\%，RMSE 仍高 0.17--0.25\%。fair CRPS 估计量校正其主要有限集合偏差，而样本均值、中位数和经验分位数仍对集合规模敏感。因此，主表所有模型继续统一采用 200 成员。这项检查不能确立其已收敛至无限集合；点指标仅相差零点几个百分点时，应特别谨慎。
+
+\begin{table}[!t]
+\centering
+\caption{指定奇数月上 SDE 对集合成员数的敏感性，种子 0--4。50/100 成员子集对五次抽样取平均。}
+\label{tab:ensemble_size}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llcccc}
+\toprule
+省份 & 成员数 & CRPS & MAE & RMSE & Cov.$_{80}$\\
+\midrule
+JL & 50 & 0.059168 & 0.083868 & 0.123356 & 0.785\\
+JL & 100 & 0.059136 & 0.083192 & 0.122707 & 0.799\\
+JL & 200 & 0.059135 & 0.082870 & 0.122398 & 0.806\\
+FJ & 50 & 0.059032 & 0.083988 & 0.121193 & 0.765\\
+FJ & 100 & 0.059020 & 0.083410 & 0.120647 & 0.779\\
+FJ & 200 & 0.059007 & 0.083106 & 0.120366 & 0.786\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

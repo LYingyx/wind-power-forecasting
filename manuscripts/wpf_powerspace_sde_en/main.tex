@@ -41,13 +41,21 @@ probabilistic wind power forecasting, neural stochastic differential equations, 
 
 % =====================================================================================================
 \section{Introduction}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_toy.pdf}
+\caption{Synthetic illustration (no observed data). (a) An hourly weather forecast is compatible with several 15-min power trajectories that differ in intra-hour variability, ramp timing and sustained level. (b) A deviation from the weather-supported power that relaxes over hours, compared with independent hourly noise of similar size. (c) Autocorrelation of an error composed of a fast and a slow component, and the single exponential fitted at a 1-h lag; one time scale matches short lags but misses the slowly decaying tail (shaded).}
+\label{fig:toy}
+\end{figure*}
+
 Day-ahead wind power decisions depend on the duration as well as the magnitude of forecast errors. Two forecasts can have identical marginal distributions at every quarter-hour yet imply different probabilities of a sustained generation shortfall. Such differences matter for reserve allocation, storage scheduling and energy delivery. A useful forecast must therefore describe the joint distribution of the power trajectory, including the persistence of deviations across time \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.
 
 The available inputs provide complementary but incomplete information about this trajectory. Recent measurements describe the farm's current power state, whereas gridded weather forecasts, such as Pangu-Weather \cite{bi2023pangu}, describe large-scale atmospheric evolution at hourly resolution. Temporal interpolation supplies intermediate values but cannot recover unresolved weather variability. Local flow, turbine response and operating conditions also affect the conversion from weather to power \cite{yan2022uncovering,yan2019uncertainty}. A given weather forecast is consequently compatible with multiple power trajectories.
 
 Trajectory distributions can be constructed by coupling marginal forecasts with a copula \cite{pinson2009scenarios}, or by evolving scenarios through a stochastic dynamical model \cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both approaches represent temporal dependence. The dynamical approach additionally provides an explicit initial condition and a mechanism through which successive innovations influence later states. We use this formulation to describe weather response and uncertainty in the power variable itself.
 
-An empirical diagnostic motivates an additional persistent component. In Jilin, forecast residuals exhibit a rapid initial decay of autocorrelation followed by a weaker tail at 12--18~h. A single exponential fitted at short lags does not describe the full decay. This observation suggests that sustained deviations deserve explicit representation alongside local innovations, without assigning the two components to distinct physical causes.
+Two properties of power deviations motivate the structure of the model. First, deviations of the farm output from the level supported by the weather persist and relax over hours rather than vanishing from one hour to the next. Langevin power-curve models describe the power as relaxing towards a wind-dependent fixed point under a random force \cite{gottschall2008improve,anahua2008markovian}, and dynamic power curves add a slowly varying state because a static curve over- or under-estimates the power for extended periods \cite{iversen2017leveraging}. Second, forecast errors are correlated across lead times \cite{pinson2009scenarios,moller2016probabilistic}, whereas a single relaxation process driven by white noise has an exponential autocorrelation with one time scale \cite{anahua2008markovian}. When the unresolved processes are not much faster than the forecast horizon, reduced models acquire memory and colored-noise terms \cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}, and slow variables integrate fast forcing into red-noise variability \cite{hasselmann1976stochastic}. Fig.~\ref{fig:toy} illustrates these properties with a synthetic example. The residuals of our forecasts show the same qualitative pattern: a rapid initial decay of autocorrelation followed by a weaker, slowly decaying tail. This suggests representing sustained deviations explicitly alongside local innovations, without assigning the two components to distinct physical causes.
 
 We therefore combine a weather-conditioned neural SDE with a smooth, mean-reverting power-level offset. The SDE starts from measured power and propagates stochastic innovations throughout the forecast. The offset adds the possibility of sustained deviations around this dynamical state. We evaluate the components using marginal scores, calibration, temporal dependence and daily-mean scores. This distinction between evaluation scales is essential: local innovations also accumulate into daily uncertainty, so fast and slow components need not have separate effects.
 
@@ -119,7 +127,7 @@ We use projected Euler--Maruyama integration with a 5-min step, clipping the int
 
 \begin{table*}[!t]
 \centering
-\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
+\caption{Evaluation on the designated 2024 odd months (seeds 0--4; mean over seeds of farm averages). All scores refer to the final 200-member predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. ``+ MC dropout'' uses stochastic forward passes of a backbone trained with dropout. Lower is better; bold identifies the lowest value in each column. ACE averages absolute coverage errors at 10 nominal levels.}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -135,8 +143,10 @@ Deterministic CDE + copula & 0.0622 & 0.0855 & 0.1244 & 0.411 & 0.079 & 0.0627 &
 GRU (15 min) + copula & 0.0615 & 0.0847 & 0.1232 & 0.405 & 0.083 & 0.0632 & 0.0868 & 0.1231 & 0.418 & 0.060\\
 GRU (hourly) + copula & 0.0615 & 0.0846 & 0.1234 & 0.406 & 0.086 & 0.0640 & 0.0879 & 0.1244 & 0.423 & 0.057\\
 Transformer + copula & 0.0618 & 0.0854 & 0.1229 & 0.406 & 0.078 & 0.0625 & 0.0854 & 0.1221 & 0.417 & 0.061\\
-TCN + copula & 0.0615 & 0.0849 & \textbf{0.1223} & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
+Transformer + MC dropout & 0.0771 & 0.0867 & \textbf{0.1217} & 0.693 & 0.389 & 0.0762 & 0.0857 & 0.1212 & 0.683 & 0.389\\
+TCN + copula & 0.0615 & 0.0849 & 0.1223 & 0.404 & 0.076 & 0.0630 & 0.0867 & 0.1223 & 0.417 & 0.052\\
 TiDE + copula & 0.0625 & 0.0863 & 0.1246 & -- & -- & 0.0638 & 0.0877 & 0.1244 & -- & --\\
+TiDE + MC dropout & 0.0830 & 0.0858 & 0.1234 & 0.810 & 0.472 & 0.0843 & 0.0875 & 0.1238 & 0.818 & 0.489\\
 TFT + copula & 0.0623 & 0.0860 & 0.1242 & -- & -- & 0.0645 & 0.0882 & 0.1255 & -- & --\\
 N-BEATSx + copula & 0.0645 & 0.0891 & 0.1278 & -- & -- & 0.0656 & 0.0901 & 0.1275 & -- & --\\
 TimeXer + copula & 0.0762 & 0.1061 & 0.1500 & -- & -- & 0.0893 & 0.1230 & 0.1746 & -- & --\\
@@ -150,7 +160,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
-\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled.}
+\caption{CRPS of the plotted baselines relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian--copula construction. Bars beyond 15\% are truncated and labeled. MC-dropout results are reported in Table~\ref{tab:main}.}
 \label{fig:baselines}
 \end{figure*}
 
@@ -196,18 +206,22 @@ All baselines receive the same observed inputs. Deterministic CDE, GRU and gener
 
 The probabilistic baselines also include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual model, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The Gaussian and quantile baselines share the weather/history encoder with the SDE, providing comparisons of alternative probability models under a common representation. WODE denotes the implemented reference backbone. The generative baselines use controlled implementations for this experiment.
 
+As an additional fixed-checkpoint comparison, Transformer and TiDE are evaluated with their native training dropout retained at inference ($p=0.1$). Each stochastic forward pass produces all 96 forecast steps; 200 passes form the ensemble. The weights, dropout rates and sample masks are unchanged, with no added residual distribution or spread calibration. Before sampling, predictions with dropout disabled are checked against the stored deterministic outputs. This is an additional evaluation of the existing checkpoints, not a new hyperparameter search.
+
 \subsection{Metrics}
-All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. In particular, the deterministic-backbone rows use their residual-augmented ensembles rather than the original point trajectories for MAE and RMSE. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+All main-table metrics are computed from the final predictive ensembles. Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. For each deterministic backbone, MAE and RMSE use its specified copula or MC-dropout ensemble, rather than the original point trajectory. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
 
 Scores are averaged over farms and seeds. We report $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.
 
 \subsection{Main results}
-Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: the TCN ensemble has a slightly lower RMSE in Jilin (0.1223 versus 0.1224). The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
+Table~\ref{tab:main} reports the odd-month evaluation for seeds 0--4. The proposed model has the lowest CRPS and 80\% interval score among the listed baselines in both provinces. Its CRPS is also lower than those of the deterministic backbones with fitted residual distributions and the implemented WODE, residual diffusion and DeepAR-style models. The point-metric ranking differs: Transformer with MC dropout has the lowest RMSE in Jilin (0.1217 versus 0.1224 for the SDE). Its relative RMSE difference from the SDE is $-0.56\%$ with a paired 95\% interval of $[-1.51,0.37]\%$, so this point estimate does not establish a resolved advantage. The table evaluates complete forecasting systems; the component comparisons below examine the sources of their differences.
 
 The Gaussian--copula model is the strongest CRPS comparator. Across 20 training seeds, its CRPS on the evaluation period is 1.42\% higher in Jilin, with a 95\% interval of $[0.72,2.13]\%$. In Fujian the difference is $0.36\%$ $[-0.58,1.28]\%$, leaving the ranking unresolved. The corresponding development-period differences are 1.87\% and 2.09\%. Figs.~\ref{fig:baselines} and \ref{fig:seeds} show the comparisons available for the first two seed sets; the 20-seed estimates additionally include the third set.
 
 
 
+
+MC dropout illustrates why point and probabilistic scores need separate assessment. Relative to the same backbones with copula residuals, its RMSE decreases by 0.50--1.00\%, but CRPS increases by 21.81--32.79\%. The nominal 80\% intervals cover only 22.6/23.0\% of observations for Transformer in Jilin/Fujian and 9.2/8.1\% for TiDE. These fixed-rate dropout ensembles are severely under-dispersed. This result concerns the evaluated construction, which contains no explicit observation-noise model; it does not rule out likelihood-based or separately calibrated dropout alternatives.
 
 \subsection{Calibration}
 Table~\ref{tab:cover} and Fig.~\ref{fig:coverage} assess interval calibration. The proposed model has ACE values of 0.028 in Jilin and 0.021 in Fujian, although the highest nominal coverage levels remain under-covered. The deterministic-backbone ensembles tend to over-cover central intervals and under-cover wider intervals; for example, the Jilin Transformer ensemble covers about 62\% of observations at the 50\% nominal level. The residual diffusion model under-covers throughout the reported range. In Fujian, the proposed model's 80\% coverage increases from 0.76 in development to 0.79 in evaluation, indicating variation in calibration between periods.
@@ -303,7 +317,7 @@ Slow offset & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
 \subsection{Discussion and limitations}
 The results support stochastic evolution in power space as a competitive approach to conditional trajectory forecasting. Short-time diffusion contributes to both marginal and daily-mean scores. The explicit slow offset provides a smaller supplement to temporal dependence and daily-mean uncertainty, rather than a general improvement in point accuracy. The strongest copula comparison also depends on location and lead time: its full-horizon difference is resolved in Jilin but not Fujian, and the largest advantages occur near the forecast origin.
 
-The stochastic components represent statistical uncertainty rather than identified physical sources. Neither the residual autocorrelation diagnostic nor the comparisons with ERA5 establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
+The stochastic components represent statistical uncertainty rather than identified physical sources. The residual diagnostics that motivate the model do not establish a causal decomposition of weather and operational errors, and a single-exponential mismatch does not exclude richer nonlinear single-diffusion models. Regressions explain at most about 2\% of the remaining daily-mean residual out of sample using the tested features; this is not evidence of irreducibility. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. ERA5-initialized hindcasts and retrospective quality filtering limit interpretation as live operational performance. Farm identities restrict direct use at unseen farms, and shared training does not provide a calibrated joint distribution across farms. These limitations motivate future evaluation with operational weather inputs, broader operating conditions and joint spatial scenarios.
 
 % =====================================================================================================
 \FloatBarrier
@@ -313,6 +327,31 @@ We presented a weather-driven neural SDE for 24-h wind power trajectory forecast
 
 \section*{Acknowledgment}
 \todo{Funding and data acknowledgment.}
+
+\appendices
+\section{Sensitivity to Ensemble Size}
+This post-hoc check keeps the model weights and evaluation samples fixed. We subsample the saved 200-member ensembles for the SDE, its no-slow-offset ablation, Gaussian--copula, and the Transformer, TCN and TiDE copula baselines. For each farm and training seed, five prespecified random permutations provide nested 50- and 100-member subsets, with the same index rule across models. Scores are averaged over the five subsets, farms and training seeds 0--4; the 200-member result uses the full ensemble. These subset repetitions measure Monte Carlo sensitivity within the saved ensemble and are not additional training seeds.
+
+Across the two provinces and six models, reducing 200 members to 50 changes fair CRPS by $-0.045$ to $+0.055\%$, while MAE increases by 0.85--1.48\% and RMSE by 0.52--0.78\%. Nominal 80\% coverage decreases by 1.54--2.45 percentage points. At 100 members, MAE remains 0.29--0.51\% higher and RMSE 0.17--0.25\% higher than at 200. The fair CRPS estimator corrects its leading finite-ensemble bias, whereas sample means, medians and empirical quantiles remain sensitive to ensemble size. We therefore retain 200 members for all main-table models. This check does not establish convergence to an infinite ensemble; differences of only a few tenths of a percent in point scores require particular care.
+
+\begin{table}[!t]
+\centering
+\caption{SDE sensitivity to ensemble size on the designated odd months, seeds 0--4. Subsets at 50/100 members are averaged over five draws.}
+\label{tab:ensemble_size}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llcccc}
+\toprule
+Province & Members & CRPS & MAE & RMSE & Cov.$_{80}$\\
+\midrule
+JL & 50 & 0.059168 & 0.083868 & 0.123356 & 0.785\\
+JL & 100 & 0.059136 & 0.083192 & 0.122707 & 0.799\\
+JL & 200 & 0.059135 & 0.082870 & 0.122398 & 0.806\\
+FJ & 50 & 0.059032 & 0.083988 & 0.121193 & 0.765\\
+FJ & 100 & 0.059020 & 0.083410 & 0.120647 & 0.779\\
+FJ & 200 & 0.059007 & 0.083106 & 0.120366 & 0.786\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
