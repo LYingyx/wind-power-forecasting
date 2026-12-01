@@ -36,9 +36,10 @@ def station_weather():
         R = np.broadcast_to(sr, (F.shape[0], len(sr))); C = np.broadcast_to(sc, R.shape)
         return bilinear(F, R, C)[0]
     hrs = np.flatnonzero(ok)
-    e = np.asarray(era[eidx[hrs]])
     for name in ['u10', 'v10', 'u1000', 'v1000', 'u925', 'v925', 't2m', 't925', 'msl', 'q925']:
-        x = np.full((n, len(sr)), np.nan, np.float32); x[hrs] = samp(e[:, CI[name]]); out['E_' + name] = x
+        x = np.full((n, len(sr)), np.nan, np.float32)
+        if era is not None and len(hrs): x[hrs] = samp(np.asarray(era[eidx[hrs]])[:, CI[name]])
+        out['E_' + name] = x
     for k, name in enumerate(['u100', 'v100']):
         out['E_' + name] = samp(np.asarray(w100[:, k]))
     # Pangu operational: valid hour v uses issue floor((v-15h)/24h)*24h, lead 15..38

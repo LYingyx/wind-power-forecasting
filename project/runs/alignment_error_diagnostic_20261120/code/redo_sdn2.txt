@@ -1,0 +1,40 @@
+swode_joint.py J53 J_SW_cdea 1413330150 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1413330150 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1413330150 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1413330150 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 1500712865 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1500712865 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1500712865 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1500712865 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 1619356827 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1619356827 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1619356827 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1619356827 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 764270274 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 764270274 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 764270274 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 764270274 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 1557696571 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=4 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1557696571 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=4 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1557696571 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=4 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1557696571 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=4 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 1516448081 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=5 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1516448081 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=5 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1516448081 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=5 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1516448081 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=5 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 1050366149 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1050366149 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 1050366149 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 1050366149 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=0 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 209650720 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 209650720 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 209650720 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 209650720 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=1 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 867708627 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 867708627 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 867708627 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 867708627 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=2 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea 404949457 _SDJLnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea_car_nb 404949457 _SDJLnb JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 PROTO_OUT=/home/liying/wind_proto/output_odd
+swode_joint.py J53 J_SW_cdea 404949457 _SDFJnoU JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd
+swode_joint.py J53 J_SW_cdea_car_nb 404949457 _SDFJnb JESI=1 JNT=1 RSEED=1 HOLDOFF=3 ODDTEST=1 TRAINTEST=1 NENS=200 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_odd

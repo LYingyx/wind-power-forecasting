@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-16T17:14:54.228981+08:00",
+  "processes": [
+    {
+      "host": "v1006001",
+      "process": "scheduler",
+      "pid": 900850
+    },
+    {
+      "host": "local4090",
+      "process": "scheduler",
+      "pid": 587552
+    },
+    {
+      "host": "local4090",
+      "process": "coordinator",
+      "pid": 587553
+    }
+  ]
+}

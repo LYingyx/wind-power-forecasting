@@ -1,0 +1,26 @@
+{
+  "id": "TF_E2L_r46",
+  "stage": "stage1",
+  "group": "TF_E2L",
+  "representation": "TF_E2L",
+  "family": "TF",
+  "input": "R3",
+  "condition": "neutral",
+  "weather_variant": "E2L",
+  "seed": 46,
+  "config_from": "TF_R3",
+  "epochs": 80,
+  "patience": 10,
+  "mse_weight": 0.0,
+  "dependencies": [
+    "assets/selected/TF_R3.json"
+  ],
+  "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036",
+  "config": {
+    "width": 64,
+    "lr": 0.0002,
+    "dropout": 0.05,
+    "weight_decay": 0.0001
+  },
+  "selection_sha256": "6f53a1943fc428270732028543f96fa01fd08c7b1e4cf5c25a833ad68a2f42b4"
+}

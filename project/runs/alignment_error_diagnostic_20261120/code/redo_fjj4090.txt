@@ -1,0 +1,10 @@
+swode_joint.py J53 J_SW_cdea_car_cs 271164688 _JRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=0
+swode_joint.py J53 J_SW_cdea_car_cs 271164688 _FRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=0 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_SW_cdea_car_cs 271164688 _FDRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=0 FJDROP=6,32,35,36 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output_drop4
+swode_joint.py J53 J_SW_cdea_car_cs 621370680 _JRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=1
+swode_joint.py J53 J_SW_cdea_car_cs 621370680 _FRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_SW_cdea_car_cs 621370680 _FDRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=1 FJDROP=6,32,35,36 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output_drop4
+swode_joint.py J53 J_SW_cdea_car_cs 1581198921 _JRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=2
+swode_joint.py J53 J_SW_cdea_car_cs 1581198921 _FDRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=2 FJDROP=6,32,35,36 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output_drop4
+swode_joint.py J53 J_SW_cdea_car_cs 1842263487 _JRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=4
+swode_joint.py J53 J_SW_cdea_car_cs 1772121561 _JRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=5

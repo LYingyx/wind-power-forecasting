@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-11-17T01:02:19.002150+08:00",
+  "completed": 40,
+  "gates": {
+    "timestamp": "2026-11-17T01:02:18.826721+08:00",
+    "complete_groups": [
+      "ADD-noS",
+      "ADD-wrongS",
+      "B-additive",
+      "H-FULL",
+      "H-SUMMARY",
+      "H-noS",
+      "H-wrongS",
+      "R0",
+      "TF-ADD",
+      "TF-H-FULL",
+      "TF_E2L",
+      "TF_R3"
+    ],
+    "finished": true,
+    "history_attribution": false,
+    "history_main": false,
+    "additive_state_attribution": false,
+    "additive_vs_R0": true,
+    "history_transfer": false,
+    "additive_transfer": false,
+    "pure_timing_or_physical_weather_recovery_claim": false
+  }
+}

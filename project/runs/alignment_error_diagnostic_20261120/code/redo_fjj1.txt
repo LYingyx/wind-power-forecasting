@@ -1,0 +1,5 @@
+swode_joint.py J53 J_SW_cdea_car_cs 1581198921 _FRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_cs 1842263487 _FRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=4 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_cs 1842263487 _FDRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=4 FJDROP=6,32,35,36 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_drop4
+swode_joint.py J53 J_SW_cdea_car_cs 1772121561 _FRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_cs 1772121561 _FDRccs JESI=1 JNT=1 RSEED=1 HOLDOFF=5 FJDROP=6,32,35,36 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj_drop4

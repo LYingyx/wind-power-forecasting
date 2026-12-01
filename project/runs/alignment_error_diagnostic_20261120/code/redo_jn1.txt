@@ -1,0 +1,5 @@
+swode_joint.py J53 J_SW_cdeaU_Fnu 0 _JNFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_Fnu 2 _JNFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_Fnu 4 _JNFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeU_Fnu 1 _JNcFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeU_Fnu 3 _JNcFnu JESI=1 JNT=1

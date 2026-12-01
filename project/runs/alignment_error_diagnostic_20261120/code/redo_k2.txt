@@ -1,0 +1,198 @@
+usde.py 6 U_ref 1 _U_ref
+usde.py 10 U_ref 1 _U_ref
+usde.py 12 U_ref 1 _U_ref
+usde.py 22 U_ref 1 _U_ref
+usde.py 27 U_ref 1 _U_ref
+usde.py 46 U_ref 1 _U_ref
+usde.py 4 U_ref 2 _U_ref
+usde.py 8 U_ref 2 _U_ref
+usde.py 11 U_ref 2 _U_ref
+usde.py 17 U_ref 2 _U_ref
+usde.py 22 U_ref 2 _U_ref
+usde.py 27 U_ref 2 _U_ref
+usde.py 46 U_ref 2 _U_ref
+swode2.py 0 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 0 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 0 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 0 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 0 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 0 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 0 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 0 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 0 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 3 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 3 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 3 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 3 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 3 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 3 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 3 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 3 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 3 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 6 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 6 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 6 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 6 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 6 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 6 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 6 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 6 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 6 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 10 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 10 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 10 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 10 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 10 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 10 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 10 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 10 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 10 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 12 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 12 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 12 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 12 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 12 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 12 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 12 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 12 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 12 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 15 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 15 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 15 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 15 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 15 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 15 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 15 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 15 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 15 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 19 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 19 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 19 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 19 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 19 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 19 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 19 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 19 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 19 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 26 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 26 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 26 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 26 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 26 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 26 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 26 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 26 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 26 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+swode2.py 37 WODE_det,WODE_cop,SW 0 _PN0 DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 37 WODE_det_AzHt,WODE_cop_AzHt,SW_AzHt 0 _PNzHt DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 37 WODE_det_AzH,WODE_cop_AzH 0 _PNzH DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 37 WODE_det_Az,WODE_cop_Az 0 _PNz DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 37 WODE_det_Alin,WODE_cop_Alin 0 _PNlin DIAG=1 NOTIME=1 STAGE1=pw
+swode2.py 37 WODE_cop,WODE_det 0 _P0 DIAG=1 STAGE1=pw
+swode2.py 37 WODE_cop_AzHt,WODE_det_AzHt 0 _PzHt DIAG=1 STAGE1=pw
+swode2.py 37 WODE_det,WODE_cop 0 _N0 DIAG=1 NOTIME=1
+swode2.py 37 WODE_det_AzHt,WODE_cop_AzHt 0 _NzHt DIAG=1 NOTIME=1
+usde.py 6 U_scr 1 _U_scr stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_scr 1 _U_scr stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_scr 1 _U_scr stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_scr 1 _U_scr stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_scr 1 _U_scr stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_scr 1 _U_scr stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_scr 2 _U_scr stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_scr 2 _U_scr stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_scr 2 _U_scr stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_scr 2 _U_scr stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_scr 2 _U_scr stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_scr 2 _U_scr stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_scr 2 _U_scr stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 HET 1 _HET stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 HET 1 _HET stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 HET 1 _HET stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 HET 1 _HET stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 HET 1 _HET stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 HET 1 _HET stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 HET 2 _HET stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 HET 2 _HET stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 HET 2 _HET stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 HET 2 _HET stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 HET 2 _HET stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 HET 2 _HET stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 HET 2 _HET stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_W1 1 _U_W1 stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_W1 1 _U_W1 stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_W1 1 _U_W1 stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_W1 1 _U_W1 stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_W1 1 _U_W1 stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_W1 1 _U_W1 stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_W1 2 _U_W1 stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_W1 2 _U_W1 stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_W1 2 _U_W1 stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_W1 2 _U_W1 stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_W1 2 _U_W1 stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_W1 2 _U_W1 stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_W1 2 _U_W1 stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_AC 1 _U_AC stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_AC 1 _U_AC stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_AC 1 _U_AC stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_AC 1 _U_AC stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_AC 1 _U_AC stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_AC 1 _U_AC stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_AC 2 _U_AC stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_AC 2 _U_AC stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_AC 2 _U_AC stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_AC 2 _U_AC stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_AC 2 _U_AC stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_AC 2 _U_AC stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_AC 2 _U_AC stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_dz32 1 _U_dz32 stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_dz32 1 _U_dz32 stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_dz32 1 _U_dz32 stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_dz32 1 _U_dz32 stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_dz32 1 _U_dz32 stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_dz32 1 _U_dz32 stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_dz32 2 _U_dz32 stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_dz32 2 _U_dz32 stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_dz32 2 _U_dz32 stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_dz32 2 _U_dz32 stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_dz32 2 _U_dz32 stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_dz32 2 _U_dz32 stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_dz32 2 _U_dz32 stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_lam0.1 1 _U_lam0.1 stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_lam0.1 1 _U_lam0.1 stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_lam0.1 1 _U_lam0.1 stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_lam0.1 1 _U_lam0.1 stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_lam0.1 1 _U_lam0.1 stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_lam0.1 1 _U_lam0.1 stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_lam0.1 2 _U_lam0.1 stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_lam0.1 2 _U_lam0.1 stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_lam0.1 2 _U_lam0.1 stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_lam0.1 2 _U_lam0.1 stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_lam0.1 2 _U_lam0.1 stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_lam0.1 2 _U_lam0.1 stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_lam0.1 2 _U_lam0.1 stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_lam0 1 _U_lam0 stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_lam0 1 _U_lam0 stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_lam0 1 _U_lam0 stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_lam0 1 _U_lam0 stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_lam0 1 _U_lam0 stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_lam0 1 _U_lam0 stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_lam0 2 _U_lam0 stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_lam0 2 _U_lam0 stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_lam0 2 _U_lam0 stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_lam0 2 _U_lam0 stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_lam0 2 _U_lam0 stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_lam0 2 _U_lam0 stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_lam0 2 _U_lam0 stage1_f46_learned_AzHt_roll_s2.pt
+usde.py 6 U_h128 1 _U_h128 stage1_f6_learned_AzHt_roll_s1.pt
+usde.py 10 U_h128 1 _U_h128 stage1_f10_learned_AzHt_roll_s1.pt
+usde.py 12 U_h128 1 _U_h128 stage1_f12_learned_AzHt_roll_s1.pt
+usde.py 22 U_h128 1 _U_h128 stage1_f22_learned_AzHt_roll_s1.pt
+usde.py 27 U_h128 1 _U_h128 stage1_f27_learned_AzHt_roll_s1.pt
+usde.py 46 U_h128 1 _U_h128 stage1_f46_learned_AzHt_roll_s1.pt
+usde.py 4 U_h128 2 _U_h128 stage1_f4_learned_AzHt_roll_s2.pt
+usde.py 8 U_h128 2 _U_h128 stage1_f8_learned_AzHt_roll_s2.pt
+usde.py 11 U_h128 2 _U_h128 stage1_f11_learned_AzHt_roll_s2.pt
+usde.py 17 U_h128 2 _U_h128 stage1_f17_learned_AzHt_roll_s2.pt
+usde.py 22 U_h128 2 _U_h128 stage1_f22_learned_AzHt_roll_s2.pt
+usde.py 27 U_h128 2 _U_h128 stage1_f27_learned_AzHt_roll_s2.pt
+usde.py 46 U_h128 2 _U_h128 stage1_f46_learned_AzHt_roll_s2.pt

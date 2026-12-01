@@ -1,0 +1,6 @@
+swode_joint.py J53 J_SW_cdeaU_car 0 _JNcarU JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car 1 _FNcar JESI=1 JNT=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_SW_cdea_car 2 _JNcar JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_car 2 _FNcarU JESI=1 JNT=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_SW_cdeaU_car 3 _JNcarU JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car 4 _FNcar JESI=1 JNT=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output

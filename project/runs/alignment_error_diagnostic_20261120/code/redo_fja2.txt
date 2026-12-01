@@ -1,0 +1,33 @@
+swode_joint.py J53 J_SW_cdeaU_nb 0 _FNnb JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_spl 0 _FNspl JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_DARc 0 _FEB3 JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_GRUH 0 _FNgh JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODEa 0 _FNwa JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TiDE 0 _FNtsTiDE JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU 1 _FNU JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeU 1 _FNcU JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_sgU 1 _FNsg JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 1 _FEA JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_GRUlin 1 _FNgl JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_Transformer 1 _FNtsTr JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_NBEATSx 1 _FNtsNB JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdea 2 _FN JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_aU 2 _FNaU JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_HET,J_QR 2 _FEB1 JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_CDEdet 2 _FNcd JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODEd 2 _FNwd JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TCN 2 _FNtsTCN JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TFT 2 _FNtsTFT JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_nb 3 _FNnb JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_spl 3 _FNspl JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_DARc 3 _FEB3 JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_GRUH 3 _FNgh JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODEa 3 _FNwa JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TiDE 3 _FNtsTiDE JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU 4 _FNU JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeU 4 _FNcU JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_sgU 4 _FNsg JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 4 _FEA JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_GRUlin 4 _FNgl JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_Transformer 4 _FNtsTr JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_NBEATSx 4 _FNtsNB JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1

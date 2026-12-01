@@ -1,3 +1,5 @@
+> 2026-12-01 更新：以下为历史阅读包。当前 SDE 论文请先读 [最新入口](../GEMINI_READING_INDEX_20261201_CN.md) 和 [新论文全文包](../gemini_20261201/01_paper_and_evidence.txt)。
+
 # Gemini 纯文本读取备用入口
 
 **2026-11-21 最新入口：[完整阅读目录](../GEMINI_READING_INDEX_20261121_CN.md)。** 建议先读四份：

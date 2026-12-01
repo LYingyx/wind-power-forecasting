@@ -1,0 +1,1 @@
+for n in 1 2; do timeout 60 ssh -n v100600$n "cd ~/wind_proto/code && (setsid nohup ~/anaconda3/envs/chronos/bin/python gpu_queue.py sdn$n > ~/wind_proto/output/queue_sdn$n.log 2>&1 < /dev/null &) ; exit 0"; done

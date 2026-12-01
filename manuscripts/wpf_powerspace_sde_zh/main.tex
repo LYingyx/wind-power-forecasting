@@ -1,0 +1,300 @@
+% 中文初稿，2026-12-01。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
+% 编译：XeLaTeX（latexmk 会按 latexmkrc 自动使用 xelatex；Overleaf 中把编译器设为 XeLaTeX）
+%   xelatex main; bibtex main; xelatex main; xelatex main
+% 数字来源：project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md 第 25–28 节
+%   （主表为 2024 年奇数月独立测试、种子 0–4；合并种子的分析见 28.4–28.6 节）。
+% 标 "% TODO" 或 \todo{} 的地方需要作者补充。
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[UTF8,scheme=plain]{ctex}
+\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}  % Times-like Latin font under XeLaTeX (IEEEtran default ptm is pdfLaTeX-only)
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+% float placement: allow more and larger floats per page so that figures stay in the body
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{4}
+\newcommand{\todo}[1]{\textcolor{red}{[待补：#1]}}
+\newcommand{\dd}{\mathrm{d}}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\IEEEkeywordsname}{关键词}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+
+\begin{document}
+
+\title{功率空间中天气驱动的神经随机微分方程：\\日前风电功率轨迹概率预测}
+
+\author{\IEEEauthorblockN{\todo{作者}}
+\IEEEauthorblockA{\todo{单位}\\
+\todo{邮箱}}}
+
+\maketitle
+
+\begin{abstract}
+日前调度需要 15 分钟分辨率的风电功率轨迹概率预报，而可用的天气预报只有小时级、格点尺度的信息，无法完整刻画驱动功率变化的过程。本文把风电场的归一化功率建模为观测功率空间中的神经随机微分方程（SDE），由 Pangu-Weather 小时级预报构造的连续天气路径驱动。确定性部分由两项组成：响应天气路径变化的天气驱动项，以及描述功率状态自身演化的自主演化项；轨迹从实测功率出发。随机部分由状态依赖的短时扩散和平稳的慢偏移（二阶连续自回归过程）组成。模型只用训练期数据训练，不做后处理校准，按省份对全部风电场联合训练。在吉林和福建两个省（分别评估 18 和 37 个风电场）上，全部设计决定都在 2024 年偶数月上做出，结构冻结后在 2024 年奇数月独立测试一次。在独立测试中，本文模型的连续分级概率评分（CRPS）比"确定性主干 + 残差噪声"（CDE、Transformer、TCN、GRU、TiDE、TFT）低 4\%–9\%，比分位数回归 + copula 低 1.0\%–3.7\%，比 WODE + copula、残差扩散模型和 DeepAR 低 3.5\%–38\%；80\% 区间评分优于全部基线，10\%–95\% 各宽度区间的校准最好或接近最好。合并 20 个训练种子后，在 4 个"省份 × 测试期"情形中的 3 个上比高斯 + copula 低 1.4\%–2.1\%。去掉短时扩散后，CRPS 在全部情形中变差 1.1\%–2.7\%；慢偏移使全部指标一致改善，其中时间相关结构和日均功率 CRPS 的改善显著。
+\end{abstract}
+
+\begin{IEEEkeywords}
+风电功率概率预测，神经随机微分方程，日前预测，轨迹预测，气象预报大模型
+\end{IEEEkeywords}
+
+% =====================================================================================================
+\section{引言}
+
+日前调度、备用配置和电力市场报价都依赖对次日风电出力的预测。这些决策跨越多个时段，需要的不只是每个时刻的预测区间，还需要整条功率\emph{轨迹}的联合分布，即不同时刻的预测误差如何相互关联\cite{moller2016probabilistic,iversen2017leveraging,pinson2009scenarios}。日前预测的信息来自两方面：起报时刻的实测功率，以及对次日天气的预报。以 Pangu-Weather 为代表的气象预报大模型在中期预报精度上已达到甚至超过业务数值预报\cite{bi2023pangu}。但无论来自哪类模型，天气预报给出的都是格距数十公里、逐小时的格点场，而预测目标是单个风电场的 15 分钟功率。
+
+在给定天气预报的条件下，功率仍有大量无法解释的变化。其来源包括格点和小时尺度以下的天气变化——把逐小时的瞬时场插值到 15 分钟，无法表示小时内的波动和爬坡的起止时刻\cite{yan2022uncovering}——以及风到功率的转换过程，它受空气密度、湍流、风切变、控制设定点、限电、偏航失准和可用率的影响\cite{yan2019uncertainty,yan2022uncovering}。只观测场站功率时，这些来源在统计上无法区分\cite{iversen2017leveraging}。在吉林数据上，格点尺度的天气预报误差（Pangu-Weather 与 ERA5\cite{hersbach2020era5} 之差）只解释约 30\% 的功率误差方差，且约 6 小时后基本不再相关；其余格点以下的部分在 12–24 小时上仍保持相关。因此，日前预测中持续的偏差主要不是格点天气误差造成的，更合理的做法是在功率空间中、按时间尺度而不是按物理来源描述这些未解释的变化。
+
+数据中的两个结构性现象决定了模型的形式。第一，功率状态有自身的持续性：实测功率相对"天气所支持的功率"的偏离，平均同号持续 5.4 小时，而逐时独立时只有 2.1 小时。风机功率曲线的 Langevin 模型把功率写成向风速决定的水平弛豫、再叠加一个"概括所有无法捕捉的微观相互作用"的随机力\cite{gottschall2008improve,anahua2008markovian}。第二，未解释的变化同时包含短时成分和慢变成分：误差的自相关在 1、3、6 小时分别为 0.73、0.38、0.17，在 12–18 小时仍约为 0.08。"弛豫 + 白噪声"过程的自相关是单指数\cite{anahua2008markovian}，用 1 小时自相关定出时间常数后，它能吻合 6 小时以内的衰减，但对 12、18 小时的值低估一个数量级以上。闭合理论给出了原因：消去未解析变量后，约化方程会留下记忆项和有色噪声项，只有当未解析过程远快于目标时间尺度时，它们才退化为白噪声\cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}。在日前、15 分钟、场站聚合的尺度上，运行状态和格点以下天气的演化时间与预测时长相当，这种尺度分离不成立。
+
+现有方法只部分刻画了这些结构。参数化 SDE 模型给出了有界、时间相关的功率轨迹\cite{moller2016probabilistic,iversen2016windspeed,iversen2017leveraging,caballero2021quantifying}，但函数形式固定，天气只以点预报或功率曲线输入的形式进入，且只有单一的白噪声扩散。神经微分方程类方法引入了连续时间动力学\cite{liu2022attention,li2025bidirectional,xu2025nonparametric}，但多用于超短期或确定性预测，没有用格点天气预报驱动日前轨迹。深度概率方法——分位数回归、copula、扩散模型、DeepAR\cite{koenker1978regression,pinson2009scenarios,dong2024cldm,chen2025residual,salinas2020deepar}——能拟合灵活的边际分布，但时间结构是隐式的，生成的轨迹不保证从实测功率出发；基于 copula 的相关结构通常假设误差相关矩阵平稳\cite{yan2022uncovering}。这些模型多把不确定性加在确定性预测的输出端，不确定性不随功率状态演化。
+
+为此，本文把日前风电功率建模为"给定连续天气路径时归一化功率的条件随机动力学"，在观测功率空间中从实测功率出发连续演化。本文的贡献如下：
+\begin{enumerate}
+\item \textbf{连续确定性动力学，用于跨分辨率建模。} 以小时级预报构造的连续天气路径作为控制信号；漂移分为天气驱动项 $F(w,H,c)\,\dd H/\dd t$（响应强度依赖当前功率）和自主演化项 $a(w,H,c,\tau,\text{时刻})$（描述功率状态自身的演化）。
+\item \textbf{两个时间尺度的连续随机动力学。} 状态依赖的短时扩散刻画局部波动；平稳的慢偏移，即二阶连续自回归（CAR(2)）过程\cite{brockwell2001levy,benth2009dynamic}，刻画持续数小时、有界、会回归的偏差。
+\item \textbf{严格的评估协议与两省实验。} 只用训练期数据训练；全部设计决定在开发期上做出，结构冻结后在独立测试期上只测一次。与离散时间深度预测模型加残差噪声、高斯与分位数 copula、残差扩散模型和 DeepAR 对比，逐项消融，并给出合并种子后的置信区间。
+\end{enumerate}
+
+% =====================================================================================================
+\section{相关工作}
+
+\subsection{风电的随机微分方程模型}
+M{\o}ller 等\cite{moller2016probabilistic}用 logistic 型 SDE 建模风电功率，状态依赖的扩散使轨迹保持在 $[0,1]$ 内。Iversen 等用数值天气预报及其导数驱动风速 SDE\cite{iversen2016windspeed}，并与带慢变状态的动态功率曲线耦合\cite{iversen2017leveraging}。Caballero 等\cite{caballero2021quantifying}提出预测误差的导数跟踪 Jacobi 型 SDE，均值回复率随时间变化；Ben Chaabane 等\cite{benchaabane2025constrained}把它推广到随时间变化的上界，用于光伏功率；Badosa 等\cite{badosa2018dayahead}把数值预报作为 SDE 参数的输入，做日前辐照度概率预报。在风机尺度上，Langevin 功率曲线把功率描述为向风速决定的不动点弛豫，漂移和扩散都依赖状态\cite{gottschall2008improve,anahua2008markovian}。这些模型是参数化的，只有单一白噪声扩散，并逐场站拟合。本文保留其有界、状态依赖的结构，但用以连续天气路径为条件的神经网络学习漂移和扩散，加入慢变随机成分，并对多个风电场联合训练。
+
+\subsection{神经微分方程}
+神经 ODE\cite{chen2018neural}与神经受控微分方程（CDE）\cite{kidger2020neural}学习由控制路径驱动的连续时间动力学；神经 SDE 进一步学习扩散，用伴随方法或生成模型的方式训练\cite{li2020scalable,kidger2021neuralsde}。在风电领域，注意力辅助的 ODE 网络\cite{liu2022attention}和双向神经 CDE\cite{li2025bidirectional}用于短期和超短期预测；由深度网络学习的非参数 SDE 用于超短期概率预测\cite{xu2025nonparametric}；以神经 CDE 为超网络的模型用于由小时级天气预测 15 分钟功率\cite{li2025exarnn}。据我们所知，以格点天气预报驱动、在功率空间中做日前轨迹预测的神经 SDE 尚未见报道。
+
+\subsection{概率预测与场景生成}
+边际预测分布常由分位数回归\cite{koenker1978regression}或参数化异方差网络得到，再用高斯 copula 生成场景\cite{pinson2009scenarios}。DeepAR\cite{salinas2020deepar}等自回归循环模型和条件扩散模型\cite{dong2024cldm,chen2025residual}直接生成轨迹。确定性深度预测模型——Transformer\cite{vaswani2017attention}、TCN\cite{bai2018tcn}、TFT\cite{lim2021tft}、TiDE\cite{das2023tide}、N-BEATSx\cite{olivares2023nbeatsx}、TimeXer\cite{wang2024timexer}、DLinear\cite{zeng2023dlinear}——加上残差噪声即可给出概率预测。本文实验中，这些方法都在相同输入下作为基线。文献\cite{dantas2025seamless}研究了使用集合天气预报、跨多个提前期的无缝风电概率预测。
+
+% =====================================================================================================
+\section{方法}
+
+\subsection{问题设定}
+对每个风电场，在 $D\!-\!1$ 日 23:00 起报，预测 $D$ 日的 96 个 15 分钟点。输入为：(i) 同一时刻起报的 Pangu-Weather 预报，由场站周围 4 个 $0.25^\circ$ 格点双线性插值到场站位置，得到逐小时特征 $x_0,\dots,x_{24}$；(ii) 过去 24 小时的实测功率；(iii) 风电场编号。输出为 $M$ 条归一化功率轨迹 $u(t)\in[0,1]$（功率除以 1.05 倍装机容量），$t\in[0,24]$ 小时，均从起报时刻的实测功率出发。
+
+\subsection{连续天气路径与历史编码}
+逐小时特征加上季节编码和风场编码（不含提前期和时刻通道）后，由双向 LSTM 编码为小时节点 $h_k$。Hermite 样条 $H_{\text{base}}(t)$ 经过全部节点，带门控的小时内残差 ODE 学习节点之间的形状：
+\begin{align}
+H(t)&=H_{\text{base}}(t)+\sigma(\alpha_k)\,s^2(1-s)^2\,r(t),\\
+\frac{\dd r}{\dd t}&=g\big(r,H_{\text{base}},h_k,h_{k+1},s\big),
+\end{align}
+其中 $s=t-k\in[0,1]$，因此 $H$ 严格经过每个小时节点。过去 24 小时功率由 LSTM 编码为上下文向量 $c$。
+
+\subsection{功率空间的随机动力学}
+功率动力学状态 $w$ 与输出功率 $u$ 满足
+\begin{align}
+\dd w &= \big[F(w,H,c)\,\tfrac{\dd H}{\dd t} + a(w,H,c,\tau,\text{时刻})\big]\dd t \nonumber\\
+&\quad + b(w,H,c)\sqrt{w(1-w)+\delta}\;\dd W,\label{eq:w}\\
+\dd V &= -\lambda_V V\,\dd t+\gamma_V\,\dd B,\qquad \dd X=\kappa\,(V-X)\,\dd t,\label{eq:car}\\
+u &= \operatorname{clip}\big(w+2\sqrt{w(1-w)+\delta}\;X,\;0,\;1\big),\label{eq:u}
+\end{align}
+其中 $w(0)$ 为起报时刻实测功率，$X(0)=V(0)=0$，$W$ 与 $B$ 为相互独立的布朗运动，$\tau$ 为提前期，$\delta=0.01$。
+
+\textit{天气驱动项。} $F\,\dd H/\dd t$ 把天气路径的变化映射为功率的变化，类似"功率曲线斜率 × 风速变化率"。$F$ 依赖 $w$，所以在功率曲线陡峭段响应大，在零出力和满发附近响应小。天气路径不含时间通道，天气不变时这一项为零。
+
+\textit{自主演化项。} $a=2\tanh(\text{MLP}(w,H,c,\tau,\text{时刻}))$ 描述给定条件下功率状态自身的演化，如起报时刻已有偏离的消退和日内规律。它对应 Langevin 功率曲线中的弛豫项\cite{gottschall2008improve,anahua2008markovian}，弛豫率依赖状态，这一推广在文献\cite{anahua2008markovian}中已被提出。
+
+\textit{短时扩散。} $b(w,H,c)\sqrt{w(1-w)+\delta}$ 刻画小时内和跨小时的波动；因子 $\sqrt{w(1-w)+\delta}$\cite{moller2016probabilistic}在零出力和满发附近减小波动，因为那里功率曲线平坦。
+
+\textit{慢偏移。} $(V,X)$ 是平稳的 CAR(2) 过程\cite{brockwell2001levy}，文献\cite{benth2009dynamic}用它建模风速的慢变偏离。它加在式\eqref{eq:u}的功率\emph{水平}上，大小由三个可解释的参数直接控制：持续时间 $1/\lambda_V$、建立时间 $1/\kappa$、幅度 $\gamma_V/\sqrt{2\lambda_V}$（单位为装机容量）。由于 $X(0)=V(0)=0$ 且 $X$ 是 $V$ 的平滑，轨迹从实测功率连续出发；因子 $\sqrt{w(1-w)+\delta}$ 与截断保证有界。学到的参数在种子间稳定：吉林为 6.9–7.7 小时、约 1.0 小时、0.06–0.07；福建为 5.3–6.2 小时、1.2–1.3 小时、0.036–0.044。与加在变化率 $\dd w$ 上的随机强迫不同，这一偏移不会被自主演化项拉回。偏移不反馈到 $F$、$a$、$b$，它表示天气预报或功率转换在数小时内的水平偏差。
+
+\subsection{训练与推断}
+式\eqref{eq:w}–\eqref{eq:u}用 Euler–Maruyama 方法求解，步长 5 分钟，每步后把 $w$ 截断到 $[0,1]$。训练分两步：(i) 一步转移似然：对每个实测的 15 分钟变化，用式\eqref{eq:w}（不含慢偏移）的 Euler 一步高斯近似打分，这是 Langevin 功率曲线中 Kramers–Moyal 条件矩估计\cite{anahua2008markovian}的似然版本；(ii) 多步正当评分规则：在模拟的 24 小时轨迹上最小化 15 分钟和小时分辨率的 fair CRPS\cite{ferro2014fair}与能量得分\cite{gneiting2008assessing}之和，噪声重参数化，梯度穿过全部求解步，包括 CAR(2) 的参数。只使用训练期数据：早停与模型选择使用训练期内每 6 周留出的 1 周。不做离散度放大或其他后处理校准。每个省份的全部风电场联合训练一个模型，以 one-hot 风场编码区分，参数量约 $1.3\times10^5$。
+
+% =====================================================================================================
+\section{实验}
+
+\begin{table*}[!t]
+\centering
+\caption{2024 年奇数月独立测试（种子 0–4，各种子风场平均后再取平均）。全部指标越低越好。ACE：10 个名义水平中心区间的平均绝对覆盖偏差。确定性主干统一使用残差高斯 copula 层。}
+\label{tab:main}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{5}{c}{吉林（18 个风电场）} & \multicolumn{5}{c}{福建（37 个风电场）}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+模型 & CRPS & MAE & RMSE & IS$_{80}$ & ACE & CRPS & MAE & RMSE & IS$_{80}$ & ACE\\
+\midrule
+\textbf{本文（功率空间神经 SDE）} & \textbf{0.0591} & \textbf{0.0829} & 0.1224 & \textbf{0.381} & 0.028 & \textbf{0.0590} & \textbf{0.0831} & \textbf{0.1204} & \textbf{0.376} & \textbf{0.021}\\
+高斯 + copula & 0.0597 & 0.0835 & 0.1229 & 0.386 & 0.032 & 0.0602 & 0.0843 & 0.1212 & 0.389 & 0.030\\
+分位数回归 + copula & 0.0598 & 0.0837 & 0.1229 & 0.386 & \textbf{0.025} & 0.0612 & 0.0848 & 0.1216 & 0.402 & 0.031\\
+WODE + copula & 0.0612 & 0.0866 & 0.1241 & 0.387 & 0.039 & 0.0631 & 0.0885 & 0.1244 & 0.404 & 0.039\\
+确定性 CDE + 噪声 & 0.0622 & 0.0850 & 0.1231 & 0.411 & 0.079 & 0.0627 & 0.0855 & 0.1210 & 0.415 & 0.058\\
+GRU（15 分钟）+ 噪声 & 0.0615 & 0.0838 & 0.1223 & 0.405 & 0.083 & 0.0632 & 0.0864 & 0.1229 & 0.418 & 0.060\\
+GRU（小时级）+ 噪声 & 0.0615 & 0.0839 & 0.1226 & 0.406 & 0.086 & 0.0640 & 0.0872 & 0.1237 & 0.423 & 0.057\\
+Transformer + 噪声 & 0.0618 & 0.0866 & 0.1219 & 0.406 & 0.078 & 0.0625 & 0.0853 & 0.1211 & 0.417 & 0.061\\
+TCN + 噪声 & 0.0615 & 0.0854 & \textbf{0.1210} & 0.404 & 0.076 & 0.0630 & 0.0865 & 0.1215 & 0.417 & 0.052\\
+TiDE + 噪声 & 0.0625 & 0.0868 & 0.1236 & -- & -- & 0.0638 & 0.0885 & 0.1240 & -- & --\\
+TFT + 噪声 & 0.0623 & 0.0884 & 0.1239 & -- & -- & 0.0645 & 0.0887 & 0.1248 & -- & --\\
+N-BEATSx + 噪声 & 0.0645 & 0.0886 & 0.1267 & -- & -- & 0.0656 & 0.0902 & 0.1273 & -- & --\\
+TimeXer + 噪声 & 0.0762 & 0.1055 & 0.1504 & -- & -- & 0.0893 & 0.1260 & 0.1829 & -- & --\\
+DLinear + 噪声 & 0.0726 & 0.1205 & 0.1590 & -- & -- & 0.0732 & 0.1136 & 0.1502 & -- & --\\
+残差扩散 & 0.0641 & 0.0866 & 0.1241 & 0.446 & 0.070 & 0.0670 & 0.0880 & 0.1242 & 0.488 & 0.113\\
+DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0.574 & 0.115\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
+\caption{独立测试期上各基线相对本文模型的 CRPS 差（正数表示本文模型更好）。柱：种子 0–4 与第二组种子的均值（15 分钟与小时级 GRU、TiDE、TFT、N-BEATSx、TimeXer、DLinear 和 DeepAR 只有种子 0–4）；须线：对种子和风场重抽样的 95\% 置信区间；点：单个种子。超过 15\% 的柱被截断并标注数值。}
+\label{fig:baselines}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_seeds.pdf}
+\caption{独立测试期上每个训练种子（种子 0–4 与第二组种子）的 CRPS，横线为均值。蓝色为本文模型。}
+\label{fig:seeds}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_coverage.pdf}
+\caption{测试期中心预测区间的覆盖偏差（实际减名义覆盖率，百分点），种子 0–4。}
+\label{fig:coverage}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_leadtime.pdf}
+\caption{预测日内各小时的 CRPS（前一日 23:00 起报），测试期，种子 0–4。}
+\label{fig:lead}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_examples.pdf}
+\caption{吉林一个风电场（种子 0）上按规则选出的两天的集合预测：本文模型日 CRPS 的中位数日和第 90 百分位日。阴影为 50/80/90\% 中心区间，实线为集合中位数，虚线为实测功率。}
+\label{fig:examples}
+\end{figure*}
+
+
+
+\subsection{数据与协议}
+\textit{吉林}：53 个风电场联合训练，评估其中 18 个。\textit{福建}：37 个风电场（经数据质量筛选）联合训练，全部评估。功率每 15 分钟记录一次。训练期为 2022–2023 年（福建自 2022 年 8 月起）。2024 年偶数月为开发期，全部结构决定都在开发期上做出；之后冻结模型，在 2024 年奇数月上只评估一次（独立测试期），训练和模型选择中从不读取这段数据。每个模型用两组各 5 个种子训练（种子 0–4，以及 5 个留出周不同的随机种子）；关键消融另加 10 个种子。开发期每天 50 个成员，测试期 200 个成员。
+
+\subsection{基线}
+全部基线使用相同输入和相同的训练期协议，不使用本文的天气路径。(i) \textit{确定性主干 + 残差噪声}：使用本文漂移的确定性 CDE、15 分钟与小时级 GRU、Transformer\cite{vaswani2017attention}、TCN\cite{bai2018tcn}、TiDE\cite{das2023tide}、TFT\cite{lim2021tft}、N-BEATSx\cite{olivares2023nbeatsx}、TimeXer\cite{wang2024timexer}、DLinear\cite{zeng2023dlinear}，均用 MSE 训练，再由统一的残差层（在训练期留出周上拟合的残差边际分布 + 跨提前期的高斯 copula）生成集合\todo{写明残差边际分布的具体形式}。(ii) \textit{概率模型}：异方差高斯网络 + 高斯 copula（高斯 + copula）、分位数回归 + copula\cite{koenker1978regression,pinson2009scenarios}、WODE\cite{wode} + copula、以 WODE 为基础的残差扩散模型\cite{chen2025residual}，以及 DeepAR\cite{salinas2020deepar}。
+
+\subsection{评价指标}
+报告 15 分钟值的 fair 集合 CRPS\cite{gneiting2007strictly,ferro2014fair}、集合中位数的 MAE、集合均值的 RMSE、96 点轨迹的能量得分（ES）\cite{gneiting2008assessing}与变差得分（VS，$p=0.5$）\cite{scheuerer2015variogram}、中心区间的区间评分 IS$_\alpha$\cite{gneiting2007strictly}、名义水平 10\%–95\% 的中心区间覆盖率及 10 个水平的平均绝对覆盖偏差（ACE），以及日均功率的 CRPS。相对差按风场平均后的评分计算（正数表示本文模型更好）。置信区间为按风场自助法的 95\% 区间；合并种子的区间同时对种子和风场重抽样，因而包含训练种子带来的随机性（约为 CRPS 的 1\%）。
+
+\subsection{主要结果}
+表~\ref{tab:main} 给出独立测试期的结果。本文模型在两省的 CRPS 和 80\% 区间评分都最低。相对"确定性主干 + 残差噪声"，CRPS 在吉林低 3.9\%–5.8\%，在福建低 6.0\%–9.3\%，两组种子的每个种子都如此。相对 WODE + copula、残差扩散模型和 DeepAR，吉林低 3.5\%–13.6\%，福建低 6.9\%–37.9\%。相对分位数回归 + copula 低 1.0\%–3.7\%。最强的基线是高斯 + copula：合并 20 个种子后，本文模型在吉林开发期、吉林测试期和福建开发期分别好 1.87\%、1.42\%、2.09\%（均显著），在福建测试期相差 $+0.36\%$ $[-0.58,+1.28]$；80\% 区间评分在四个情形中都更好。集合中位数的 MAE 在两省都低于全部确定性基线；吉林 TCN 的 RMSE（0.1210）比本文模型低 1.2\%。图~\ref{fig:baselines} 给出两组种子中每个训练种子的 CRPS 差，以及对种子和风场重抽样的置信区间；图~\ref{fig:seeds} 给出 CRPS 在种子间的离散程度：本文模型的种子间离散程度与基线相当，并小于它与除高斯 + copula 外全部基线的差距。
+
+
+
+
+\subsection{校准}
+表~\ref{tab:cover} 给出中心区间的覆盖率。本文模型在各宽度上都接近名义水平（ACE 为 0.028 和 0.021）。"确定性主干 + 残差噪声"的中心区间过宽、尾部偏窄（如 Transformer 在名义 50\% 处覆盖 62\%），残差扩散模型在全部宽度上偏窄。与开发期相比，福建 80\% 覆盖率由 0.76 提高到 0.79，说明开发期上看到的离散度不足有一部分是该时段特有的。图~\ref{fig:coverage} 给出全部名义水平上的覆盖偏差。
+
+
+\subsection{不同提前期的表现与样例轨迹}
+图~\ref{fig:lead} 给出预测日内各小时的 CRPS。相对使用 copula 的概率基线，本文模型的优势集中在前几个小时：0–3 小时内，高斯 + copula 在吉林、福建分别差 9.6\% 和 17.6\%，分位数回归 + copula 差 16.5\% 和 24.9\%；3 小时以后三者相差在 2\% 以内。原因是本文的轨迹从实测功率出发，动力学把起报状态延续下去，而 copula 模型从边际分布出发。相对"确定性主干 + 残差噪声"和残差扩散模型，优势贯穿全天（12 小时以后仍有 4\%–12\%）。图~\ref{fig:examples} 给出按规则选出的两天（吉林一个风电场、种子 0，本文模型日 CRPS 的中位数日和第 90 百分位日）。在典型日上，基于 Transformer 的预测 CRPS 更低（0.048 对 0.054），它的中位数更贴近下午的上升；在困难日上，本文模型的区间随提前期展宽，包住了实测的下降，而 Transformer 的区间在有偏的中位数附近一直偏窄（CRPS 0.107 对 0.136）。
+
+
+
+\begin{table}[!t]
+\centering
+\caption{测试期中心预测区间的覆盖率（种子 0–4）。}
+\label{tab:cover}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\toprule
+& 模型 & 10\% & 30\% & 50\% & 70\% & 80\% & 90\% & 95\%\\
+\midrule
+\multirow{4}{*}{吉林} & 本文 & .121 & .332 & .534 & .720 & .806 & .889 & .930\\
+& 高斯 + copula & .102 & .282 & .480 & .687 & .781 & .863 & .901\\
+& Transformer & .163 & .422 & .622 & .769 & .833 & .895 & .929\\
+& 残差扩散 & .085 & .261 & .444 & .612 & .693 & .784 & .840\\
+\midrule
+\multirow{4}{*}{福建} & 本文 & .104 & .308 & .507 & .695 & .786 & .878 & .925\\
+& 高斯 + copula & .092 & .278 & .473 & .672 & .768 & .859 & .904\\
+& Transformer & .147 & .400 & .588 & .738 & .807 & .878 & .916\\
+& 残差扩散 & .084 & .245 & .395 & .541 & .619 & .713 & .777\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{消融实验}
+表~\ref{tab:abl} 给出各组成部分的消融结果。不同种子之间，相对 CRPS 差的随机波动约为 1\%，因此接近这一量级的消融用合并种子的结果报告。让漂移不依赖功率状态（并用单一扩散）使 CRPS 在测试期变差 1.8\% 和 4.6\%，在开发期变差 3.5\% 和 1.7\%。去掉短时扩散在全部 4 个"省份 × 测试期"情形中使 CRPS 变差 1.1\%–2.7\%（15 个种子）。去掉自主演化项或天气驱动项、使用单一漂移网络或普通样条天气路径，CRPS 的变化都小于 1\%，在种子随机性范围内。图~\ref{fig:ablation} 给出这些消融在全部可用种子上、对种子和风场重抽样的置信区间。
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_ablation.pdf}
+\caption{测试期上去掉某一部分后 CRPS 的变化，须线为对种子和风场重抽样的 95\% 置信区间，括号内为种子数。}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{消融实验：去掉某一部分后 CRPS 的变化（\%，正数表示完整模型更好）。测试期，种子 0–4；括号内为开发期。}
+\label{tab:abl}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+消融 & 吉林 & 福建\\
+\midrule
+漂移不依赖功率状态 & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
+去掉短时扩散$^{\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\
+去掉自主演化项 & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\
+去掉天气驱动项 & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\
+单一漂移网络 & $-0.07$ ($+0.01$) & $+0.44$ ($+0.33$)\\
+样条天气路径 & $+0.10$ ($+0.41$) & $+0.43$ ($+0.26$)\\
+去掉慢偏移$^{\ddagger}$ & $-0.12$ ($+0.58$) & $+0.27$ ($-0.07$)\\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize $^{\dagger}$合并 15 个种子，4 个情形均显著。$^{\ddagger}$合并 20 个种子。}
+\end{tabular}
+\end{table}
+
+\subsection{两个随机成分各起什么作用}
+表~\ref{tab:scale} 在多个指标上比较两个随机成分，取 4 个"省份 × 测试期"情形的平均，种子合并。去掉短时扩散后，全部指标都变差：15 分钟尺度上 CRPS $+1.96\%$、IS$_{90}$ $+8.1\%$，覆盖偏差翻倍；日尺度上日均功率 CRPS $+1.62\%$，因为累积起来的短时噪声也构成日均功率的离散度。慢偏移使全部指标平均都改善；它在 15 分钟尺度上的收益很小（$+0.14\%$ 至 $+0.35\%$，单独不显著），收益集中在慢尺度：变差得分改善 $0.41\%$ $[0.09, 0.75]$，日均功率 CRPS 改善 $0.68\%$ $[0.07, 1.36]$，约为其 15 分钟收益的 4 倍。加入慢偏移后，集合成员也更好地复现了实测误差的慢变结构（吉林成员偏离的 6 小时自相关为 0.167，无慢偏移时为 0.124，实测为 0.185）。把 CAR(2) 慢偏移换成加在变化率上的慢变随机强迫（在漂移中加入 Ornstein–Uhlenbeck 过程），精度相同，但平均覆盖偏差大 20\%。图~\ref{fig:components} 是表~\ref{tab:scale} 的可视化。
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_components.pdf}
+\caption{去掉短时扩散或慢偏移后各指标变差的百分比，取两省、两个测试期的平均，须线为对种子和风场重抽样的 95\% 置信区间。}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{去掉某一随机成分后各指标变差的百分比，取吉林/福建 × 开发期/测试期的平均，种子合并（短时扩散 15 个种子，慢偏移 20 个种子）。粗体：95\% 区间不含 0。}
+\label{tab:scale}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+去掉 & CRPS & MAE & ES & VS & IS$_{80}$ & IS$_{90}$ & 日均 CRPS\\
+\midrule
+短时扩散 & \textbf{1.96} & \textbf{0.74} & \textbf{1.65} & \textbf{3.34} & \textbf{4.17} & \textbf{8.12} & \textbf{1.62}\\
+慢偏移 & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{讨论与局限}
+剩下的慢误差在起报时刻不可预测：用起报前的误差状态和日尺度天气形势回归日均残差，样本外最多只能解释 2\% 的方差。因此慢偏移不加条件输入，只表达这部分不确定性。福建满发附近的区间偏窄（开发期 80\% 覆盖 0.70–0.74），因为限电和脱网造成的误差不会随接近上限而减小。所有模型的日均功率离散度都不足（本文模型 80\% 覆盖 0.71–0.74）。风场编码是 one-hot 向量，模型不能直接用于未见过的风电场；把它换成低维风场向量的工作正在进行\todo{迁移实验结果}。
+
+% =====================================================================================================
+\FloatBarrier
+\section{结论}
+本文提出了功率空间中天气驱动的神经 SDE，用于日前风电功率轨迹概率预测。模型把连续确定性动力学（天气驱动项与自主演化项）与状态依赖的短时扩散、平稳的慢偏移结合起来，只用训练期数据训练。在两个省份的独立测试期上，它在 CRPS、区间评分和校准上优于"确定性预测 + 残差噪声"、copula 模型、残差扩散模型和 DeepAR。漂移依赖功率状态和短时扩散在全部情形中都是必要的；慢偏移改善了时间相关结构和日尺度预测。
+
+\section*{致谢}
+\todo{基金与数据致谢。}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-11-17T00:35:56.097128+08:00",
+  "completed": 15,
+  "gates": {
+    "timestamp": "2026-11-17T00:35:55.992902+08:00",
+    "complete_groups": [
+      "R0",
+      "R2",
+      "R3",
+      "R4-ISO",
+      "R4-ISO-noS",
+      "R4-ISO-wrongS",
+      "TF_E2L",
+      "TF_R3"
+    ],
+    "finished": true,
+    "isolated_flow_main": false,
+    "isolated_flow_mechanism": false,
+    "A_timing_only_claim": false
+  }
+}

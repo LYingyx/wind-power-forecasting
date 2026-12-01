@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-16T21:25:19.772329+08:00",
+  "workers": [
+    {
+      "seed": 42,
+      "pid": 958981,
+      "device": "cpu",
+      "threads": 2,
+      "nice": 10,
+      "log": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_sampling_audit_20261116_v8/results/42/worker.log",
+      "snapshot_only": true
+    },
+    {
+      "seed": 43,
+      "pid": 958982,
+      "device": "cpu",
+      "threads": 2,
+      "nice": 10,
+      "log": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_sampling_audit_20261116_v8/results/43/worker.log",
+      "snapshot_only": true
+    }
+  ],
+  "new_training_jobs": 0,
+  "paired_checkpoint_evaluations": 10,
+  "existing_gpu_queues_modified": false
+}

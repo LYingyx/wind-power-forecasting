@@ -1,0 +1,70 @@
+{
+  "version": 7,
+  "created_at": "2026-11-16T21:07:22.032085+08:00",
+  "training_jobs": 40,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "question": "Does directly conditioning 15-minute query residuals on the complete historical power trajectory improve power prediction beyond summary state and linear interpolation?",
+  "data_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036",
+  "farms": 55,
+  "train_year": 2022,
+  "selection_year": 2023,
+  "task": "24 quarter-hour power targets, 0-6h; no reconstructed-weather target",
+  "effective_batch": 512,
+  "optimization": "unchanged per-family frozen config",
+  "epochs_max": 80,
+  "patience": 10,
+  "loss": "MAE",
+  "selection": "strict minimum farm-macro validation MAE once each epoch",
+  "source_training_code_sha256": "64e64c4d48da4c73c5150d7bdc2bf88d0b69eff2005945710414ea22252dbc97",
+  "architecture": {
+    "formula": "u_k = E2L(interpolated weather)_k + U g(full history, c, whole low-dimensional wind window, t_k)",
+    "history": "24 past power points; two 16-channel convolution layers; flattened 16-dimensional encoding",
+    "state": "same 17 state features as v4; no future power",
+    "wind": "eight hourly 10m/1000hPa speeds relative to origin, seven adjacent differences, node offsets",
+    "generator": "73-to-32 GELU-to-2, .5*tanh; direct 24 queries, learned 2-to-d basis",
+    "zero_initialization": "coefficient output zero; exact corresponding baseline at initialization",
+    "summary": "same network and parameter count; only full-history input zeroed",
+    "no_state": "same network; full-history input and all 17 state inputs zeroed",
+    "wrong_state": "module history and c use same-site same-month/clock training donor >=2 days away; backbone unchanged",
+    "uncertainty": "deterministic; no new generative model in this batch"
+  },
+  "additive_followups": "exact v4 additive implementation/initialization: remove or mismatch c, transfer to TF",
+  "references": [
+    "R0",
+    "TF_R3",
+    "TF_E2L",
+    "B-additive"
+  ],
+  "main_gate": {
+    "mae_change_percent_max": -0.1,
+    "rmse_change_percent_max": -0.1,
+    "farm_wins_min": 28,
+    "both_metrics_seed_wins_min": 4,
+    "high_power_rmse_change_percent_max": 0.1
+  },
+  "history_gate": "H-FULL main_pass vs R0 and B-additive; dual >=0.1% vs H-SUMMARY/H-noS/H-wrongS",
+  "history_main": "H-FULL main_pass vs R0, B-additive, TF_R3 and TF_E2L",
+  "additive_state": "B-additive main_pass vs R0 and dual >=0.1% vs ADD-noS/ADD-wrongS",
+  "transfer": "TF-H-FULL main_pass vs TF_E2L and TF-ADD; TF-ADD main_pass vs TF_E2L reported separately",
+  "required_diagnostics": [
+    "high-power up/down",
+    "true large changes",
+    "0-1/1-3/3-6h",
+    "clock phase"
+  ],
+  "limitations": [
+    "2023 is repeatedly used development data, not blind confirmation",
+    "full-history representation is not recovery of physical weather",
+    "not a pure within-hour timing module separated from amplitude",
+    "H-SUMMARY controls extra capacity; B-additive differs in window and expansion as well as history",
+    "same parameter count does not imply same effective capacity after zeroing inputs",
+    "fixed 55-farm cohort; no performance-dependent exclusion",
+    "no claim of improvement until completed paired comparisons"
+  ]
+}

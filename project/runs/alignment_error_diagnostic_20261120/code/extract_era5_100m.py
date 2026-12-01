@@ -31,15 +31,20 @@ def read_day(day):
 
 
 if __name__ == '__main__':
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
-    n = (T1 - T0) // 3600
-    arr = np.lib.format.open_memmap(OUT / 'era5_100m.npy', mode='w+', dtype=np.float32, shape=(n, 2, 24, 25))
-    days = [datetime(2022, 1, 1, tzinfo=timezone.utc) + timedelta(days=i) for i in range(n // 24)]
+    if len(sys.argv) > 1:   # single year, e.g. 2024 -> output/era5_100m_2024.npy (used only for data-cleaning labels)
+        yr = int(sys.argv[1]); a = datetime(yr, 1, 1, tzinfo=timezone.utc); b = datetime(yr + 1, 1, 1, tzinfo=timezone.utc)
+        base = int(a.timestamp()); n = int((b - a).total_seconds()) // 3600; fname = f'era5_100m_{yr}.npy'
+    else:
+        base = T0; n = (T1 - T0) // 3600; a = datetime(2022, 1, 1, tzinfo=timezone.utc); fname = 'era5_100m.npy'
+    arr = np.lib.format.open_memmap(OUT / fname, mode='w+', dtype=np.float32, shape=(n, 2, 24, 25))
+    days = [a + timedelta(days=i) for i in range(n // 24)]
     with ProcessPoolExecutor(24) as pool:
         for day, block in pool.map(read_day, days):
-            i = (int(day.timestamp()) - T0) // 3600
+            i = (int(day.timestamp()) - base) // 3600
             arr[i:i + 24] = block
     arr.flush()
-    save_json('ERA5_100M_READY.json', dict(hours=int(n), nan_hours=int(np.isnan(arr[:, 0, 0, 0]).sum()),
+    save_json(fname.replace('.npy', '_READY.json'), dict(hours=int(n), nan_hours=int(np.isnan(arr[:, 0, 0, 0]).sum()),
                                           rows=[ROWS.start, ROWS.stop], cols=[COLS.start, COLS.stop]))
     print('done', np.isnan(arr[:, 0, 0, 0]).sum())

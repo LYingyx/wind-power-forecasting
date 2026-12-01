@@ -1,0 +1,3 @@
+swode_joint.py J53 J_WODE_cop,J_SW,J_SW_e2e,J_SW_ft 2 _JA
+swode_joint.py J53 J_SW_cdea 2 _JC
+swode_joint.py J53 J_SW_free 2 _JF

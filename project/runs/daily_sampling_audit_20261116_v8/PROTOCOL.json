@@ -1,0 +1,97 @@
+{
+  "timestamp": "2026-11-16T21:24:03.599650+08:00",
+  "task": "fixed-checkpoint sampling and objective audit",
+  "seeds": [
+    42,
+    43
+  ],
+  "farms": 55,
+  "year": 2023,
+  "train": false,
+  "selection": false,
+  "dates_bjt": [
+    "2023-01-05",
+    "2023-01-15",
+    "2023-01-25",
+    "2023-02-05",
+    "2023-02-15",
+    "2023-02-25",
+    "2023-03-05",
+    "2023-03-15",
+    "2023-03-26",
+    "2023-04-04",
+    "2023-04-15",
+    "2023-04-24",
+    "2023-05-05",
+    "2023-05-15",
+    "2023-05-25",
+    "2023-06-05",
+    "2023-06-14",
+    "2023-06-25",
+    "2023-07-04",
+    "2023-07-15",
+    "2023-07-25",
+    "2023-08-04",
+    "2023-08-15",
+    "2023-08-25",
+    "2023-09-05",
+    "2023-09-15",
+    "2023-09-25",
+    "2023-10-05",
+    "2023-10-15",
+    "2023-10-25",
+    "2023-12-05",
+    "2023-12-15",
+    "2023-12-25"
+  ],
+  "calendar_rule": "each available month: nearest distinct dates to day 5/15/25 with all 24 clock slots; tie chooses earlier date; minute 15*(hour%4)",
+  "available_months": [
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-12"
+  ],
+  "missing_months": [
+    "2023-11"
+  ],
+  "origin_rows": 792,
+  "examples": 43560,
+  "rows_sha256": "55008a6b180e4f0b53c1478cb419fe817c5ddfb0626ad6bdf86594273f7d9755",
+  "draws": 32,
+  "nested_counts": [
+    1,
+    8,
+    32
+  ],
+  "flow_steps": 8,
+  "point_outputs": [
+    "mean_K1",
+    "mean_K8",
+    "mean_K32",
+    "median_K8",
+    "median_K32"
+  ],
+  "mc_replicates": "K1: draws 0,8,16,24; K8: four disjoint blocks within the same 32 draws",
+  "distribution_outputs": [
+    "empirical CRPS",
+    "fair CRPS (iid assumption)",
+    "80/90% marginal coverage and width",
+    "sample std"
+  ],
+  "comparisons": "paired seeds/dates/farms; macro-farm MAE and RMSE; high-power/downturn and >0.3 change bins",
+  "limitations": [
+    "2023 development data; not independent confirmation",
+    "R4-ISO is an immutable interim best-MAE checkpoint, not final completed training",
+    "Two seeds and 33 sampled days are screening only; no main gate is declared",
+    "Frozen original validation cohort has no November origins; audit does not alter it",
+    "Coverage/CRPS are marginal diagnostics; latent samples need not form calibrated power forecasts",
+    "No low-dimensional flow training is launched without a useful initial signal"
+  ]
+}

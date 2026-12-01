@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-11-17T01:26:59.945048+08:00",
+  "run": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_parallel_followups_20261116_v6",
+  "status_path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_parallel_followups_20261116_v6/STATUS.json",
+  "scope": "20 fixed-loss and isolated-flow cross-backbone precomputations"
+}

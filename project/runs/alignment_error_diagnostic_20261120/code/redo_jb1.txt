@@ -1,0 +1,6 @@
+swode_joint.py J53 J_SW_cdea 1 _JEC JESI=1
+swode_joint.py J53 J_SW_cdeaU 1 _JECU JESI=1
+swode_joint.py J53 J_HET,J_QR 1 _JEB1 JESI=1
+swode_joint.py J53 J_WODE_cop,J_SW_e2e,J_CDIF 1 _JEA JESI=1
+swode_joint.py J53 J_SW_free 1 _JEF JESI=1
+swode_joint.py J53 J_DAR 1 _JEB2 JESI=1

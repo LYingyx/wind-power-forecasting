@@ -1,0 +1,17 @@
+% Place framework_final.pdf beside this snippet or adjust the path.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{framework_final.pdf}
+  \caption{Overview of the history--weather query calibration framework.
+  (a) Linearly encoded hourly forecasts are interpolated into 15-minute
+  queries. A history-conditioned decoder predicts power changes relative
+  to the observed forecast-origin power.
+  (b) The calibration branch jointly conditions on the complete recent
+  power trajectory, wind changes across the hourly forecast window,
+  observed context, and forecast-time coordinates. Time-varying
+  coefficients over a small shared feature basis produce a low-rank,
+  zero-initialized correction to the queries. Training uses future power
+  as supervision; inference uses only information available at the
+  forecast origin.}
+  \label{fig:framework}
+\end{figure*}

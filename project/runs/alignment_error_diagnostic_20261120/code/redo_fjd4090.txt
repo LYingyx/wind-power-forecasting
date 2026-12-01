@@ -1,0 +1,4 @@
+swode_joint.py J53 J_GRUhr 0 _FNghr JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_GRUhr 1 _JNghr JESI=1 JNT=1
+swode_joint.py J53 J_GRUhr 3 _FNghr JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_GRUhr 4 _JNghr JESI=1 JNT=1

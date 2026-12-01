@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-11-18T01:18:17.629157+08:00",
+  "run": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_paper_evidence_20261118_v10",
+  "status": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_paper_evidence_20261118_v10/STATUS.json",
+  "completed": true,
+  "completed_at": "2026-11-18T14:13:56.951121+08:00",
+  "completion": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_paper_evidence_20261118_v10/COMPLETE.json",
+  "readable_summary": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_paper_evidence_20261118_v10/analysis/BASELINE_ABLATION_SUMMARY_CN.md"
+}

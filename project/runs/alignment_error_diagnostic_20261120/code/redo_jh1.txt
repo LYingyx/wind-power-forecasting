@@ -1,0 +1,15 @@
+swode_joint.py J53 J_SW_cdeaU_T6 1 _JNT6 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_T6 4 _JNT6 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_T12 2 _JNT12 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_T24 0 _JNT24 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_T24 3 _JNT24 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_bt 1 _JNbt JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_bt 4 _JNbt JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_inc 2 _JNinc JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_day 0 _JNday JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_day 3 _JNday JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_h0 1 _JNh0 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_h0 4 _JNh0 JESI=1 JNT=1
+swode_joint.py J53 J_SW_sgU 2 _JNsg JESI=1 JNT=1
+swode_joint.py J53 J_HETa 0 _JEBa JESI=1
+swode_joint.py J53 J_HETa 3 _JEBa JESI=1

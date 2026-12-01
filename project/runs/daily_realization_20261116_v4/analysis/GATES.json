@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-11-16T19:11:19.319669+08:00",
+  "complete_groups": [
+    "B",
+    "B-additive",
+    "B-noS",
+    "B-symmetric",
+    "B-wrongS",
+    "R0",
+    "TF+B",
+    "TF_E2L",
+    "TF_R3"
+  ],
+  "finished": true,
+  "B_mechanism": false,
+  "B_main": false,
+  "beyond_direct_state": false,
+  "directional_split": false,
+  "transfer": false,
+  "A_enabled": false,
+  "A_reason": "R4L beta is amplitude; separate timing-only A must be specified before an A/B factorial experiment"
+}

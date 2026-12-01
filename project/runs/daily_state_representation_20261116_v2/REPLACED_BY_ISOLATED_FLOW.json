@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-11-16T17:37:53.860998+08:00",
+  "reason": "User requested corrected generative training; save unfinished original R4 and redirect capacity to R4-ISO",
+  "successor": "daily_flow_isolated_20261116_v5",
+  "cohort": 55,
+  "completed_results_preserved": true
+}

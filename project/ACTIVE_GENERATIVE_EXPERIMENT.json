@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-11-17T00:35:56.093219+08:00",
+  "run": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5",
+  "status_path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/STATUS.json",
+  "scope": "R4 teacher-gradient isolation, 15 jobs on three hosts; B run continues separately"
+}

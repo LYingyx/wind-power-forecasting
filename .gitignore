@@ -104,3 +104,15 @@ id_ed25519*
 
 # Published aggregate alignment diagnostics; raw arrays remain local.
 !project/runs/alignment_error_diagnostic_20261120/output/*.json
+
+# 2026-12-01 paper source, aggregate evidence and reading bundles.
+!project/runs/alignment_error_diagnostic_20261120/output_summary/*.json
+!project/runs/alignment_error_diagnostic_20261120/code/*.txt
+!manuscripts/**/figs/*.pdf
+!manuscripts/**/latexmkrc
+!manuscripts/review_20261201/LOCAL_V0_SOURCE_MANIFEST.json
+!manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf
+!docs/gemini_20261201/*.txt
+!docs/gemini_20261201/*.json
+**/.olcli.json
+**/.olauth

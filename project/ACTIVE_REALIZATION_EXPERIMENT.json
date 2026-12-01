@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-11-16T19:11:19.414738+08:00",
+  "run": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_realization_20261116_v4",
+  "status_path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_realization_20261116_v4/STATUS.json",
+  "scope": "v4 B + controls; 30 paired deterministic trainings"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 6,
+  "date": "2026-11-16",
+  "purpose": "User requested all currently executable follow-ups without waiting for candidate selection",
+  "source_run": "daily_flow_isolated_20261116_v5",
+  "farms": 55,
+  "cohort_unchanged": true,
+  "data_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036",
+  "train_year": 2022,
+  "selection_year": 2023,
+  "effective_batch": 512,
+  "epochs_max": 80,
+  "patience": 10,
+  "mse_weight": 0.2,
+  "checkpoint_selection": "strict minimum 2023 farm-macro MAE once each epoch, unchanged",
+  "initialization": "fresh original seed initialization; no warm start",
+  "loss_definition": "Deterministic: MAE + .2*MSE; generative: same point loss on teacher and mean-of-four student paths; retain .1 matching + .001 KL and isolated teacher gradients",
+  "inference": "original eight fixed keyed samples and eight Euler steps, unchanged",
+  "groups": [
+    "LOSS_R0",
+    "LOSS_TF_E2L",
+    "LOSS_R4_ISO",
+    "TF_R4_ISO"
+  ],
+  "existing_reference": "LOSS_TF_R3 five seeds already complete; reuse",
+  "precompute_does_not_waive_gates": true,
+  "selection_rule": "R4-ISO only if its pure-MAE v5 main and mechanism gates both pass; otherwise R0. B failed the full five-seed R0 improvement gate before this run. Mixed-loss outcomes cannot select the architecture.",
+  "loss_adoption_rule": "Selected mixed-loss candidate improves both metrics versus BOTH LOSS_TF_R3 and LOSS_TF_E2L, with neither metric worse than its own pure-MAE counterpart. Report main thresholds separately.",
+  "transfer_rule": "Precompute TF_R4_ISO now; transferable-method claim requires v5 main+mechanism gates and TF_R4_ISO main gate versus TF_E2L.",
+  "deferred": "Timing-only A/A+B has no frozen independent temporal parameterization and is not in this manifest",
+  "limitations": [
+    "2023 is a reused development year",
+    "Report all precomputations, including unselected candidates",
+    "Not a loss-weight search or timing A/B factorial"
+  ]
+}

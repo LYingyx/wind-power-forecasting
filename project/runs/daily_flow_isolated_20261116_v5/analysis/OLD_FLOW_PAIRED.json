@@ -1,0 +1,41 @@
+[
+  {
+    "candidate": "R4-ISO",
+    "reference": "R4",
+    "seeds": [
+      42,
+      43,
+      45
+    ],
+    "descriptive_only": true,
+    "mae_change_percent": -0.8864717254763788,
+    "rmse_change_percent": -0.27496125904050706,
+    "high_power_rmse_change_percent": -2.0932862443423517e-05
+  },
+  {
+    "candidate": "R4-ISO-noS",
+    "reference": "R4-noS",
+    "seeds": [
+      42,
+      43,
+      45
+    ],
+    "descriptive_only": true,
+    "mae_change_percent": -0.7095268492145035,
+    "rmse_change_percent": -0.5334873265517848,
+    "high_power_rmse_change_percent": -1.7868400299337783
+  },
+  {
+    "candidate": "R4-ISO-wrongS",
+    "reference": "R4-wrongS",
+    "seeds": [
+      42,
+      43,
+      45
+    ],
+    "descriptive_only": true,
+    "mae_change_percent": -0.6537425720629098,
+    "rmse_change_percent": -0.3200985125489053,
+    "high_power_rmse_change_percent": -3.0410153616717284
+  }
+]

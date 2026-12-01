@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-11-17T01:26:59.823279+08:00",
+  "complete_groups": [
+    "LOSS_R0",
+    "LOSS_R4_ISO",
+    "LOSS_TF_E2L",
+    "LOSS_TF_R3",
+    "R0",
+    "R2",
+    "R3",
+    "R4-ISO",
+    "TF_E2L",
+    "TF_R3",
+    "TF_R4_ISO"
+  ],
+  "training_finished": true,
+  "finished": true,
+  "architecture_selection_ready": true,
+  "selected_architecture": "R0",
+  "adopt_mixed_loss": false,
+  "generative_transfer": false,
+  "precomputation_not_qualification": true,
+  "A_AplusB_started": false,
+  "upstream_gate_snapshot": {
+    "timestamp": "2026-11-17T00:35:55.992902+08:00",
+    "complete_groups": [
+      "R0",
+      "R2",
+      "R3",
+      "R4-ISO",
+      "R4-ISO-noS",
+      "R4-ISO-wrongS",
+      "TF_E2L",
+      "TF_R3"
+    ],
+    "finished": true,
+    "isolated_flow_main": false,
+    "isolated_flow_mechanism": false,
+    "A_timing_only_claim": false
+  }
+}

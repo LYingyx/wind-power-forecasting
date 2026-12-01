@@ -1,0 +1,1 @@
+{"done": true, "n": 8784, "channels": ["msl", "u10", "v10", "t2m", "z1000", "z925", "q1000", "q925", "t1000", "t925", "u1000", "u925", "v1000", "v925"], "source": "/shared_data_hdd1/All_Datasets/ERA5", "sec": 12777}

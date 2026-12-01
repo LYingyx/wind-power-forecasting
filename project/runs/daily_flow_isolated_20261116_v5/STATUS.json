@@ -1,0 +1,228 @@
+{
+  "timestamp": "2026-11-17T00:35:56.090821+08:00",
+  "run": "daily_flow_isolated_20261116_v5",
+  "planned": 15,
+  "completed": 15,
+  "active": [],
+  "progress": {},
+  "failures": [],
+  "errors": [],
+  "gates": {
+    "timestamp": "2026-11-17T00:35:55.992902+08:00",
+    "complete_groups": [
+      "R0",
+      "R2",
+      "R3",
+      "R4-ISO",
+      "R4-ISO-noS",
+      "R4-ISO-wrongS",
+      "TF_E2L",
+      "TF_R3"
+    ],
+    "finished": true,
+    "isolated_flow_main": false,
+    "isolated_flow_mechanism": false,
+    "A_timing_only_claim": false
+  },
+  "hosts": {
+    "v1006001": {
+      "done": [
+        "R4_ISO_r44",
+        "R4_ISO_noS_r44",
+        "R4_ISO_wrongS_r44",
+        "R4_ISO_noS_r45"
+      ],
+      "status": {
+        "timestamp": "2026-11-17T00:35:52.630969+08:00",
+        "host": "v1006001",
+        "pid": 920393,
+        "active": [
+          {
+            "id": "R4_ISO_noS_r45",
+            "pid": 920802,
+            "gpu": "1",
+            "host": "v1006001"
+          }
+        ],
+        "decisions": {
+          "1": {
+            "launch": true,
+            "yield_count": 0,
+            "reason": "fill_pair",
+            "free_mib": 15052,
+            "reserve_mib": 3072,
+            "worker_budget_mib": 2304,
+            "other_project_workers": []
+          }
+        },
+        "failed": [],
+        "eligible": 1,
+        "stopping": false,
+        "storage": {
+          "ok": true,
+          "paths": [
+            {
+              "label": "metadata",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_flow_isolated_20261116_v5",
+              "available_mib": 1472911.05078125,
+              "reserve_mib": 512.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "jobs",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_flow_isolated_20261116_v5/jobs",
+              "available_mib": 1472911.05078125,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "data",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_protocol_restart_20261114_v1/data",
+              "available_mib": 1472911.05078125,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            }
+          ]
+        }
+      },
+      "fresh": true
+    },
+    "v1006002": {
+      "done": [
+        "R4_ISO_wrongS_r45",
+        "R4_ISO_r46",
+        "R4_ISO_noS_r46",
+        "R4_ISO_wrongS_r46"
+      ],
+      "status": {
+        "timestamp": "2026-11-17T00:09:15.525337+08:00",
+        "host": "v1006002",
+        "pid": 931161,
+        "active": [],
+        "decisions": {
+          "3": {
+            "launch": true,
+            "yield_count": 0,
+            "reason": "fill_pair",
+            "free_mib": 15641,
+            "reserve_mib": 3072,
+            "worker_budget_mib": 2304,
+            "other_project_workers": []
+          }
+        },
+        "failed": [],
+        "eligible": 0,
+        "stopping": false,
+        "storage": {
+          "ok": true,
+          "paths": [
+            {
+              "label": "metadata",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_flow_isolated_20261116_v5",
+              "available_mib": 31737499.0,
+              "reserve_mib": 512.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "jobs",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_flow_isolated_20261116_v5/jobs",
+              "available_mib": 31737499.0,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "data",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_protocol_restart_20261114_v1/data",
+              "available_mib": 31737499.0,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            }
+          ]
+        }
+      },
+      "fresh": false
+    },
+    "local4090": {
+      "timestamp": "2026-11-16T23:17:52.192093+08:00",
+      "host": "local4090",
+      "pid": 624171,
+      "active": [],
+      "decisions": {
+        "4": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 10972,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "5": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 12270,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "6": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 9460,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "7": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 8416,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        }
+      },
+      "failed": [],
+      "eligible": 0,
+      "stopping": false,
+      "storage": {
+        "ok": true,
+        "paths": [
+          {
+            "label": "metadata",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5",
+            "available_mib": 1034120.2109375,
+            "reserve_mib": 512.0,
+            "quota_headroom_mib": 1034120.2109375,
+            "ok": true
+          },
+          {
+            "label": "jobs",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs",
+            "available_mib": 1034120.2109375,
+            "reserve_mib": 2048.0,
+            "quota_headroom_mib": 1034120.2109375,
+            "ok": true
+          },
+          {
+            "label": "data",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_protocol_restart_20261114_v1/data",
+            "available_mib": 1034120.2109375,
+            "reserve_mib": 2048.0,
+            "quota_headroom_mib": 1034120.2109375,
+            "ok": true
+          }
+        ]
+      }
+    }
+  }
+}

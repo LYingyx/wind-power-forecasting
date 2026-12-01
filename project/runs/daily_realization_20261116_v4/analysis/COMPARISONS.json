@@ -1,0 +1,1634 @@
+[
+  {
+    "candidate": "B-wrongS",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.4378004333095875,
+    "mae_farm_wins": 42,
+    "mae_per_seed_change_percent": [
+      -1.2806437834767426,
+      -0.27341330744555803,
+      -0.2452067827546367,
+      0.02184526621520355,
+      -0.4150265267625186
+    ],
+    "rmse_change_percent": -0.1991694158105517,
+    "rmse_farm_wins": 30,
+    "rmse_per_seed_change_percent": [
+      -0.754833363697549,
+      0.1802450350916418,
+      -0.402564112394288,
+      -0.050126124816352036,
+      0.03276055178003112
+    ],
+    "high_power_rmse_change_percent": 0.13726517205041588,
+    "high_power_rmse_farm_wins": 26,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.7473915643040341,
+      -1.0676900024920055,
+      -0.5189689958529087,
+      1.735782239425343,
+      1.2979227593551412
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "R0",
+    "mae_change_percent": 0.01911782380112914,
+    "mae_farm_wins": 23,
+    "mae_per_seed_change_percent": [
+      -0.015841884977563225,
+      0.05294464502378915,
+      0.023218060327701018,
+      0.1108663662786169,
+      -0.07632244839068658
+    ],
+    "rmse_change_percent": 0.016793256608282903,
+    "rmse_farm_wins": 21,
+    "rmse_per_seed_change_percent": [
+      -0.0157629797351011,
+      -0.03510729292804937,
+      0.0179369912904237,
+      0.18089901969420286,
+      -0.06404646602016228
+    ],
+    "high_power_rmse_change_percent": -0.015651651550341317,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.2106320115381588,
+      0.005286506862178797,
+      -0.17335149212917011,
+      0.05083499788998136,
+      0.24274042680423324
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "B-symmetric",
+    "mae_change_percent": 0.023625076061151162,
+    "mae_farm_wins": 29,
+    "mae_per_seed_change_percent": [
+      -0.024812605044588487,
+      0.11953405978395448,
+      -0.006896749870244356,
+      0.04490314116687433,
+      -0.015226259309719659
+    ],
+    "rmse_change_percent": -0.19797455363685934,
+    "rmse_farm_wins": 44,
+    "rmse_per_seed_change_percent": [
+      -0.042765578501269275,
+      0.050683779592231026,
+      0.007626735593557754,
+      -1.0249353927801907,
+      0.03030512305826072
+    ],
+    "high_power_rmse_change_percent": 0.04094300353900682,
+    "high_power_rmse_farm_wins": 34,
+    "high_power_rmse_per_seed_change_percent": [
+      0.04362546524632194,
+      0.30858482074669347,
+      0.05383871141879659,
+      -0.48037351191738686,
+      0.2829307282304905
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "B-noS",
+    "mae_change_percent": -0.006349888542933613,
+    "mae_farm_wins": 31,
+    "mae_per_seed_change_percent": [
+      -0.036857640913834366,
+      0.007869451408737405,
+      -0.0034841405341046183,
+      -0.004376733431699087,
+      0.004699792920237478
+    ],
+    "rmse_change_percent": -0.013737940875790944,
+    "rmse_farm_wins": 38,
+    "rmse_per_seed_change_percent": [
+      -0.028095599571464902,
+      -0.008225860762300918,
+      -0.028544740941616187,
+      -0.020244551964498925,
+      0.01633891499015494
+    ],
+    "high_power_rmse_change_percent": -0.0013260858065189396,
+    "high_power_rmse_farm_wins": 22,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.06896591796574647,
+      -0.03050901728214317,
+      -0.018039472350239727,
+      -0.07786431535803384,
+      0.18485883088714683
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "B",
+    "mae_change_percent": 0.030425396625877177,
+    "mae_farm_wins": 21,
+    "mae_per_seed_change_percent": [
+      0.006999862108725274,
+      0.04145296880038174,
+      -0.037805714557026526,
+      0.08826611038148524,
+      0.052746505696621426
+    ],
+    "rmse_change_percent": 0.017584759664468486,
+    "rmse_farm_wins": 27,
+    "rmse_per_seed_change_percent": [
+      0.07406918584098587,
+      0.0768883483590832,
+      0.008405282409840176,
+      0.0657324334308873,
+      -0.13655395655728375
+    ],
+    "high_power_rmse_change_percent": 0.05121313311911013,
+    "high_power_rmse_farm_wins": 31,
+    "high_power_rmse_per_seed_change_percent": [
+      0.20203392170869972,
+      0.7012467078314488,
+      0.06830848663719191,
+      -0.49872230014205154,
+      -0.19476680515865263
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "TF+B",
+    "mae_change_percent": -0.1120437431390564,
+    "mae_farm_wins": 28,
+    "mae_per_seed_change_percent": [
+      -1.0159434960548608,
+      -0.42325265399876244,
+      0.3865671690100658,
+      0.33061477098756953,
+      0.16220172331451455
+    ],
+    "rmse_change_percent": -0.14482996282124683,
+    "rmse_farm_wins": 31,
+    "rmse_per_seed_change_percent": [
+      -0.6593500354449722,
+      0.1319915448439124,
+      0.11749426738125734,
+      -0.4040813935510812,
+      0.09169714384256178
+    ],
+    "high_power_rmse_change_percent": 0.15739822306879425,
+    "high_power_rmse_farm_wins": 30,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.3630906402958831,
+      0.4928272685717383,
+      1.000566137316139,
+      0.6966154796532953,
+      -0.02164778865232364
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.13774940113401302,
+    "mae_farm_wins": 32,
+    "mae_per_seed_change_percent": [
+      -1.1414433189178896,
+      -0.28700619914546754,
+      0.26681744557437437,
+      0.3656687025279215,
+      0.10673085273535943
+    ],
+    "rmse_change_percent": -0.14101106957170595,
+    "rmse_farm_wins": 29,
+    "rmse_per_seed_change_percent": [
+      -0.7145008818474352,
+      0.14478437027953817,
+      0.09203894573404092,
+      -0.3256972120966428,
+      0.09993350481609653
+    ],
+    "high_power_rmse_change_percent": -0.14239288836818131,
+    "high_power_rmse_farm_wins": 35,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.588460913827494,
+      0.051855358262087314,
+      0.42721436839727733,
+      0.5199534846539455,
+      -0.11489731929338332
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-wrongS",
+    "reference": "B-additive",
+    "mae_change_percent": 0.2573048050874771,
+    "mae_farm_wins": 2,
+    "mae_per_seed_change_percent": [
+      0.19790121492369028,
+      0.3851133235808879,
+      0.20735926979285058,
+      0.4683563674412916,
+      0.027139074476756342
+    ],
+    "rmse_change_percent": 0.16073255442603518,
+    "rmse_farm_wins": 7,
+    "rmse_per_seed_change_percent": [
+      0.22087179263647894,
+      0.08907908510624729,
+      0.15869909847527897,
+      0.36946726319115886,
+      -0.033372458465230626
+    ],
+    "high_power_rmse_change_percent": -0.02461083238409767,
+    "high_power_rmse_farm_wins": 31,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.23425300210415667,
+      0.17314125794900548,
+      -0.08689449376351188,
+      -0.19147410813000754,
+      0.2127018626788546
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.4613165229912952,
+    "mae_farm_wins": 43,
+    "mae_per_seed_change_percent": [
+      -1.25614286019885,
+      -0.3924782220768974,
+      -0.23832646966488458,
+      -0.023047525888586495,
+      -0.39986115134857947
+    ],
+    "rmse_change_percent": -0.0011972323891717984,
+    "rmse_farm_wins": 25,
+    "rmse_per_seed_change_percent": [
+      -0.7123724353893524,
+      0.12949562222366318,
+      -0.4101595662022173,
+      0.98490389658481,
+      0.002454684826536102
+    ],
+    "high_power_rmse_change_percent": 0.09628274746271703,
+    "high_power_rmse_farm_wins": 24,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.7906720951702639,
+      -1.3720409132459754,
+      -0.5724994809282791,
+      2.2268529631269462,
+      1.0121284088468574
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "R0",
+    "mae_change_percent": -0.00450618766976163,
+    "mae_farm_wins": 29,
+    "mae_per_seed_change_percent": [
+      0.008972946488805533,
+      -0.06650991276128115,
+      0.03011688728431494,
+      0.06593361884579263,
+      -0.061105493161806024
+    ],
+    "rmse_change_percent": 0.21519383928791935,
+    "rmse_farm_wins": 8,
+    "rmse_per_seed_change_percent": [
+      0.027014151524351604,
+      -0.08574761238939743,
+      0.010309469420888284,
+      1.218321419904811,
+      -0.0943230043758625
+    ],
+    "high_power_rmse_change_percent": -0.056571493020951547,
+    "high_power_rmse_farm_wins": 23,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.25414660414601054,
+      -0.3023652605871119,
+      -0.22706795308797822,
+      0.533772612049499,
+      -0.04007691152861925
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "B-wrongS",
+    "mae_change_percent": -0.023619495937265977,
+    "mae_farm_wins": 26,
+    "mae_per_seed_change_percent": [
+      0.0248187632262864,
+      -0.11939134646050675,
+      0.006897225554647335,
+      -0.0448829872957246,
+      0.015228578052495223
+    ],
+    "rmse_change_percent": 0.19836727035491553,
+    "rmse_farm_wins": 11,
+    "rmse_per_seed_change_percent": [
+      0.04278387527303362,
+      -0.05065810415036953,
+      -0.007626153966955318,
+      1.0355491020365815,
+      -0.030295941835800644
+    ],
+    "high_power_rmse_change_percent": -0.04092624710420045,
+    "high_power_rmse_farm_wins": 21,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.04360644173323491,
+      -0.3076355042772594,
+      -0.05380974094764124,
+      0.48269223757075874,
+      -0.2821324887255616
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "B-noS",
+    "mae_change_percent": -0.029967884668535838,
+    "mae_farm_wins": 29,
+    "mae_per_seed_change_percent": [
+      -0.012048025298172504,
+      -0.11153129049575883,
+      0.003412844711503382,
+      -0.04925775631871021,
+      0.019929086684356
+    ],
+    "rmse_change_percent": 0.1846020779008084,
+    "rmse_farm_wins": 12,
+    "rmse_per_seed_change_percent": [
+      0.014676255315304587,
+      -0.05887979784755526,
+      -0.036168718042683956,
+      1.0150949077960103,
+      -0.013961976873821946
+    ],
+    "high_power_rmse_change_percent": -0.04225179019355929,
+    "high_power_rmse_farm_wins": 22,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.11254228611614625,
+      -0.3380506649902304,
+      -0.0718395063045496,
+      0.40445207720665177,
+      -0.0977952046586239
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "B",
+    "mae_change_percent": 0.006798714363287495,
+    "mae_farm_wins": 24,
+    "mae_per_seed_change_percent": [
+      0.031820362614221054,
+      -0.07798786891771714,
+      -0.030911096547792116,
+      0.043343506618653826,
+      0.06798311629190312
+    ],
+    "rmse_change_percent": 0.2159869124271241,
+    "rmse_farm_wins": 12,
+    "rmse_per_seed_change_percent": [
+      0.11688475078210914,
+      0.026191294029120904,
+      0.0007784874431093769,
+      1.1019622270916019,
+      -0.1668085280858378
+    ],
+    "high_power_rmse_change_percent": 0.010265926401498149,
+    "high_power_rmse_farm_wins": 24,
+    "high_power_rmse_per_seed_change_percent": [
+      0.15833938017111304,
+      0.3914539197083178,
+      0.014461989069847192,
+      -0.018437356401124205,
+      -0.47634979344960415
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "TF+B",
+    "mae_change_percent": -0.13563677490896486,
+    "mae_farm_wins": 30,
+    "mae_per_seed_change_percent": [
+      -0.9913768774393761,
+      -0.5421386734167366,
+      0.3934910569742822,
+      0.2855833939061858,
+      0.17745500238306455
+    ],
+    "rmse_change_percent": 0.05325001228975168,
+    "rmse_farm_wins": 24,
+    "rmse_per_seed_change_percent": [
+      -0.6168482556687116,
+      0.08126657627927081,
+      0.10985915312056171,
+      0.6272832472430823,
+      0.06137342149339364
+    ],
+    "high_power_rmse_change_percent": 0.11640755877888598,
+    "high_power_rmse_farm_wins": 22,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.406102686703281,
+      0.18367565264159058,
+      0.9462179943219962,
+      1.1826702260700594,
+      -0.30371920193300594
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.1613363613570673,
+    "mae_farm_wins": 30,
+    "mae_per_seed_change_percent": [
+      -1.1169078478062922,
+      -0.40605488504039666,
+      0.2737330741300559,
+      0.32062159219490294,
+      0.12197568437908313
+    ],
+    "rmse_change_percent": 0.057076480973594634,
+    "rmse_farm_wins": 23,
+    "rmse_per_seed_change_percent": [
+      -0.6720226977405042,
+      0.09405292111208663,
+      0.0844057727353853,
+      0.7064791353847077,
+      0.06960728718381493
+    ],
+    "high_power_rmse_change_percent": -0.18326085940701953,
+    "high_power_rmse_farm_wins": 28,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.6313746842778976,
+      -0.2559396715080431,
+      0.3731747445047118,
+      1.0051554973341092,
+      -0.3967056453525464
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-symmetric",
+    "reference": "B-additive",
+    "mae_change_percent": 0.2336245350522237,
+    "mae_farm_wins": 10,
+    "mae_per_seed_change_percent": [
+      0.2227690947839145,
+      0.26526218513795996,
+      0.21427079738405297,
+      0.4232631678166898,
+      0.0423717854243888
+    ],
+    "rmse_change_percent": 0.359418665561706,
+    "rmse_farm_wins": 6,
+    "rmse_per_seed_change_percent": [
+      0.2637501654217944,
+      0.03837585518016162,
+      0.15106084187073154,
+      1.4088423801540406,
+      -0.06365828980042787
+    ],
+    "high_power_rmse_change_percent": -0.06552700719821836,
+    "high_power_rmse_farm_wins": 25,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.2777572944385187,
+      -0.1350268903102414,
+      -0.1406574770091651,
+      0.29029389878383327,
+      -0.07003072710546343
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.4314779431351279,
+    "mae_farm_wins": 43,
+    "mae_per_seed_change_percent": [
+      -1.2442447418219427,
+      -0.2812606251860639,
+      -0.2417310644705406,
+      0.026223147364135002,
+      -0.4197065943419398
+    ],
+    "rmse_change_percent": -0.18545695290129727,
+    "rmse_farm_wins": 30,
+    "rmse_per_seed_change_percent": [
+      -0.726942002840314,
+      0.1884864004827902,
+      -0.37412616479720606,
+      -0.029887623467317326,
+      0.016418954110930528
+    ],
+    "high_power_rmse_change_percent": 0.13859309572030742,
+    "high_power_rmse_farm_wins": 26,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.6788938517151455,
+      -1.0374975155061694,
+      -0.5010199048498643,
+      1.8150598387001393,
+      1.1110101281340823
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "R0",
+    "mae_change_percent": 0.02546932961811077,
+    "mae_farm_wins": 22,
+    "mae_per_seed_change_percent": [
+      0.021023504704142937,
+      0.04507164672371555,
+      0.026703131236427424,
+      0.11524814381436155,
+      -0.08101843361231209
+    ],
+    "rmse_change_percent": 0.030535392418240548,
+    "rmse_farm_wins": 23,
+    "rmse_per_seed_change_percent": [
+      0.01233608573361078,
+      -0.026883643576836036,
+      0.04649500411051388,
+      0.20118430051896397,
+      -0.08037224905688145
+    ],
+    "high_power_rmse_change_percent": -0.014325755715638433,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.14176386232140903,
+      0.03580644833984792,
+      -0.15534004230290943,
+      0.1287996021764215,
+      0.057774794108156335
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "B-wrongS",
+    "mae_change_percent": 0.006350291779400052,
+    "mae_farm_wins": 24,
+    "mae_per_seed_change_percent": [
+      0.03687123077966703,
+      -0.007868832174817708,
+      0.0034842619306862943,
+      0.004376924998039655,
+      -0.004699572050070877
+    ],
+    "rmse_change_percent": 0.013739828445302749,
+    "rmse_farm_wins": 17,
+    "rmse_per_seed_change_percent": [
+      0.02810349541699786,
+      0.008226537465816364,
+      0.028552891290467564,
+      0.020248651213217173,
+      -0.016336245824843942
+    ],
+    "high_power_rmse_change_percent": 0.0013261033917855158,
+    "high_power_rmse_farm_wins": 33,
+    "high_power_rmse_per_seed_change_percent": [
+      0.06901351376904508,
+      0.030518328124151672,
+      0.018042727163014582,
+      0.07792499111887174,
+      -0.1845177335621062
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "B-symmetric",
+    "mae_change_percent": 0.02997686810179978,
+    "mae_farm_wins": 26,
+    "mae_per_seed_change_percent": [
+      0.012049477022224586,
+      0.11165582167458332,
+      -0.0034127282403928483,
+      0.049282031541708626,
+      -0.01992511579076428
+    ],
+    "rmse_change_percent": -0.1842619265555956,
+    "rmse_farm_wins": 43,
+    "rmse_per_seed_change_percent": [
+      -0.014674101706668718,
+      0.058914486578154346,
+      0.03618180453754949,
+      -1.004894277159818,
+      0.013963926514004577
+    ],
+    "high_power_rmse_change_percent": 0.042269649877346716,
+    "high_power_rmse_farm_wins": 33,
+    "high_power_rmse_per_seed_change_percent": [
+      0.11266908648182028,
+      0.3391973237989676,
+      0.07189115255361589,
+      -0.4028228518150212,
+      0.09789093730110388
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "B",
+    "mae_change_percent": 0.03677762050673383,
+    "mae_farm_wins": 19,
+    "mae_per_seed_change_percent": [
+      0.043873673823724424,
+      0.0335808747610189,
+      -0.034322769876460324,
+      0.09264689872097165,
+      0.04804445478649999
+    ],
+    "rmse_change_percent": 0.03132700422558976,
+    "rmse_farm_wins": 23,
+    "rmse_per_seed_change_percent": [
+      0.10219349728823879,
+      0.08512121107369097,
+      0.03696057365145666,
+      0.0859943945752839,
+      -0.15286789459210137
+    ],
+    "high_power_rmse_change_percent": 0.05253991564999616,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      0.27118686618610166,
+      0.7319790447268382,
+      0.08636353851410039,
+      -0.42118593833128104,
+      -0.3789251594261356
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "TF+B",
+    "mae_change_percent": -0.10570056646428405,
+    "mae_farm_wins": 29,
+    "mae_per_seed_change_percent": [
+      -0.9794468561462044,
+      -0.4310881811325662,
+      0.3900648999534573,
+      0.3350061667461546,
+      0.15749452847759748
+    ],
+    "rmse_change_percent": -0.13111003376437003,
+    "rmse_farm_wins": 32,
+    "rmse_per_seed_change_percent": [
+      -0.6314318404349706,
+      0.14022894064360525,
+      0.14608070668216122,
+      -0.3839145633698693,
+      0.07534591814688518
+    ],
+    "high_power_rmse_change_percent": 0.15872641372374208,
+    "high_power_rmse_farm_wins": 30,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.2950178432735715,
+      0.5234959993387855,
+      1.0187893938973902,
+      0.7750833083228104,
+      -0.20612557820544053
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.13140785684351286,
+    "mae_farm_wins": 32,
+    "mae_per_seed_change_percent": [
+      -1.104992952338557,
+      -0.29485244728414406,
+      0.27031100412373554,
+      0.37006163257080615,
+      0.10202626479196564
+    ],
+    "rmse_change_percent": -0.1272906158054532,
+    "rmse_farm_wins": 29,
+    "rmse_per_seed_change_percent": [
+      -0.686598186153009,
+      0.15302281848583732,
+      0.1206181168046383,
+      -0.30551451017591935,
+      0.08358093360825158
+    ],
+    "high_power_rmse_change_percent": -0.1410686732533084,
+    "high_power_rmse_farm_wins": 36,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.5205436527499394,
+      0.08238951177461651,
+      0.44533417668317643,
+      0.5982836494795585,
+      -0.29920304692601096
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-noS",
+    "reference": "B-additive",
+    "mae_change_percent": 0.2636714364727455,
+    "mae_farm_wins": 3,
+    "mae_per_seed_change_percent": [
+      0.23484541431701977,
+      0.3772141874849533,
+      0.21085075666364972,
+      0.47275379204625434,
+      0.022438227006316147
+    ],
+    "rmse_change_percent": 0.17449446724855378,
+    "rmse_farm_wins": 8,
+    "rmse_per_seed_change_percent": [
+      0.24903736074759486,
+      0.09731295069637103,
+      0.18729730294682057,
+      0.3897907265418388,
+      -0.04970325248322416
+    ],
+    "high_power_rmse_change_percent": -0.02328505535739156,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.165401154562983,
+      0.20371242589036775,
+      -0.06886744473691975,
+      -0.11369832319290119,
+      0.0277916564604741
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.46808341370030426,
+    "mae_farm_wins": 43,
+    "mae_per_seed_change_percent": [
+      -1.2875535186145926,
+      -0.3147358089092722,
+      -0.2074795073079061,
+      -0.06636226877287932,
+      -0.4675264286048253
+    ],
+    "rmse_change_percent": -0.21671606647558628,
+    "rmse_farm_wins": 30,
+    "rmse_per_seed_change_percent": [
+      -0.8282890425882816,
+      0.10327727853884916,
+      -0.4109348545690783,
+      -0.11578245162430223,
+      0.16954603014969205
+    ],
+    "high_power_rmse_change_percent": 0.08600799154410144,
+    "high_power_rmse_farm_wins": 26,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.9475111919929224,
+      -1.7566184810558938,
+      -0.586876595968977,
+      2.2457043680461197,
+      1.4956025017242691
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "R0",
+    "mae_change_percent": -0.01130413349730297,
+    "mae_farm_wins": 28,
+    "mae_per_seed_change_percent": [
+      -0.022840148307412544,
+      0.011486914556302352,
+      0.06104685408412358,
+      0.022580325122434353,
+      -0.12900091061462948
+    ],
+    "rmse_change_percent": -0.0007913638967571579,
+    "rmse_farm_wins": 26,
+    "rmse_per_seed_change_percent": [
+      -0.08976567687006831,
+      -0.11190959584722604,
+      0.009530907780863629,
+      0.11509093419161953,
+      0.07260663777373111
+    ],
+    "high_power_rmse_change_percent": -0.06683055864649123,
+    "high_power_rmse_farm_wins": 28,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.41183388908979657,
+      -0.691113788281561,
+      -0.2414950171748309,
+      0.5523118001456773,
+      0.4383610137043359
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "B-wrongS",
+    "mae_change_percent": -0.030416142393918655,
+    "mae_farm_wins": 34,
+    "mae_per_seed_change_percent": [
+      -0.006999372162330708,
+      -0.04143579243427453,
+      0.03782001268306523,
+      -0.08818827002571306,
+      -0.05271869842534693
+    ],
+    "rmse_change_percent": -0.017581667970423265,
+    "rmse_farm_wins": 28,
+    "rmse_per_seed_change_percent": [
+      -0.07401436400416017,
+      -0.07682927559802266,
+      -0.008404575981491025,
+      -0.06568925428553918,
+      0.1367406813679084
+    ],
+    "high_power_rmse_change_percent": -0.051186918694301475,
+    "high_power_rmse_farm_wins": 24,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.20162656764687314,
+      -0.6963634818405007,
+      -0.06826185799505557,
+      0.5012220060594874,
+      0.19514688651487422
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "B-symmetric",
+    "mae_change_percent": -0.0067982521695486575,
+    "mae_farm_wins": 31,
+    "mae_per_seed_change_percent": [
+      -0.03181024048034553,
+      0.07804873746477536,
+      0.030920654461152886,
+      -0.04332472816223065,
+      -0.06793693064933715
+    ],
+    "rmse_change_percent": -0.2155214143785944,
+    "rmse_farm_wins": 43,
+    "rmse_per_seed_change_percent": [
+      -0.1167482898345007,
+      -0.026184435986498222,
+      -0.0007784813827238501,
+      -1.0899513746493006,
+      0.16708724385792184
+    ],
+    "high_power_rmse_change_percent": -0.010264872617238296,
+    "high_power_rmse_farm_wins": 31,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.1580890629287457,
+      -0.3899275330960017,
+      -0.014459897881002881,
+      0.01844075638910425,
+      0.47862974525250124
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "B-noS",
+    "mae_change_percent": -0.036764099545716356,
+    "mae_farm_wins": 36,
+    "mae_per_seed_change_percent": [
+      -0.04385443327270533,
+      -0.0335696017950915,
+      0.034334554446568966,
+      -0.09256114369191604,
+      -0.048021383174767784
+    ],
+    "rmse_change_percent": -0.03131719348705708,
+    "rmse_farm_wins": 32,
+    "rmse_per_seed_change_percent": [
+      -0.10208916879629326,
+      -0.08504881649108453,
+      -0.03694691785867121,
+      -0.08592050775482196,
+      0.15310193830175844
+    ],
+    "high_power_rmse_change_percent": -0.052512325718356845,
+    "high_power_rmse_farm_wins": 23,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.27045343199937344,
+      -0.7266600454676198,
+      -0.08628901626629437,
+      0.42296741761800316,
+      0.3803664636549575
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "TF+B",
+    "mae_change_percent": -0.1424258061485162,
+    "mae_farm_wins": 31,
+    "mae_per_seed_change_percent": [
+      -1.0228717585509473,
+      -0.46451306834186523,
+      0.4245333814454799,
+      0.2421349375148596,
+      0.10939751425182997
+    ],
+    "rmse_change_percent": -0.1623861672684801,
+    "rmse_farm_wins": 33,
+    "rmse_per_seed_change_percent": [
+      -0.7328763857138432,
+      0.055060861098121805,
+      0.10907981650478682,
+      -0.46950520978249477,
+      0.2285632125097692
+    ],
+    "high_power_rmse_change_percent": 0.10613073707401721,
+    "high_power_rmse_farm_wins": 27,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.5619688550708055,
+      -0.20696808239564213,
+      0.931621274285277,
+      1.2013290757944217,
+      0.17345685287699641
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.16812364547392766,
+    "mae_farm_wins": 33,
+    "mae_per_seed_change_percent": [
+      -1.1483627972143085,
+      -0.32832306828679547,
+      0.30473836864919335,
+      0.27715795559941636,
+      0.0539558871936352
+    ],
+    "rmse_change_percent": -0.15856794544406583,
+    "rmse_farm_wins": 32,
+    "rmse_per_seed_change_percent": [
+      -0.787986412568098,
+      0.06784385789866398,
+      0.08362663426941808,
+      -0.3911725183123216,
+      0.2368108359394272
+    ],
+    "high_power_rmse_change_percent": -0.19350692053048402,
+    "high_power_rmse_farm_wins": 31,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.7868847222554107,
+      -0.6448692253567145,
+      0.3586608859367235,
+      1.0237816119998078,
+      0.08002534868019051
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B",
+    "reference": "B-additive",
+    "mae_change_percent": 0.22681040049765677,
+    "mae_farm_wins": 8,
+    "mae_per_seed_change_percent": [
+      0.19088799091881992,
+      0.34351795638920546,
+      0.24525770577805694,
+      0.3797550620375789,
+      -0.025593931315415208
+    ],
+    "rmse_change_percent": 0.1431226269915653,
+    "rmse_farm_wins": 16,
+    "rmse_per_seed_change_percent": [
+      0.14669395177973055,
+      0.012181370692432303,
+      0.15028118450748362,
+      0.30353530861559896,
+      0.10332258917560289
+    ],
+    "high_power_rmse_change_percent": -0.07578515355163296,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.43540725346327136,
+      -0.5244279163838406,
+      -0.1550970359626258,
+      0.3087881875636356,
+      0.40826383025629465
+    ],
+    "both_metrics_seed_wins": 0,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.3261220895668826,
+    "mae_farm_wins": 41,
+    "mae_per_seed_change_percent": [
+      -0.26741709399566993,
+      0.1504762412378957,
+      -0.6293411255920978,
+      -0.30775203109955074,
+      -0.5762934921014984
+    ],
+    "rmse_change_percent": -0.05441826694508878,
+    "rmse_farm_wins": 29,
+    "rmse_per_seed_change_percent": [
+      -0.09611707622875221,
+      0.04818988367580879,
+      -0.5194480580852701,
+      0.35539133900996944,
+      -0.058882598401555075
+    ],
+    "high_power_rmse_change_percent": -0.020101411753459253,
+    "high_power_rmse_farm_wins": 26,
+    "high_power_rmse_per_seed_change_percent": [
+      0.6242075912441081,
+      -1.5528643321907842,
+      -1.5044817977585834,
+      1.0319778423754755,
+      1.3198562677028125
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "R0",
+    "mae_change_percent": 0.13130869011164226,
+    "mae_farm_wins": 25,
+    "mae_per_seed_change_percent": [
+      1.0103663624226433,
+      0.47822138372115575,
+      -0.36194992908826773,
+      -0.21902427809352698,
+      -0.2381379079147039
+    ],
+    "rmse_change_percent": 0.1618576377861558,
+    "rmse_farm_wins": 23,
+    "rmse_per_seed_change_percent": [
+      0.6478587123594393,
+      -0.1668785721665289,
+      -0.09944043927522239,
+      0.5873538006681001,
+      -0.15560092825571692
+    ],
+    "high_power_rmse_change_percent": -0.17277792523495705,
+    "high_power_rmse_farm_wins": 28,
+    "high_power_rmse_per_seed_change_percent": [
+      1.1683847722306462,
+      -0.4851498111468011,
+      -1.1622881676220498,
+      -0.6413129961590491,
+      0.26444546205126596
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "B-wrongS",
+    "mae_change_percent": 0.11216942195808599,
+    "mae_farm_wins": 27,
+    "mae_per_seed_change_percent": [
+      1.0263708438887464,
+      0.4250516965854212,
+      -0.3850785816385649,
+      -0.329525311633172,
+      -0.1619390553759814
+    ],
+    "rmse_change_percent": 0.14504002423441076,
+    "rmse_farm_wins": 24,
+    "rmse_per_seed_change_percent": [
+      0.6637263151391126,
+      -0.1318175568142843,
+      -0.11735638036192153,
+      0.4057208359589559,
+      -0.09161313721234299
+    ],
+    "high_power_rmse_change_percent": -0.15715087039125386,
+    "high_power_rmse_farm_wins": 25,
+    "high_power_rmse_per_seed_change_percent": [
+      1.3819275655982066,
+      -0.4904103924299408,
+      -0.9906539889645849,
+      -0.6917963194046473,
+      0.021652475934552662
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "B-symmetric",
+    "mae_change_percent": 0.13582099813047588,
+    "mae_farm_wins": 25,
+    "mae_per_seed_change_percent": [
+      1.001303569500367,
+      0.5450938379184977,
+      -0.39194877360223535,
+      -0.2847701376821665,
+      -0.17714065742521212
+    ],
+    "rmse_change_percent": -0.05322167174300896,
+    "rmse_farm_wins": 31,
+    "rmse_per_seed_change_percent": [
+      0.6206768902395021,
+      -0.08120058734202296,
+      -0.10973859522920293,
+      -0.6233729332648652,
+      -0.06133577762805764
+    ],
+    "high_power_rmse_change_percent": -0.1162722091386792,
+    "high_power_rmse_farm_wins": 33,
+    "high_power_rmse_per_seed_change_percent": [
+      1.4261559031743865,
+      -0.18333890371365902,
+      -0.9373486328880798,
+      -1.168846625047193,
+      0.3046444656728875
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "B-noS",
+    "mae_change_percent": 0.1058124107818692,
+    "mae_farm_wins": 26,
+    "mae_per_seed_change_percent": [
+      0.9891349068948285,
+      0.4329545972308946,
+      -0.3885493054937239,
+      -0.33388762262038796,
+      -0.15724687325601172
+    ],
+    "rmse_change_percent": 0.13128215784585784,
+    "rmse_farm_wins": 23,
+    "rmse_per_seed_change_percent": [
+      0.6354442376798941,
+      -0.1400325744479014,
+      -0.14586762222879024,
+      0.3853941476289924,
+      -0.0752891908147979
+    ],
+    "high_power_rmse_change_percent": -0.15847487224238677,
+    "high_power_rmse_farm_wins": 25,
+    "high_power_rmse_per_seed_change_percent": [
+      1.3120085886012323,
+      -0.5207697903206965,
+      -1.008514752562406,
+      -0.7691219722949061,
+      0.20655133333555842
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "B",
+    "mae_change_percent": 0.14262894657548486,
+    "mae_farm_wins": 24,
+    "mae_per_seed_change_percent": [
+      1.0334425505412748,
+      0.46668086193299985,
+      -0.4227387144862038,
+      -0.24155006042698712,
+      -0.10927796687244529
+    ],
+    "rmse_change_percent": 0.1626502888385728,
+    "rmse_farm_wins": 22,
+    "rmse_per_seed_change_percent": [
+      0.738287117657932,
+      -0.05503056079748658,
+      -0.1089609620872789,
+      0.47171995956825086,
+      -0.22804199240604728
+    ],
+    "high_power_rmse_change_percent": -0.10601821915658949,
+    "high_power_rmse_farm_wins": 28,
+    "high_power_rmse_per_seed_change_percent": [
+      1.5867534497628677,
+      0.20739732866972282,
+      -0.9230222030750634,
+      -1.187068477030273,
+      -0.17315650105971248
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.025734491882933863,
+    "mae_farm_wins": 30,
+    "mae_per_seed_change_percent": [
+      -0.12678791645402976,
+      0.13682557272118867,
+      -0.11928859289918048,
+      0.034938419963204126,
+      -0.05538104157533086
+    ],
+    "rmse_change_percent": 0.003824432173238357,
+    "rmse_farm_wins": 24,
+    "rmse_per_seed_change_percent": [
+      -0.055516897083052186,
+      0.012775962245714645,
+      -0.025425448203109102,
+      0.07870220241070758,
+      0.008228815384869748
+    ],
+    "high_power_rmse_change_percent": -0.2993199870959917,
+    "high_power_rmse_farm_wins": 45,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.22848472746621606,
+      -0.4388093382337921,
+      -0.5676718367492728,
+      -0.17543985382014737,
+      -0.09326972147324364
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "TF+B",
+    "reference": "B-additive",
+    "mae_change_percent": 0.36976284435810136,
+    "mae_farm_wins": 18,
+    "mae_per_seed_change_percent": [
+      1.2263032591821155,
+      0.811801950881974,
+      -0.17851780798072703,
+      0.13728770302876558,
+      -0.13484392966007785
+    ],
+    "rmse_change_percent": 0.30600570519634385,
+    "rmse_farm_wins": 20,
+    "rmse_per_seed_change_percent": [
+      0.8860640919860163,
+      -0.04285589358166142,
+      0.04115647459572713,
+      0.7766871048189294,
+      -0.12495502212140908
+    ],
+    "high_power_rmse_change_percent": -0.18172302663804762,
+    "high_power_rmse_farm_wins": 32,
+    "high_power_rmse_per_seed_change_percent": [
+      1.1444373566847466,
+      -0.31811823720349075,
+      -1.076687658959441,
+      -0.8819458167020011,
+      0.23440039383302302
+    ],
+    "both_metrics_seed_wins": 1,
+    "dual_threshold": false,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "TF_R3",
+    "mae_change_percent": -0.6933212894047358,
+    "mae_farm_wins": 49,
+    "mae_per_seed_change_percent": [
+      -1.4756247191535121,
+      -0.6560002865203196,
+      -0.4516295567963513,
+      -0.444429586956796,
+      -0.4420456341453938
+    ],
+    "rmse_change_percent": -0.35932441891937117,
+    "rmse_farm_wins": 36,
+    "rmse_per_seed_change_percent": [
+      -0.9735548482883161,
+      0.09108481246777878,
+      -0.5603739025381471,
+      -0.4180488344201705,
+      0.0661550878244821
+    ],
+    "high_power_rmse_change_percent": 0.16191585327376412,
+    "high_power_rmse_farm_wins": 25,
+    "high_power_rmse_per_seed_change_percent": [
+      -0.514343427119035,
+      -1.2386865829093208,
+      -0.43245027756886323,
+      1.9309536237849034,
+      1.0829175109592137
+    ],
+    "both_metrics_seed_wins": 3,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "R0",
+    "mae_change_percent": -0.23757568762637904,
+    "mae_farm_wins": 52,
+    "mae_per_seed_change_percent": [
+      -0.2133209351788512,
+      -0.33089436028863606,
+      -0.18376016572734244,
+      -0.35582347924080215,
+      -0.10343345198586817
+    ],
+    "rmse_change_percent": -0.14370831177730192,
+    "rmse_farm_wins": 51,
+    "rmse_per_seed_change_percent": [
+      -0.23611326477103178,
+      -0.12407585240014063,
+      -0.1405390729430911,
+      -0.1878741101638881,
+      -0.030684247642731588
+    ],
+    "high_power_rmse_change_percent": 0.008961386305506025,
+    "high_power_rmse_farm_wins": 25,
+    "high_power_rmse_per_seed_change_percent": [
+      0.023676453368803863,
+      -0.16756462758275026,
+      -0.08653219007417334,
+      0.24277395528564671,
+      0.029974807152233218
+    ],
+    "both_metrics_seed_wins": 5,
+    "dual_threshold": true,
+    "main_pass": true
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "B-wrongS",
+    "mae_change_percent": -0.25664444659440067,
+    "mae_farm_wins": 53,
+    "mae_per_seed_change_percent": [
+      -0.1975103395621014,
+      -0.3836358906519455,
+      -0.2069301808808044,
+      -0.46617301643553377,
+      -0.027131711181449525
+    ],
+    "rmse_change_percent": -0.16047461947094055,
+    "rmse_farm_wins": 48,
+    "rmse_per_seed_change_percent": [
+      -0.22038502428264328,
+      -0.08899980489429637,
+      -0.15844764349350893,
+      -0.36810722749213154,
+      0.033383599393066454
+    ],
+    "high_power_rmse_change_percent": 0.02461689080583973,
+    "high_power_rmse_farm_wins": 24,
+    "high_power_rmse_per_seed_change_percent": [
+      0.23480303526328683,
+      -0.17284199714089343,
+      0.08697006596205537,
+      0.19184143480632798,
+      -0.21225040211999557
+    ],
+    "both_metrics_seed_wins": 4,
+    "dual_threshold": true,
+    "main_pass": true
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "B-symmetric",
+    "mae_change_percent": -0.23308000297896925,
+    "mae_farm_wins": 45,
+    "mae_per_seed_change_percent": [
+      -0.22227393714620014,
+      -0.2645604064228646,
+      -0.2138126592940659,
+      -0.4214792015963198,
+      -0.04235383934646508
+    ],
+    "rmse_change_percent": -0.3581314741961994,
+    "rmse_farm_wins": 49,
+    "rmse_per_seed_change_percent": [
+      -0.2630563538533526,
+      -0.038361133767028655,
+      -0.1508329922827678,
+      -1.3892697590143777,
+      0.06369883939221221
+    ],
+    "high_power_rmse_change_percent": 0.06556997323929892,
+    "high_power_rmse_farm_wins": 30,
+    "high_power_rmse_per_seed_change_percent": [
+      0.27853093442615773,
+      0.1352094594387232,
+      0.140855600943679,
+      -0.2894536325487418,
+      0.07007980450211004
+    ],
+    "both_metrics_seed_wins": 4,
+    "dual_threshold": true,
+    "main_pass": true
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "B-noS",
+    "mae_change_percent": -0.2629780385010272,
+    "mae_farm_wins": 52,
+    "mae_per_seed_change_percent": [
+      -0.2342951828242068,
+      -0.37579662928319824,
+      -0.21040711167659154,
+      -0.47052934671696356,
+      -0.022433193395454687
+    ],
+    "rmse_change_percent": -0.17419051443838818,
+    "rmse_farm_wins": 47,
+    "rmse_per_seed_change_percent": [
+      -0.24841870536016497,
+      -0.09721834465656887,
+      -0.1869471559657554,
+      -0.38827725779767563,
+      0.04972796890116982
+    ],
+    "high_power_rmse_change_percent": 0.023290478558224414,
+    "high_power_rmse_farm_wins": 23,
+    "high_power_rmse_per_seed_change_percent": [
+      0.16567518322885277,
+      -0.2032982820282636,
+      0.06891490467080263,
+      0.11382774342851842,
+      -0.027783934844760605
+    ],
+    "both_metrics_seed_wins": 4,
+    "dual_threshold": true,
+    "main_pass": true
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "B",
+    "mae_change_percent": -0.2262971350593168,
+    "mae_farm_wins": 47,
+    "mae_per_seed_change_percent": [
+      -0.19052430290478206,
+      -0.34234195031761505,
+      -0.24465766400431077,
+      -0.3783183788433009,
+      0.0256004834855883
+    ],
+    "rmse_change_percent": -0.14291807888262564,
+    "rmse_farm_wins": 39,
+    "rmse_per_seed_change_percent": [
+      -0.14647907583485997,
+      -0.012179887015240087,
+      -0.15005567905557182,
+      -0.30261675989951,
+      -0.10321594379002486
+    ],
+    "high_power_rmse_change_percent": 0.07584263100599564,
+    "high_power_rmse_farm_wins": 23,
+    "high_power_rmse_per_seed_change_percent": [
+      0.4373113387524219,
+      0.5271926618758416,
+      0.15533796053515125,
+      -0.307837621352014,
+      -0.40660381395150047
+    ],
+    "both_metrics_seed_wins": 4,
+    "dual_threshold": true,
+    "main_pass": true
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "TF+B",
+    "mae_change_percent": -0.3684006356889369,
+    "mae_farm_wins": 37,
+    "mae_per_seed_change_percent": [
+      -1.21144724216814,
+      -0.8052647955618331,
+      0.17883706398720278,
+      -0.13709948229865265,
+      0.13502600402997
+    ],
+    "rmse_change_percent": -0.3050721669604739,
+    "rmse_farm_wins": 35,
+    "rmse_per_seed_change_percent": [
+      -0.8782819509918993,
+      0.04287426773221803,
+      -0.041139543010149104,
+      -0.7707011682286047,
+      0.12511135504278403
+    ],
+    "high_power_rmse_change_percent": 0.18205386042331462,
+    "high_power_rmse_farm_wins": 23,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.13148818322939,
+      0.31913345893739287,
+      1.0884063963078061,
+      0.8897933115908696,
+      -0.23385224325385146
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": true,
+    "main_pass": false
+  },
+  {
+    "candidate": "B-additive",
+    "reference": "TF_E2L",
+    "mae_change_percent": -0.3940403215401789,
+    "mae_farm_wins": 35,
+    "mae_per_seed_change_percent": [
+      -1.3366991899048775,
+      -0.6695410310091021,
+      0.05933513887081965,
+      -0.10220896272834512,
+      0.07957018364721513
+    ],
+    "rmse_change_percent": -0.30125940206533475,
+    "rmse_farm_wins": 34,
+    "rmse_per_seed_change_percent": [
+      -0.9333112531881183,
+      0.05565570757817273,
+      -0.06655453130006705,
+      -0.6926055246113005,
+      0.13335046561009367
+    ],
+    "high_power_rmse_change_percent": -0.1178110502641938,
+    "high_power_rmse_farm_wins": 33,
+    "high_power_rmse_per_seed_change_percent": [
+      -1.3573876330038481,
+      -0.12107626671564731,
+      0.5145559829773161,
+      0.7127924056855806,
+      -0.3269038513911582
+    ],
+    "both_metrics_seed_wins": 2,
+    "dual_threshold": true,
+    "main_pass": false
+  }
+]

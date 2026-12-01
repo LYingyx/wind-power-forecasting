@@ -16,9 +16,47 @@ CH = ['msl', 'u10', 'v10', 't2m', 'z1000', 'z925', 'q1000', 'q925', 't1000', 't9
 CI = {c: i for i, c in enumerate(CH)}
 T0 = 1640995200  # 2022-01-01 00 UTC
 T1 = 1704067200  # 2024-01-01 00 UTC (exclusive)
+T2 = 1735689600  # 2025-01-01 00 UTC: end of the data (test year = [T1, T2))
+TRAIN_YEARS, TEST_YEAR = (2022, 2023), 2024
 R_EARTH = 6371.0
 LAT = np.load(STATIC / 'weather_latitude.npy')   # 24, descending 47.25..41.5
 LON = np.load(STATIC / 'weather_longitude.npy')  # 25, ascending 120.75..126.75
+REGION = os.environ.get('REGION', 'JL')
+if REGION == 'FJ':   # Fujian: same pipeline, own power file, Pangu frames (00 UTC issue, leads 0-45), crop grid and output dir
+    _FJ = Path('/shared_data_ssd3/liying/fujian_pangu_daily_20261127')
+    OUT = Path('/shared_data_ssd3/liying/fujian_proto/output'); BUNDLE = _FJ; POWER_H5 = Path('/shared_data_ssd3/liying/fujian_proto/fujian_37farm.h5')
+    LAT = np.load(_FJ / 'weather_latitude.npy'); LON = np.load(_FJ / 'weather_longitude.npy')   # 28.25..22.5 N, 115..121 E
+if REGION == 'JLHO':   # Jilin held-out farms (15, strict QC 2026-11-28): same Pangu / ERA5 as JL, own power file and output dir
+    POWER_H5 = Path('/shared_data_ssd3/liying/cf_proto/jilin_ho15.h5'); OUT = Path('/shared_data_ssd3/liying/cf_proto/jlho/output')
+if REGION == 'JX':   # Jiangxi (29 moderate-quality farms, cold-start target): data 2024-2025 only -> fit / in-domain training year 2024,
+    # test year 2025; own Pangu crop (26 x 20, same grid as the Jiangxi ERA5 100 m crop) and output dir.
+    # OUT/era5_100m.npy = 2024 hours, OUT/era5_100m_2024.npy = the TEST-year (2025) hours (file names kept for the shared pipeline)
+    _JX = Path('/shared_data_ssd3/liying/jiangxi_pangu_daily_20261130')
+    OUT = Path('/shared_data_ssd3/liying/cf_proto/jx/output'); BUNDLE = _JX; POWER_H5 = Path('/shared_data_ssd3/liying/cf_proto/jx/jiangxi_moderate29.h5')
+    LAT = np.load(_JX / 'weather_latitude.npy'); LON = np.load(_JX / 'weather_longitude.npy')   # 30.75..24.5 N, 113.25..118 E
+    T0, T1, T2 = 1704067200, 1735689600, 1767225600; TRAIN_YEARS, TEST_YEAR = (2024,), 2025
+if REGION == 'JXREF':   # the 8 Jiangxi regional reference farms (region_qc/jx/jx_reference.json): same grid / years as JX, own power file
+    _JX = Path('/shared_data_ssd3/liying/jiangxi_pangu_daily_20261130')
+    OUT = Path('/shared_data_ssd3/liying/cf_proto/jxref/output'); BUNDLE = _JX; POWER_H5 = Path('/shared_data_ssd3/liying/cf_proto/jxref/jiangxi_ref8.h5')
+    LAT = np.load(_JX / 'weather_latitude.npy'); LON = np.load(_JX / 'weather_longitude.npy')
+    T0, T1, T2 = 1704067200, 1735689600, 1767225600; TRAIN_YEARS, TEST_YEAR = (2024,), 2025
+if os.environ.get('DATA_OUT'): OUT = Path(os.environ['DATA_OUT'])   # alternative output dir (e.g. pooled-power-curve rebuild of a region)
+GPOW_POOL = os.environ.get('GPOW_POOL')   # npz (u, g): one power curve pooled over the source farms replaces the per-farm isotonic fit
+
+
+class _PoolCurve:
+    def __init__(self, path):
+        z = np.load(path); self.u, self.g = z['u'], z['g']
+    def predict(self, x): return np.interp(np.asarray(x, float), self.u, self.g)
+
+
+def power_curve(u, cf):
+    """gpow_dec curve: per-farm isotonic fit (original) or, with GPOW_POOL, the pooled source curve (no target power used)"""
+    if GPOW_POOL: return _PoolCurve(GPOW_POOL)
+    from sklearn.isotonic import IsotonicRegression
+    return IsotonicRegression(out_of_bounds='clip').fit(u, cf)
+
+
 DLAT = 0.25
 DY_KM = np.deg2rad(DLAT) * R_EARTH                       # ~27.8 km
 def dx_km(lat): return np.deg2rad(DLAT) * R_EARTH * np.cos(np.deg2rad(lat))
@@ -70,6 +108,9 @@ def load_pangu():
 
 def load_era5():
     """hourly ERA5 crop (14 channels) for 2022-2023 + 100 m wind if extracted; returns dict by hour index."""
+    if REGION in ('FJ', 'JX', 'JXREF'):   # only the 100 m wind exists for Fujian (used for the decoded-u100 target, power curve and cleaning labels)
+        n = (T1 - T0) // 3600
+        return None, np.full(n, -1, np.int64), np.load(OUT / 'era5_100m.npy', mmap_mode='r')
     era = np.load(ERA5_DIAG / 'era5_crop.npy', mmap_mode='r')
     valid = np.load(ERA5_DIAG / 'valid_unix.npy')
     done = np.load(ERA5_DIAG / 'surface_done.npy') & np.load(ERA5_DIAG / 'pressure_done.npy')

@@ -1,0 +1,59 @@
+{
+  "version": 5,
+  "date": "2026-11-16",
+  "task": "R4 teacher-gradient isolation",
+  "farms": 55,
+  "cohort_unchanged": true,
+  "data_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036",
+  "train_year": 2022,
+  "selection_year": 2023,
+  "pangu_issue_utc": 0,
+  "latency_hours": 15,
+  "regional_delay_minutes": 0,
+  "horizon": "0-6h / 15min",
+  "effective_batch": 512,
+  "optimizer": "AdamW",
+  "lr": 0.0002,
+  "weight_decay": 0.0001,
+  "dropout": 0.05,
+  "checkpoint_selection": "strict minimum 2023 farm-macro MAE once each epoch",
+  "only_scientific_change": "teacher power/KL losses update teacher only; all student parameters and teacher latent inputs detached in that path",
+  "unchanged": {
+    "parameters_per_segment": 4,
+    "segments": 7,
+    "posterior_std": 0.1,
+    "kl_weight": 0.001,
+    "flow_weight": 0.1,
+    "training_draws": 4,
+    "inference_draws": 8,
+    "euler_steps": 8,
+    "loss": "teacher MAE + student-mean MAE + 0.1 flow MSE + 0.001 posterior KL"
+  },
+  "student_path": "student MAE trains the shared prediction path; matching trains flow/context as before",
+  "initialization": "from original seed initialization, never resume a shared-teacher checkpoint",
+  "main_gate": {
+    "mae_change_percent_max": -0.1,
+    "rmse_change_percent_max": -0.1,
+    "farm_wins_min": 28,
+    "both_metrics_seed_wins_min": 4,
+    "high_power_rmse_change_percent_max": 0.1,
+    "references": [
+      "R0",
+      "TF_R3",
+      "TF_E2L"
+    ]
+  },
+  "mechanism_references": [
+    "R3",
+    "R4-ISO-noS",
+    "R4-ISO-wrongS"
+  ],
+  "mechanism_gate": ">=0.1% MAE/RMSE improvement against all three references",
+  "old_flow_comparison": "paired existing seeds 42,43,45 only, descriptive; never compare a 3-seed average against 5 seeds",
+  "limitations": [
+    "Does not remove nonlinear latent-weather context or reduce the 28-parameter posterior",
+    "Gradient isolation is a testable repair, not a guarantee of superiority",
+    "Not an independently identified timing-only A in the proposed A/B factorial",
+    "2023 is a development/selection year, not independent test"
+  ]
+}

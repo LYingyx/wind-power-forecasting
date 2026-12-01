@@ -1,0 +1,15 @@
+% Add \usepackage{graphicx} in the preamble.
+% Paths below are relative to project/figures/.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{hfull_implementation_v21_20261117/implementation_main.pdf}
+  \caption{Implementation of H-FULL on the W0 backbone. Full-history convolutional features, operating state, full-window wind changes and target time jointly determine a rank-two additive correction before weather alignment. Standard Transformer blocks retain the stated layer configuration. Stars mark zero-initialized layers. Batch dimensions are omitted.}
+  \label{fig:hfull-implementation}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{hfull_implementation_v21_20261117/implementation_modules.pdf}
+  \caption{Retained context and adapter modules of the W0 backbone. Five projected context branches are summed into $C$, while the neutral adapter produces $A$ from aligned weather and learned time-dependent conditioning. NeighborReadout uses pooled neighbor power history with geometry keys and a null token. Decoder queries are $Q=w+A+C$.}
+  \label{fig:hfull-context-modules}
+\end{figure*}

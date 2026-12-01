@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs/R4_ISO_r42/metrics.json",
+    "sha256": "323252cb454b80ffbbc5d95c33ad55510e7d25f3e31dabdc5dec37cadc5397a8"
+  },
+  {
+    "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs/R4_ISO_r43/metrics.json",
+    "sha256": "4b58bf47759faf60934a3adb92b1a9771b78cf9eba342ace6bcdaded8733b3f7"
+  },
+  {
+    "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs/R4_ISO_r44/metrics.json",
+    "sha256": "758ff526df2a9de13123060f1f970876c513286df6990e8fe3e959f01916e266"
+  },
+  {
+    "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs/R4_ISO_r45/metrics.json",
+    "sha256": "cf355ad713b57c062c2f3b43d66a450ccd8c97c613944ec1cbb918fac9a2a2dd"
+  },
+  {
+    "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_flow_isolated_20261116_v5/jobs/R4_ISO_r46/metrics.json",
+    "sha256": "a50c7e746d22dd069c36cb020164486354a732ec3cef406ca9fde8d438bdaf44"
+  }
+]

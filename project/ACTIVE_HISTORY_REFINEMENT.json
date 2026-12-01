@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-11-17T01:02:19.000124+08:00",
+  "run": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_history_refinement_20261116_v7",
+  "status_path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_history_refinement_20261116_v7/STATUS.json",
+  "scope": "40 deterministic history-refinement and additive attribution jobs; independent of v5/v6"
+}

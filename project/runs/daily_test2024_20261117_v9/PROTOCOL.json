@@ -1,0 +1,60 @@
+{
+  "created": "2026-11-17T13:36:27.299253+08:00",
+  "evaluation_year": 2024,
+  "purpose": "Cross-year test re-evaluation of all 105 completed v4-v7 runs and 15 paired baseline checkpoints",
+  "selection_year": 2023,
+  "checkpoint_selection": "Original per-run best farm-macro MAE on frozen 2023 validation set",
+  "training_year": 2022,
+  "refit": false,
+  "farms": 55,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "jobs": 120,
+  "previously_viewed_2024": true,
+  "test_is_untouched_blind_holdout": false,
+  "no_test_selection": true,
+  "normalization": "Frozen 2022 statistics",
+  "cohort": "Frozen original 55 farms; no new exclusions",
+  "test_origins": "All 27982 origins from existing daily protocol test cache; original November exclusion retained",
+  "metrics": "Mean over 55 farm MAEs and farm RMSEs, then equal mean over 5 seeds; high power uses origin >= 0.75",
+  "inference": "FP32, TF32 off, original K=8 stateless samples and original 8-step flow integration",
+  "thresholds": {
+    "mae_pct": -0.1,
+    "rmse_pct": -0.1,
+    "min_farms_each": 28,
+    "min_dual_seeds": 4,
+    "max_high_rmse_pct": 0.1
+  },
+  "manifest_sha256": "f2b52459beb2c72177ad68771fafadbc29a91c0ba83b4536cf7bc0313831e1b6",
+  "code_adapter_changes": [
+    {
+      "file": "engines/v4/code/base_data.py",
+      "change": "Allow test split; model and metric implementation unchanged.",
+      "original_sha256": "c352c1233329d4cc0c258662c503cd59c83c068f7acbaf812cc45482443c2aaa",
+      "sha256": "02aaa563c47d52c65e5495d56de70925bbca61bf722ce6cdf257f2029c78ba60"
+    },
+    {
+      "file": "engines/v5/code/base_data.py",
+      "change": "Allow test split; model and metric implementation unchanged.",
+      "original_sha256": "c352c1233329d4cc0c258662c503cd59c83c068f7acbaf812cc45482443c2aaa",
+      "sha256": "02aaa563c47d52c65e5495d56de70925bbca61bf722ce6cdf257f2029c78ba60"
+    },
+    {
+      "file": "engines/v6/code/base_data.py",
+      "change": "Allow test split; model and metric implementation unchanged.",
+      "original_sha256": "c352c1233329d4cc0c258662c503cd59c83c068f7acbaf812cc45482443c2aaa",
+      "sha256": "02aaa563c47d52c65e5495d56de70925bbca61bf722ce6cdf257f2029c78ba60"
+    },
+    {
+      "file": "engines/v7/code/base_data.py",
+      "change": "Allow test split; model and metric implementation unchanged.",
+      "original_sha256": "c352c1233329d4cc0c258662c503cd59c83c068f7acbaf812cc45482443c2aaa",
+      "sha256": "02aaa563c47d52c65e5495d56de70925bbca61bf722ce6cdf257f2029c78ba60"
+    }
+  ]
+}

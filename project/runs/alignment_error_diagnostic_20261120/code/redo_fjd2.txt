@@ -1,0 +1,3 @@
+swode_joint.py J53 J_GRUhr 1 _FNghr JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_GRUhr 2 _JNghr JESI=1 JNT=1
+swode_joint.py J53 J_GRUhr 4 _FNghr JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1

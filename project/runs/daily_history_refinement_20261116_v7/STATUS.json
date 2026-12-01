@@ -1,0 +1,270 @@
+{
+  "timestamp": "2026-11-17T01:02:18.997773+08:00",
+  "run": "daily_history_refinement_20261116_v7",
+  "planned": 40,
+  "completed": 40,
+  "active": [],
+  "progress": {},
+  "failures": [],
+  "errors": [],
+  "gates": {
+    "timestamp": "2026-11-17T01:02:18.826721+08:00",
+    "complete_groups": [
+      "ADD-noS",
+      "ADD-wrongS",
+      "B-additive",
+      "H-FULL",
+      "H-SUMMARY",
+      "H-noS",
+      "H-wrongS",
+      "R0",
+      "TF-ADD",
+      "TF-H-FULL",
+      "TF_E2L",
+      "TF_R3"
+    ],
+    "finished": true,
+    "history_attribution": false,
+    "history_main": false,
+    "additive_state_attribution": false,
+    "additive_vs_R0": true,
+    "history_transfer": false,
+    "additive_transfer": false,
+    "pure_timing_or_physical_weather_recovery_claim": false
+  },
+  "hosts": {
+    "v1006001": {
+      "done": [
+        "ADD_noS_r42",
+        "TF_ADD_r42",
+        "ADD_noS_r43",
+        "ADD_noS_r44",
+        "ADD_noS_r45",
+        "ADD_noS_r46"
+      ],
+      "status": {
+        "timestamp": "2026-11-16T23:51:01.169457+08:00",
+        "host": "v1006001",
+        "pid": 1097666,
+        "active": [],
+        "decisions": {
+          "7": {
+            "launch": true,
+            "yield_count": 0,
+            "reason": "fill_pair",
+            "free_mib": 16142,
+            "reserve_mib": 3072,
+            "worker_budget_mib": 2304,
+            "other_project_workers": []
+          }
+        },
+        "failed": [],
+        "eligible": 0,
+        "stopping": false,
+        "storage": {
+          "ok": true,
+          "paths": [
+            {
+              "label": "metadata",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_history_refinement_20261116_v7",
+              "available_mib": 1472892.48046875,
+              "reserve_mib": 512.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "jobs",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_history_refinement_20261116_v7/jobs",
+              "available_mib": 1472892.48046875,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "data",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_protocol_restart_20261114_v1/data",
+              "available_mib": 1472892.48046875,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            }
+          ]
+        }
+      },
+      "fresh": false
+    },
+    "v1006002": {
+      "done": [
+        "H_noS_r42",
+        "ADD_wrongS_r42",
+        "H_noS_r43",
+        "ADD_wrongS_r43",
+        "TF_ADD_r43",
+        "H_noS_r44",
+        "ADD_wrongS_r44",
+        "TF_ADD_r44",
+        "H_noS_r45",
+        "ADD_wrongS_r45",
+        "TF_ADD_r45",
+        "H_noS_r46",
+        "ADD_wrongS_r46",
+        "TF_ADD_r46"
+      ],
+      "status": {
+        "timestamp": "2026-11-16T23:10:34.250793+08:00",
+        "host": "v1006002",
+        "pid": 2188333,
+        "active": [],
+        "decisions": {
+          "4": {
+            "launch": true,
+            "yield_count": 0,
+            "reason": "fill_pair",
+            "free_mib": 16145,
+            "reserve_mib": 3072,
+            "worker_budget_mib": 2304,
+            "other_project_workers": []
+          }
+        },
+        "failed": [],
+        "eligible": 0,
+        "stopping": false,
+        "storage": {
+          "ok": true,
+          "paths": [
+            {
+              "label": "metadata",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_history_refinement_20261116_v7",
+              "available_mib": 31737521.125,
+              "reserve_mib": 512.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "jobs",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_history_refinement_20261116_v7/jobs",
+              "available_mib": 31737521.125,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            },
+            {
+              "label": "data",
+              "path": "/home/liying/wind_physics_project/project/runs/daily_protocol_restart_20261114_v1/data",
+              "available_mib": 31737521.125,
+              "reserve_mib": 2048.0,
+              "quota_headroom_mib": null,
+              "ok": true
+            }
+          ]
+        }
+      },
+      "fresh": false
+    },
+    "local4090": {
+      "timestamp": "2026-11-17T01:02:11.555560+08:00",
+      "host": "local4090",
+      "pid": 920554,
+      "active": [
+        {
+          "id": "H_wrongS_r46",
+          "pid": 1216419,
+          "gpu": "4",
+          "host": "local4090"
+        },
+        {
+          "id": "TF_H_FULL_r46",
+          "pid": 1217603,
+          "gpu": "4",
+          "host": "local4090"
+        }
+      ],
+      "decisions": {
+        "7": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 11591,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "5": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 12144,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "6": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "external_compute_saturated",
+          "free_mib": 12144,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "other_project_workers": []
+        },
+        "4": {
+          "launch": false,
+          "yield_count": 0,
+          "reason": "measuring_robust_step_windows",
+          "free_mib": 11928,
+          "reserve_mib": 3684,
+          "worker_budget_mib": 2304,
+          "efficiency": {
+            "version": 4,
+            "cap": 3,
+            "workers": 2,
+            "slowdown_ratio": null,
+            "paired_incremental_slowdown": null,
+            "estimated_aggregate_gain": null,
+            "max_slowdown": 1.5,
+            "max_incremental_slowdown": 1.35,
+            "waiting_for_step_calibration": true,
+            "stable_seconds": 1759.3,
+            "per_job_step_seconds": {
+              "H_wrongS_r46": 0.0822100486420095,
+              "TF_H_FULL_r46": 0.07871505491901189
+            }
+          },
+          "other_project_workers": []
+        }
+      },
+      "failed": [],
+      "eligible": 1,
+      "stopping": false,
+      "storage": {
+        "ok": true,
+        "paths": [
+          {
+            "label": "metadata",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_history_refinement_20261116_v7",
+            "available_mib": 1034111.91015625,
+            "reserve_mib": 512.0,
+            "quota_headroom_mib": 1034111.91015625,
+            "ok": true
+          },
+          {
+            "label": "jobs",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_history_refinement_20261116_v7/jobs",
+            "available_mib": 1034111.91015625,
+            "reserve_mib": 2048.0,
+            "quota_headroom_mib": 1034111.91015625,
+            "ok": true
+          },
+          {
+            "label": "data",
+            "path": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/daily_protocol_restart_20261114_v1/data",
+            "available_mib": 1034111.91015625,
+            "reserve_mib": 2048.0,
+            "quota_headroom_mib": 1034111.91015625,
+            "ok": true
+          }
+        ]
+      }
+    }
+  }
+}

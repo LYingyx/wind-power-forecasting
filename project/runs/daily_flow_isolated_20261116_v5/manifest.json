@@ -1,0 +1,302 @@
+[
+  {
+    "id": "R4_ISO_r42",
+    "group": "R4-ISO",
+    "stage": "isolated_flow",
+    "representation": "R4",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 42,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_noS_r42",
+    "group": "R4-ISO-noS",
+    "stage": "isolated_flow",
+    "representation": "R4-noS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 42,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_wrongS_r42",
+    "group": "R4-ISO-wrongS",
+    "stage": "isolated_flow",
+    "representation": "R4-wrongS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 42,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_r43",
+    "group": "R4-ISO",
+    "stage": "isolated_flow",
+    "representation": "R4",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 43,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_noS_r43",
+    "group": "R4-ISO-noS",
+    "stage": "isolated_flow",
+    "representation": "R4-noS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 43,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_wrongS_r43",
+    "group": "R4-ISO-wrongS",
+    "stage": "isolated_flow",
+    "representation": "R4-wrongS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 43,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_r44",
+    "group": "R4-ISO",
+    "stage": "isolated_flow",
+    "representation": "R4",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 44,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_noS_r44",
+    "group": "R4-ISO-noS",
+    "stage": "isolated_flow",
+    "representation": "R4-noS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 44,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_wrongS_r44",
+    "group": "R4-ISO-wrongS",
+    "stage": "isolated_flow",
+    "representation": "R4-wrongS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 44,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_r45",
+    "group": "R4-ISO",
+    "stage": "isolated_flow",
+    "representation": "R4",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 45,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_noS_r45",
+    "group": "R4-ISO-noS",
+    "stage": "isolated_flow",
+    "representation": "R4-noS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 45,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_wrongS_r45",
+    "group": "R4-ISO-wrongS",
+    "stage": "isolated_flow",
+    "representation": "R4-wrongS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 45,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_r46",
+    "group": "R4-ISO",
+    "stage": "isolated_flow",
+    "representation": "R4",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 46,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_noS_r46",
+    "group": "R4-ISO-noS",
+    "stage": "isolated_flow",
+    "representation": "R4-noS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 46,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  },
+  {
+    "id": "R4_ISO_wrongS_r46",
+    "group": "R4-ISO-wrongS",
+    "stage": "isolated_flow",
+    "representation": "R4-wrongS",
+    "teacher_isolation": true,
+    "family": "W0",
+    "input": "R3",
+    "condition": "neutral",
+    "weather_variant": "E2L",
+    "seed": 46,
+    "config_from": "W0_R3",
+    "epochs": 80,
+    "patience": 10,
+    "mse_weight": 0.0,
+    "dependencies": [
+      "assets/selected/W0_R3.json"
+    ],
+    "preprocess_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036"
+  }
+]

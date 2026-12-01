@@ -1,0 +1,42 @@
+{
+  "timestamp": "2026-11-16T17:17:54.892064+08:00",
+  "scope": "Exploratory power-quality sensitivity, rules fixed before reading per-farm model errors for this audit",
+  "primary": {
+    "name": "exclude_large_scale_shifts",
+    "rule": "abs(q99_2023-q99_2022)>0.20 AND max/min>1.40",
+    "excluded": [
+      {
+        "id": "1043034",
+        "name": "腾字风电"
+      },
+      {
+        "id": "1043045",
+        "name": "东新风场"
+      },
+      {
+        "id": "1043052",
+        "name": "舍力平价"
+      }
+    ]
+  },
+  "secondary": {
+    "name": "also_exclude_persistent_nonzero_constant",
+    "rule": "fraction of >=6h nonzero constant runs >1% in either year",
+    "additional": [
+      {
+        "id": "1043011",
+        "name": "通榆风场"
+      },
+      {
+        "id": "1043019",
+        "name": "鑫丰风场"
+      },
+      {
+        "id": "1043050",
+        "name": "鑫丰平价风场"
+      }
+    ]
+  },
+  "material_effect": "Report all sign changes; flag >=0.1 percentage-point change in paired MAE/RMSE/high-power-RMSE relative effect or crossing the predeclared overall/high-power/seed gates. Do not choose a subset by a favorable effect.",
+  "limitation": "Existing-prediction sensitivity does not remove suspect farms from shared training or regional inputs; cannot establish cleaned-training effect."
+}

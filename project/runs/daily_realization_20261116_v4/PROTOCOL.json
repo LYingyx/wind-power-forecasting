@@ -1,0 +1,79 @@
+{
+  "version": 4,
+  "date": "2026-11-16",
+  "data_fingerprint": "bb838b5c77790c527bea81bacbffd12fd9f626d199b502c2cfb435dcc5f1c036",
+  "task": "single-farm 0-6h at 15min; unchanged 55-farm shared training",
+  "train_year": 2022,
+  "selection_year": 2023,
+  "pangu_issue_utc": 0,
+  "latency_hours": 15,
+  "regional_delay_minutes": 0,
+  "effective_batch": 512,
+  "optimizer": "AdamW",
+  "lr": 0.0002,
+  "weight_decay": 0.0001,
+  "dropout": 0.05,
+  "checkpoint_selection": "strict minimum 2023 farm-macro MAE once each epoch",
+  "backbone": "exact v2 copy; same initialization and dropout RNG; existing R0/TF references reused",
+  "B": {
+    "formula": "base + beta*(base-origin)",
+    "beta_bound": 0.5,
+    "segment_count": 7,
+    "hidden_width": 32,
+    "state_dimension": 17,
+    "output_dimension": 2,
+    "zero_initialization": true,
+    "wind_features": "10m and 1000hPa speed midpoint-origin and segment-endpoint differences / 10m/s",
+    "time": "hourly segment midpoint / 6h",
+    "expansion": "same fixed Gaussian kernels sigma=0.75h",
+    "direction": "sign of forecast 1000hPa wind-speed change at each target relative to origin",
+    "noS": "same architecture; state inputs all zero",
+    "wrongS": "same-site training donor; same month/clock >=2 days away",
+    "additive": "same c/wind/time MLP, direct learned 2-to-d additive weather-query residual; 2*d extra weights",
+    "symmetric": "same two outputs averaged; no directional branch selection",
+    "limitations": [
+      "not a hard power-bound constraint",
+      "wind direction is not true future power direction",
+      "low-dimensional weather conditioning remains nonlinear; no claim of strict global linearity"
+    ]
+  },
+  "training_jobs": 30,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "unchanged_cohort": true,
+  "main_gate": {
+    "mae_change_percent_max": -0.1,
+    "rmse_change_percent_max": -0.1,
+    "farm_wins_min": 28,
+    "both_metrics_seed_wins_min": 4,
+    "high_power_rmse_change_percent_max": 0.1,
+    "references": [
+      "R0",
+      "TF_R3",
+      "TF_E2L"
+    ]
+  },
+  "B_gate": "main_pass versus R0 AND >=0.1% MAE/RMSE improvement versus B-noS and B-wrongS",
+  "attribution": ">=0.1% MAE/RMSE improvement versus B-additive to attribute gain to change modulation beyond direct state input",
+  "direction": ">=0.1% MAE/RMSE improvement versus B-symmetric to claim directional split is necessary",
+  "transfer": "TF+B main_pass versus TF_E2L; evidence of benefit on second backbone, not proof of exclusive mechanism",
+  "required_diagnostics": [
+    "high-power downward and upward separately",
+    "true changes >0.3",
+    "horizons",
+    "hour/quarter-hour"
+  ],
+  "A_status": "not launched: v3 R4L generates amplitude beta and cannot independently represent temporal allocation; define timing-only A before training",
+  "limitations": [
+    "2023 used for selection and development; not independent test",
+    "R0 E2L chosen among seven encodings",
+    "2024 previously inspected; later review exploratory",
+    "predictive interaction is not causal physical identification",
+    "no data-quality cohort changes in this run"
+  ]
+}
