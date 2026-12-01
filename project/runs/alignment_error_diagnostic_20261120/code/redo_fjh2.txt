@@ -1,0 +1,36 @@
+swode_joint.py J53 J_SW_cdea_car 621370680 _JRcar JESI=1 JNT=1 RSEED=1 HOLDOFF=1
+swode_joint.py J53 J_SW_cdea_car 1842263487 _JRcar JESI=1 JNT=1 RSEED=1 HOLDOFF=4
+swode_joint.py J53 J_SW_cdea_car 621370680 _FRcar JESI=1 JNT=1 RSEED=1 HOLDOFF=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car 1772121561 _FRcar JESI=1 JNT=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_nb 1 _JNcnb JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_nb 3 _JNcnb JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_nb 1 _FNcnb JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_nb 4 _FNcnb JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_noF 1 _JNcnoF JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_noF 3 _JNcnoF JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_noF 1 _FNcnoF JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_noF 4 _FNcnoF JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_Fnu 1 _JNcFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_Fnu 3 _JNcFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_Fnu 1 _FNcFnu JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_Fnu 4 _FNcFnu JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cde_car_Fnu 1 _JNcdFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cde_car_Fnu 3 _JNcdFnu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cde_car_Fnu 1 _FNcdFnu JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cde_car_Fnu 4 _FNcdFnu JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cde_car 1 _JNcde JESI=1 JNT=1
+swode_joint.py J53 J_SW_cde_car 3 _JNcde JESI=1 JNT=1
+swode_joint.py J53 J_SW_cde_car 1 _FNcde JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cde_car 4 _FNcde JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_sg_car 1 _JNcsg JESI=1 JNT=1
+swode_joint.py J53 J_SW_sg_car 3 _JNcsg JESI=1 JNT=1
+swode_joint.py J53 J_SW_sg_car 1 _FNcsg JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_sg_car 4 _FNcsg JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_spl 1 _JNcspl JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_spl 3 _JNcspl JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_spl 1 _FNcspl JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_spl 4 _FNcspl JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_cs 1 _JNccs JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_cs 3 _JNccs JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdea_car_cs 1 _FNccs JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_SW_cdea_car_cs 4 _FNccs JESI=1 JNT=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj

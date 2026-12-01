@@ -1,0 +1,1592 @@
+{
+  "date": "2026-12-01",
+  "status": "snapshot; local v0 editorial revision pending online merge",
+  "bundles": {
+    "01_paper_and_evidence.txt": {
+      "bytes": 509229,
+      "sha256": "9ff84ebbedd1cf57a22074b193581def2bc1263350385c8f4df1afa85f922c18",
+      "source_count": 18
+    },
+    "02_source_code.txt": {
+      "bytes": 1266297,
+      "sha256": "832bd7c1a0a9a6b02464de2c0b366f7c7b70a39cee048ad54220526bc7fc9f32",
+      "source_count": 229
+    },
+    "03_aggregate_results.txt": {
+      "bytes": 1573601,
+      "sha256": "ca6840101fa784ba2f8aa468ef3aaa00d10b8d17b50e0c8fe290a20201b961d8",
+      "source_count": 65
+    }
+  },
+  "files": [
+    {
+      "path": "docs/GEMINI_READING_INDEX_20261201_CN.md",
+      "bytes": 6006,
+      "sha256": "61aaaa9b6eabcc04b392bba544b0a293637d3c1030e158ada3dabddbf3e83f4f"
+    },
+    {
+      "path": "manuscripts/review_20261201/README_CN.md",
+      "bytes": 4864,
+      "sha256": "3c7a0c63d17daf9dc8288dbb1c4bcccdf6354f90dcd3777d8c1d9842541b6f06"
+    },
+    {
+      "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
+      "bytes": 34949,
+      "sha256": "61d709da253dc4ee7e90a67363a115d23be0e1b9f499d2f6eaf3e3aedb6434e7"
+    },
+    {
+      "path": "manuscripts/wpf_powerspace_sde_zh/main.tex",
+      "bytes": 31916,
+      "sha256": "902abdf91186862777d56c688eb2cf7b54f7aa4da0a04747cf0ec031d3f50468"
+    },
+    {
+      "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex",
+      "bytes": 34925,
+      "sha256": "c0acdf49184cce8991f80c2c64bb6321df4ec69371597817cb898eba0f48004c"
+    },
+    {
+      "path": "manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex",
+      "bytes": 30863,
+      "sha256": "e44aa49aa138e67fb9f6ff50c8820ccadba8ac7cb39bc01c97afe0cf96b94876"
+    },
+    {
+      "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/refs.bib",
+      "bytes": 15014,
+      "sha256": "132da70892ec2ba0ee410931d1d931cf8473484273560d65ae4332e8aaa1ebeb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/REPORT_CN.md",
+      "bytes": 57642,
+      "sha256": "d16c9c8242cc75d2e4e9fc40b95a68d7552c6bd62346c26d7b45806c3c6dbfc7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md",
+      "bytes": 113643,
+      "sha256": "91193080b369d216f7efba3a644d2142510567ba45288f81b1968b3c5d4a92fb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/SWODE_e2e_method_CN.md",
+      "bytes": 18365,
+      "sha256": "d266ee071f1b52ed1df3edd3bb7630b4caa18d9c73152033625b9a7387eafc54"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/SWODE_variants_CN.md",
+      "bytes": 20657,
+      "sha256": "0a7810adffb241a43dbe81951cb6edfde618ec45f522b669941db7d8b912bcb7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/introduction_draft_CN.md",
+      "bytes": 40012,
+      "sha256": "5a910462df7982f66aa50faf741af26701eb27b3b28e326bf55e5073addfb0d4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/lit_review_SDE_CN.md",
+      "bytes": 7281,
+      "sha256": "b3ae652d20ebdee87e76254d8cfe98fdb47cf7974897f8fba31448572c3b0a0b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/lit_survey_neuralSDE_related_CN.md",
+      "bytes": 6843,
+      "sha256": "aa435eecf75538a0169cfe44dbf5db0a6d0d90da02d880497c598694605c1368"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/paper_draft_v1_CN.md",
+      "bytes": 15685,
+      "sha256": "a3d3cc0882fea67fb1636f69825cacf142711f3bf1027779717104bb54479032"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/paper_draft_v2_CN.md",
+      "bytes": 35827,
+      "sha256": "0d9ebbdf8d5d8cd8a9b815f0b4562f9ae5c531a60a7c154d7343986035c29dab"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/powerspace_SDE_lit_CN.md",
+      "bytes": 12417,
+      "sha256": "64d3a73d3b1ae1f86a0d7985475adb5e4b67e4a8edfb2db4c581b9e2b2e05d4c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md",
+      "bytes": 18706,
+      "sha256": "b398707a5dd86c21cdcf51fd7fe8ade23c07945c845d30451159d5e360fdf7a2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/allday_check.py",
+      "bytes": 8301,
+      "sha256": "0b7759b4be554a13fb26f8bf5d04eef389ffda58a7b448b5212c0d602f38243b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/allday_infer.py",
+      "bytes": 1698,
+      "sha256": "6023bbb883420ca351e5eb9b3184153fabf63f62b49badc3efa884776c95921e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/astafn_eval.py",
+      "bytes": 2744,
+      "sha256": "491c5c04ce74cc811f1ec4c286131b94ae91d3eb7faa801361b6f0fb88b00afe"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/astafn_prep.py",
+      "bytes": 6846,
+      "sha256": "21d436c954acab0b447a6544b0f3e6a583649ba7d20560de07c91dfdf4d1219a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/astafn_run_abl.py",
+      "bytes": 8662,
+      "sha256": "ec7961289e358aa94a7d7867c01dee8a3256a7a9e34839ce6b198d8ce7f1a027"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/astafn_run_jilin.py",
+      "bytes": 6577,
+      "sha256": "ff5846f662167a0402ea98e50214432fb618fa05f2099a0be85ac8c79f002ce0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/astafn_vs_swode.py",
+      "bytes": 4754,
+      "sha256": "fe135a4cef7e9c35283b1decfa3c376e4a70b1d339c427adae69dd114d93be7a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/baselines_joint.py",
+      "bytes": 12027,
+      "sha256": "e3c2fcc3981494f65e077d57d27a981b2a70a5a742a62ea2cd89ca08943fcdba"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/build_jlho_h5.py",
+      "bytes": 3560,
+      "sha256": "28ca3b07fb59de5c9fabee1cef869a9ad54495d1fb0fd7737c66f203879c627f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/build_jx_h5.py",
+      "bytes": 3502,
+      "sha256": "745436e4b6f41769d6d24cf24b46e226be8e957404d8cd48d2880653a1c05a19"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/by_hour_month.py",
+      "bytes": 3654,
+      "sha256": "c2006104257d8a9ae6c358af51ba66bbcae4b5cfb7fe300af8ee9816d038f02e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/car_after.sh",
+      "bytes": 1028,
+      "sha256": "77206f920de24a5aef59dd659d4c72f4da322ee481bb4f2f605197749796f2f2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/car_check.py",
+      "bytes": 6195,
+      "sha256": "44cf74ef6fa0865c75ea9a1d589e3094ded8059d4eb81d2e1760fdf7d279e9f4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/carabl_after.sh",
+      "bytes": 1375,
+      "sha256": "884de41b02be7be56cfaf631e2983e634ae11371664796b1e1a93b7553637c0d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/carabl_after2.sh",
+      "bytes": 1149,
+      "sha256": "b5cf0283ab5c18587b78ed318af7663998dfa277fd81f087648c4335d6859f9f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cf_adapt.py",
+      "bytes": 6837,
+      "sha256": "2164f6fe62ff64e4137c59bede3442ec75a33e6276efe2bfea05e6e81c3f53de"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cf_queue.py",
+      "bytes": 7354,
+      "sha256": "bd00d0956c5cc3be061ea5e0c1142c2a7078d2b4046aff29e1f9b051649dbe2c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cf_summary.py",
+      "bytes": 3334,
+      "sha256": "4808b2e7d7d4a4b33b11ccb4ae62dfbbbf63ac4d27633f0a7ede2e64f1227105"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cldas_check.py",
+      "bytes": 17415,
+      "sha256": "17263c20ede25f26444aa1f2fa754d606281d35b2fb375cd72d4ee30e1104853"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cldas_followup.py",
+      "bytes": 5042,
+      "sha256": "d3d2ec03d791790deb406cf3a640fe347450934fc186a60068c1f473e3caffd5"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cldas_intrahour.py",
+      "bytes": 17830,
+      "sha256": "3ff5bca2585e7da7971e6646b58f20d9bf5659ac3180c2d47df3a56d6943204d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/common.py",
+      "bytes": 6965,
+      "sha256": "e66684de5e21782842955282dc8e34e8d2bd6e8b1d2423b2faee5f4ee84eab6a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/compare_v2.py",
+      "bytes": 3142,
+      "sha256": "d3050ff84bc6715e24e073724bf5315840c8c71ecb7ab3d18393a3717d0aac83"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cover_multi.py",
+      "bytes": 6939,
+      "sha256": "f129000502d026eb5029fdc810ce528b900a89fbaee0328f7b3c9334401dcc70"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/cs_check.py",
+      "bytes": 9587,
+      "sha256": "f7c6b8a34742c8ac9baa83aea3a857f704ad07230c4ad32724ef9449aa678109"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/data_quality.py",
+      "bytes": 5790,
+      "sha256": "4108d7baf5928a70f15937090b9a9b2d958264d8ac2b0ab861de7d811fe5d66e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/data_quality2.py",
+      "bytes": 5045,
+      "sha256": "030874bd864922722d7b5563de7fdacabc89d44befad734960de2dc364220ff1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/decoupled_check.py",
+      "bytes": 3571,
+      "sha256": "c6c3607bf5caba4cb968aee012f6da2d5dd4d52a61e3b90df0c389781471715d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/det_joint.py",
+      "bytes": 8693,
+      "sha256": "867b5c4fd7fa663ba1bbdb83867f3a36a98679b39052fd05b026e9343787da64"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_acf_deseason.py",
+      "bytes": 3098,
+      "sha256": "3a003a647ad4369e88cb1dcffaf8df5afd5be63eaa774f16c699906993c980a6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_cond.py",
+      "bytes": 8822,
+      "sha256": "afbd7515e38773df7783a5a83e0d5df8295a057f8810da65fd4882cb7eb4270c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_contrib1.py",
+      "bytes": 5874,
+      "sha256": "6e1998fb40790896d560924e8175cb61f7aa26790514fca53b6b5a82679f7736"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_cover.py",
+      "bytes": 5729,
+      "sha256": "86b9c0c1d4b920c006dde374940118fd36e0d1e92899fb7d56f7fc02414ac56c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_dep_consistency.py",
+      "bytes": 3763,
+      "sha256": "46d1747f390103b355c3028be8c07d879de57c6a7de53d9260804d3f20c919c1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_dynamics.py",
+      "bytes": 6534,
+      "sha256": "fd8dd0453dbaa23a18d6040d2e9f339baf3e1359ca322f080e2e556e317da7e3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_errors.py",
+      "bytes": 10279,
+      "sha256": "2ed1fcb50188103e49ca7034a28b51148ea5b3a87ff9443ede40e6c96e19b9bb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_init.py",
+      "bytes": 1244,
+      "sha256": "8ac17378806eb12ed765de58fed54af7e417477b7542ab3b442d45d06fa6883c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_innov_numerics.py",
+      "bytes": 7450,
+      "sha256": "33885142ace1b4e448058e5d4fc978271ae15490fea720e810e161d8e5015730"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_tools.py",
+      "bytes": 11590,
+      "sha256": "b68deef9acf6939300d9c32e74138c33d123bcc63fff9a755f3e22a3c5c8e802"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/diag_traj_metrics.py",
+      "bytes": 8003,
+      "sha256": "a503fd1c666454648cfc51705525768835d838159e8ec18ddb93a6a5400d0108"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/drop4_after.sh",
+      "bytes": 1492,
+      "sha256": "ee704b174f5d8aaedfa47db35f5e6f6b36fa2fb9fb9c5b9613479db36d56a521"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/drop4_after2.sh",
+      "bytes": 2508,
+      "sha256": "68bd39b892bcdbf5094af085a351a89afe38af77045d93cc372411249b20de91"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/err_decomp.py",
+      "bytes": 5111,
+      "sha256": "f17d71d0d2cdd5e9cddc06b2c4c474483bf4a3405c728e9f27ce42b62ccf9e12"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/eval_all.py",
+      "bytes": 12238,
+      "sha256": "0effafd8c224892c85d69df40452c7c316e1d0d6c80327bf941b1f716f0fe720"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/explore_timing.py",
+      "bytes": 4137,
+      "sha256": "faa591ff7cf6899be33d61d1f9dd0452f7379673f1aef31ca460b176b8e83b22"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_cldas.py",
+      "bytes": 2665,
+      "sha256": "c792b4d0555b44b378bc624a4380daa4f850b9745da7abcfde9ae61fe5f94d50"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_era5_100m.py",
+      "bytes": 2737,
+      "sha256": "2b8454881116df5f0936d3f6f57b0ef1e03ea56cf4d55a136c29f91c5f49126e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_era5_100m_fujian.py",
+      "bytes": 2379,
+      "sha256": "79397f5862a05de235ca09f8c3c2c6a7309d54a0c534677f0587a270dc82699c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_era5_100m_jiangxi.py",
+      "bytes": 2348,
+      "sha256": "bc36b1a0022668a300b85a24d0e7f5658d283618d00cbb6bac34032926586e87"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_era5_crop_2024.py",
+      "bytes": 6291,
+      "sha256": "abb6c7f3e33925fa47b533819c99cdb811558d8c0d6892028a1624b1e2146bcd"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_era5_sfc_2024.py",
+      "bytes": 1973,
+      "sha256": "a42b654806f117f3ddfbcdb90af8ad4baf8bd10839fa8fe556cb5ef66bb84aac"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_pangu_fujian.py",
+      "bytes": 3809,
+      "sha256": "fbc38cbece93b840c43ce57cd97bf63a8d852959123a5713c47a3f8a66c91613"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/extract_pangu_jiangxi.py",
+      "bytes": 3949,
+      "sha256": "992f3a43dc1b68ef203e3c0f44706ee8c56fb4122f093d3e69b124a44336f6a3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/farm_level_check.py",
+      "bytes": 5812,
+      "sha256": "0404a971610df6f153d91dc8596b9da8922036517e5336e679f4baa4cd6352bf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/farm_select.py",
+      "bytes": 2914,
+      "sha256": "4c1dbc5ce0dad857ce561f8e344074ca053026963adee5ff4dd588740594de24"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/farm_vec_check.py",
+      "bytes": 9803,
+      "sha256": "17119b19293ef61261bd94a8b633b0b18f9c61843026db95fcc83bbfb5e89d24"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fig_data.py",
+      "bytes": 6742,
+      "sha256": "66178a0f42763fdd0a1010bd5e4fbee1e69677fecc448335c50c140ca353f538"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fj_farm_diag.py",
+      "bytes": 5341,
+      "sha256": "9e60d938672dc55ba1a17c096a1b771601015a253841a6c62ae540549733d1cc"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fj_pipeline.sh",
+      "bytes": 2351,
+      "sha256": "847574c4864ab264a3fa83697796ab978fdfce6691b2404d3253845d64c02cbf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fj_power_h5.py",
+      "bytes": 2791,
+      "sha256": "7ac895d1ab7f88238135666bcef2c6180221fb13e5a75aadb49868511de67a86"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fj_resume.sh",
+      "bytes": 1690,
+      "sha256": "62f95f240d14794b0ef799fab3b09a19f82504f32df94666572d82b2a6b1494d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fjj_after.sh",
+      "bytes": 2222,
+      "sha256": "b8d06bedd9e34d1d55fba8eb0354ba8a7031569dddde5e73b9b3a2917a35a863"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fluctuation_info.py",
+      "bytes": 8432,
+      "sha256": "a8971519f36a8de5cb0a4fb33d79d01a7c8d494113f52103a133021a6690dcd6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/fujian_qc.py",
+      "bytes": 9623,
+      "sha256": "c088a75d1f913bbee0cca6e4c5295529424ff3d7635a416490b9b31cc394872f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/g0_interp.py",
+      "bytes": 7342,
+      "sha256": "cfe47eaed1b5285e4fca0240505f981613e049c25dd4bd0d0c150d6cb9853911"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/gh_after.sh",
+      "bytes": 1080,
+      "sha256": "6bf0a6870618ab75903c875a6256a80bb53784e510b71d50917cf684345b4e41"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/gh_check.py",
+      "bytes": 5398,
+      "sha256": "1ebe7d90210b103c4c05ad75c3727195ea58e87887081cdd306163c3ae654edb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/gh_inspect.py",
+      "bytes": 3211,
+      "sha256": "7bb2f23a37410f0253b9dff3b46e61f7a04756dc6e5eebd45ddedd3f9a7d00d0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/gpu_queue.py",
+      "bytes": 23719,
+      "sha256": "a65ef1c851e2151a55adff7360b59d13769f7afa5d4c0c1a09505eb2a6ed5325"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/horizon24.py",
+      "bytes": 4657,
+      "sha256": "bf085efc0db4d0bb76929fee23588540e917e00e3a0d030f20289f2c9b9e677b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/intra_lead.py",
+      "bytes": 2103,
+      "sha256": "17384b5e73d691837dad1d92008c43f79102ced225089f7024c384519abb1c20"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/job_queue.py",
+      "bytes": 1885,
+      "sha256": "070eb6ef34916ffa5efe35d7351db924dc94eb06f61a25566fe14850624875e3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/job_queue2.py",
+      "bytes": 2455,
+      "sha256": "8a4e2584f2fd01ab732c00fbfe955381a732266c8a2ebd8f4db3c857c071de03"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/job_queue3.py",
+      "bytes": 1892,
+      "sha256": "eeeaea9207219315c8039b697e59b7140d333f48c389e4d25de51d5b1d6039c3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/job_queue4.py",
+      "bytes": 2093,
+      "sha256": "47782c3e3acd5e2785629ec53d3a7f9c4471c695e814b67d3f78eb8bae71f243"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/job_queue5.py",
+      "bytes": 1907,
+      "sha256": "bb011d1ceec73440d7d76c1b47869b0cf70cbd811d9bbf852c1b38280840b25c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/joint_diag.py",
+      "bytes": 2835,
+      "sha256": "a41c69686a5b934a68d3c8f750c48f23e5e4eabc17f6d9c6a92698e675c8f3eb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/joint_summary.py",
+      "bytes": 4411,
+      "sha256": "c7f59fed315f4fa4e0d20af195d241a35c24d0835ad2132a50afdc13e3bc524d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/jx_adapt_check.py",
+      "bytes": 4632,
+      "sha256": "d5217fc38e6a4aee38f236b7bfc2aab986ca24fadda1d4021afbf6d39d7de52a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/jx_diag_figs.py",
+      "bytes": 6231,
+      "sha256": "55af32e196f82810ed3c27e241c4988457383930fc4b5da0e03f2be83df2fa13"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/jx_moderate_plot.py",
+      "bytes": 7588,
+      "sha256": "b54a0c33a74a1581534aafc857ca05ad0f39c97377d7369c04172c2f16bb9e84"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/lag_check.py",
+      "bytes": 6937,
+      "sha256": "f1febd83b78dfd4aaab84ad8bb411817f663fce61f752c76cb177fa257977cce"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/launch_v1.sh",
+      "bytes": 757,
+      "sha256": "66622bfd8b5819e8dcaee9420c4e5a6e27507df9ff9d4fe445ae44f4b4997368"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/make_figs.py",
+      "bytes": 13662,
+      "sha256": "59923246008650a18bd0520658fb99bf02e4693a5cb84c9bb888391ce34a378c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/mk_meta_norm.py",
+      "bytes": 875,
+      "sha256": "28a078c81ef6fd68ccd25ea4d676e330e5c64cdf9ad4ed9800d1b571c69bd621"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/mk_odd_jobs.sh",
+      "bytes": 2317,
+      "sha256": "c4b3dfae4c9ebc46173fd5429eaf1e9a3b888ac0c686833e4de57c6178b88e6f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/mk_seed_jobs.sh",
+      "bytes": 1314,
+      "sha256": "88e9f3946ab051e40d0a210762f93ec29d3d189c662a965348324312d35702f2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/odd_after.sh",
+      "bytes": 3336,
+      "sha256": "340733e568e57893ffb6f95016c39fbea3f913d0b7d5e46d95d39c44a1aa1382"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/odd_eval.py",
+      "bytes": 5591,
+      "sha256": "8ca8e11f8e09f0f41198be10b722b389aa92fea2457163af26b8d6108b621e58"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/path_inspect.py",
+      "bytes": 3500,
+      "sha256": "a1cd74356182fba89591ba90536113488dfc356a899b7bbc7ab2c9264da7a47f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pc_memory.py",
+      "bytes": 5152,
+      "sha256": "2dd4b50741882440f3431e68a56967cd84a69997068bff3280948055b8369055"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pc_memory_windows.py",
+      "bytes": 4584,
+      "sha256": "8e62e58a7568cac178fbc6ddd26e225b78f5a7c5713ed86feb1a18a011f124d0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/perfarm_compare.py",
+      "bytes": 3627,
+      "sha256": "3fb7b4b5c781286de2a989eb6f73c634a8aefea20c3680b25ed2da14d32087c2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/point_split.py",
+      "bytes": 2707,
+      "sha256": "e109803ac1373e7ea0d20013230d9b2de4c434d89580cfbdaa15d454afb430c2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/point_summary.py",
+      "bytes": 3028,
+      "sha256": "34fee80debbdc8c966139df248eb9a8c8f6c96a81c0701e982185a72a8385c54"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool10.py",
+      "bytes": 2818,
+      "sha256": "e2ad24e69f48a38c14f53de7d3f4bd166513b71c47fd997912fb025041a903c0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool20.py",
+      "bytes": 3403,
+      "sha256": "5fdadfbe989562c98d173e242760b14b92b9c5b049063ff7b623e01fd78179fe"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool20c.py",
+      "bytes": 5790,
+      "sha256": "d0ee9007bd7ec970c1af5d941c3d9ff5129f71a20adee426188d772b65ecbcd1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool20m.py",
+      "bytes": 3156,
+      "sha256": "d893295c3c28f7af17978484944ab89f87c941d6c9ca4bd5c1b97bd2e47a6299"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool20nb.py",
+      "bytes": 5745,
+      "sha256": "481384844ed4fd7d294b66466a49ddf96f35fc2ab3350a25095fcb9e19376ec3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/pool_curve.py",
+      "bytes": 2292,
+      "sha256": "a8a0a5e8d3e34d20cf37823c1002ac0ce748360e4863cdfe52baa96897391888"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/power_tests.py",
+      "bytes": 13077,
+      "sha256": "b431c7da6c9a9575e724ceefea5b02a6643b92459c8c42b86027b14599d074f2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/proto_compare.py",
+      "bytes": 2066,
+      "sha256": "23c94e397f3d26a05b21d8e98f672bb6de7e60ee4f5fcfd05ac81ac05d0a31fb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/proto_data.py",
+      "bytes": 4742,
+      "sha256": "cf78daf5571820403ce935cd95b9bb0a8dbc93c3fe3b03c1051d8d0c22041bf4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/proto_data2.py",
+      "bytes": 5074,
+      "sha256": "136093344d3175efdd70f877037d0c13e7151c61e2d461a7923b71083602177e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/proto_models.py",
+      "bytes": 20348,
+      "sha256": "dd7dc13fbb431cc97cec976735ea604bc6a33e91d16a907f45febed3699ab6a3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/proto_models_gpu.py",
+      "bytes": 14997,
+      "sha256": "34d4d982008da83b4b250c4e9168c3e0cb768005098ef63f6bb179dde0f0d27b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/prov_diag.py",
+      "bytes": 5249,
+      "sha256": "b2f7f52a0ec61f84f5629239d8becb213fc5accf00fa3a699d58f99536002590"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/prov_summary.py",
+      "bytes": 8917,
+      "sha256": "134a2e13382d6b201efbbf6876f1adf415043c0cf775c53dbcb4f1cb2bbb3edb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_c1.txt",
+      "bytes": 6046,
+      "sha256": "55b3ad3683a1f867e8018a73aeacb295ba1ac2a0dbe0dedc6143161962aaa45f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_c2.txt",
+      "bytes": 6050,
+      "sha256": "1ed0c988ffdfa79a683bde38b1e05699350ce831e078145c90e0a1b8df7e4635"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_c4090.txt",
+      "bytes": 6384,
+      "sha256": "5be68d84376ff58af16c627929cc4b046925aaec822dc3ab56ecbfff77bb0167"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_d1.txt",
+      "bytes": 2258,
+      "sha256": "b2edfafcd280a12388b9b034ac70c122df43c372a9ce2e099dbf225ee31478e6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_d2.txt",
+      "bytes": 2132,
+      "sha256": "44ac9c76ec5c1c827d29842fed43554dd165d127e72643c540c783e2d45716ec"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_d4090.txt",
+      "bytes": 2774,
+      "sha256": "973adca0fefda0d8177be39330f37acc44bb2747b24ee72cba622eec4c39ea37"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_e1.txt",
+      "bytes": 1038,
+      "sha256": "2d070b467dd3c14b6d1c7545c970b9123ca66a3f0b6cc88d671085580de216c1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_e2.txt",
+      "bytes": 1038,
+      "sha256": "4db1e1689ea9a852f0f18f692e553df0afe4bb34ec6a0e322816d4c2d07ff3d9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_e4090.txt",
+      "bytes": 1038,
+      "sha256": "099c11c5366475928fd8dfd2012fc954bf5ca39876aa2926024170f5d904454b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fja1.txt",
+      "bytes": 3429,
+      "sha256": "7b80cd04b8d81cbc36734587a38c5f7e143d57ef26fb6fe934905e936a9648cf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fja2.txt",
+      "bytes": 3450,
+      "sha256": "be4b0d8b432ae333937a37d25a2467b33f46f5995084b94bea50c91f99ba3ac6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fja4090.txt",
+      "bytes": 3920,
+      "sha256": "caccf5a86a9569569cdfbcc1fa5c6b58a9b5e792a35b94cd7eb57bce205f16bf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjb1.txt",
+      "bytes": 871,
+      "sha256": "25e2b1ef4c17fc09615c8ced4408cea57d2450e3f7c37271709f2d249f135fb7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjb2.txt",
+      "bytes": 871,
+      "sha256": "5fe763d0fa17c93713e5f38759bfa47b4697a32a7b76c257c55432b7b213e98b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjb4090.txt",
+      "bytes": 1082,
+      "sha256": "d3c69dd35c9d67249b69757f37f9885d9c732948eb112a7d36be4bde5ada0e37"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjc1.txt",
+      "bytes": 3025,
+      "sha256": "6d4e5f04a2ad7b151c1aaa052b1bc453b40af327f3a4f5c7076d023b424995f9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjc2.txt",
+      "bytes": 3075,
+      "sha256": "73c57f7a536afcdeb2011812f0960ed17c0f67a828f0b97b8c631a779bb06526"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjc4090.txt",
+      "bytes": 3353,
+      "sha256": "6dbc72fa4938e9a076cc37ed453ede0f994b27f230a5dd64edbb4c7f8903166c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjd1.txt",
+      "bytes": 201,
+      "sha256": "51fd1d7f9796129e8e3b8e12b1246285f7dcd80e0e796a43a82865430df85a46"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjd2.txt",
+      "bytes": 255,
+      "sha256": "fbe3d0cf245ddf4db7fe7a9bea3d8be09a5848e14005afe5ccc05226d0d82f1f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjd4090.txt",
+      "bytes": 326,
+      "sha256": "428b8ccb3623e913fefb01d144f8c659ae886378b2c8239bd72e56907d114777"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fje2.txt",
+      "bytes": 235,
+      "sha256": "8f6b6528a617660b761ff993b3ca22e950896f9350c0bf1faf0c890f0bb6585f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjf1.txt",
+      "bytes": 431,
+      "sha256": "3e600f6dd83d192b00b2cd8b7d26bfcf84d21dfe0121dbdca26637052c319b2d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjf2.txt",
+      "bytes": 511,
+      "sha256": "57cadb02ac7d3269ed1c5823c531c298acd6232783c3f49be55fff0600ee0ba0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjf4090.txt",
+      "bytes": 999,
+      "sha256": "5e636bc52610b78655ecc2c10ef4123125edd840485c0537251d37d3fdced252"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjg1.txt",
+      "bytes": 555,
+      "sha256": "cb1ae1fba47b9a37c5706d0c8fd61a072434290da808d028a96b7cefb2b2bfe9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjg2.txt",
+      "bytes": 607,
+      "sha256": "257b35b7bf454feee2729daab18a7ae71abb33cdeac9e17c81a3fa580b9f9b90"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjg4090.txt",
+      "bytes": 531,
+      "sha256": "08528263a76cc68618d56ec52653ee32997ee4214a56978c03c6df6e57a39e34"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjh1.txt",
+      "bytes": 3150,
+      "sha256": "6e1223487e7fcb51dd5faff060af2356b50499720b1b9a7473cb46bc8ce0eca4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjh2.txt",
+      "bytes": 3150,
+      "sha256": "f3d939cb5ec8c7f3c584633b564fe1d831b51e336ef4ea6cfd23be002cd24d2a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjh4090.txt",
+      "bytes": 1675,
+      "sha256": "39f482e72e8018d23b2e337c932f9664af9cd49758cc88bd904cc071d0d725f0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fji1.txt",
+      "bytes": 7765,
+      "sha256": "b47158bfb432c4132342d568ec28f513e2fffb539f6c11c009dd57a4422864d3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fji2.txt",
+      "bytes": 7766,
+      "sha256": "6c57422abf50880596e18cc01ebcc006a82df4b71da23947151cb2c36c70e65e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fji4090.txt",
+      "bytes": 4191,
+      "sha256": "f7d67c6ae0a20bcaeacb78dc69d4264326d8169e05d7385081367587578b1a7f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjj1.txt",
+      "bytes": 745,
+      "sha256": "ddc64007c73e6afd6ae27ba8715b3378a5ce97ff96957e701f2bbc13488f4ac5"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_fjj4090.txt",
+      "bytes": 1244,
+      "sha256": "8f20fea2805276d6238f1b95b18f9ff73c6cbc0c8fea1ec6b4b8b2628072f7bf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_g1.txt",
+      "bytes": 2772,
+      "sha256": "8bb78ac3a6c76cde02c69da48ea69449c0a4bd658c9c0edd970422c6e6d2357d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_g2.txt",
+      "bytes": 2772,
+      "sha256": "f4c7905d7d285f6d067c31180a0c9f69692b0f655669315bba18b84c18ed017d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_g4090.txt",
+      "bytes": 2772,
+      "sha256": "e8a8a1fcc7fc87e8404b3a81d700b2a367d9133b9d4406fbf3b0a6694f810a19"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jb1.txt",
+      "bytes": 276,
+      "sha256": "dd826ddf6b5061d36a9619a58fc225ae372d5cef558222ab6585388f6e0d35ea"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jb2.txt",
+      "bytes": 276,
+      "sha256": "611db849d846fc1e2c4785de98117413e171ae419a260540a3be474edce61c4b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jb4090.txt",
+      "bytes": 276,
+      "sha256": "2876f89ab6deb89a67bbc5cacb1d26ea738adde8932551d05ce55e683f797da1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jc1.txt",
+      "bytes": 88,
+      "sha256": "c8452e4893c2e6a6e42892d86090cb764e069b3ef474b9a2c3c8316ee25659da"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jc2.txt",
+      "bytes": 106,
+      "sha256": "a895bad125ea86ba818cdec1733674f8b379d16894e4da8744d99046b9b47729"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jc4090.txt",
+      "bytes": 88,
+      "sha256": "839b37ac2c14f15d7c8e0a1627804fa8cde8bb59d2063f9ba4e6af37bf8546bf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jd1.txt",
+      "bytes": 200,
+      "sha256": "3ed4b86ee91147b066adf9e606d8606bdf6447293c076372bee1c7e5523c72f7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jd2.txt",
+      "bytes": 200,
+      "sha256": "94c8a63f6e597ba57d63babe22f280cbfb79aefe20322ad593dfb00e8d500bae"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jd4090.txt",
+      "bytes": 200,
+      "sha256": "31c5259bdf7db8fb77142e755908b59d4ad1136987ab261434948f30c2d9b940"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_je1.txt",
+      "bytes": 732,
+      "sha256": "4eb6b851277412e4f20d619f9a6366025aea7f0ff2c2160c0884979985f53815"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_je2.txt",
+      "bytes": 722,
+      "sha256": "5d7f3de74b7ed2818868a0c3e19f73ca620bc372302269a7ed4fcfb987f0bb3c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_je4090.txt",
+      "bytes": 736,
+      "sha256": "ab927bca856695267bbc4d53cefb2e7eb3437e31f82d60978794b4190317f420"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jf1.txt",
+      "bytes": 766,
+      "sha256": "aa88bfe496bb951059bcd518fb092b1eb111233033b234b18d63ae9941167eee"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jf2.txt",
+      "bytes": 706,
+      "sha256": "5d93d01c9e1e881aaec77ebf1c06beebcf48c73b3d2cdf18924af4b29d7dd625"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jg1.txt",
+      "bytes": 150,
+      "sha256": "9b7c59dfd104bbf7c0e8bdeb4124fcb11e3f0912060e0b6ac99afea1444a673b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jg2.txt",
+      "bytes": 176,
+      "sha256": "972da51f528d9eef0684b65aed568591f06355887dc85985e781c404d06724e8"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jg4090.txt",
+      "bytes": 217,
+      "sha256": "f030772261296a95f4957c625fa1bea8432fbabb72408be1fc52964e4a6f131b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jh1.txt",
+      "bytes": 789,
+      "sha256": "673062a7250f1aa28a51915ea534051e9fbea2d1e1b32f9c1996542d2b3f68ed"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jh2.txt",
+      "bytes": 789,
+      "sha256": "7b850377052e1fd145c59a7ca9a885eb3bfe8d08b42b8cebcea5413df6ca188e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jh4090.txt",
+      "bytes": 797,
+      "sha256": "82a3f95484f36c3510202c94799560ddb82b4b0f625853e3d9caaaaccd550de7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_ji1.txt",
+      "bytes": 168,
+      "sha256": "f4e0d72f022711c363d0ae19b9dcb88cc09f606b15ec8ec4164f7ec44c144a5d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_ji2.txt",
+      "bytes": 112,
+      "sha256": "3f9c0872fb04dd8375fec1b894654adc21e9153bf67b56d4ba049971069b636b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jj1.txt",
+      "bytes": 625,
+      "sha256": "aed58de5b4c4d8505e9924e38ca747714f0e0aade71d3ab3d67a74dc1ae67484"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jj2.txt",
+      "bytes": 567,
+      "sha256": "6f3169457431483145e86c138f9f8b5db7c9e29605e8094fd539a0788ed3f453"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jj4090.txt",
+      "bytes": 623,
+      "sha256": "a307223765cc951c11ddbb943211ca8debf4f73ebf2ace44177bac4935e036df"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jk1.txt",
+      "bytes": 240,
+      "sha256": "8dcf70591609b40c53a3a5a3664beb8940d0364b2f8eb1bf072d6391009e5647"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jk2.txt",
+      "bytes": 240,
+      "sha256": "fa3cfe9ef54c103b4109679229b8b25cfa2d31b46f339e5c5d97c4bab04fe5c0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jl1.txt",
+      "bytes": 700,
+      "sha256": "0383ee307077ba16c27c5d98b609e02a88049ef4b58e5af3f84dcaad72e0747b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jl2.txt",
+      "bytes": 632,
+      "sha256": "9f5237e60a00f4cd2fa8fde48a368fca75a1c4f6b4d3fa9ea3c644c51f909e1b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jl4090.txt",
+      "bytes": 698,
+      "sha256": "f93c491abef7adf2ab0dcbccf031be95b57b7f70455cbc2a3db49931797f189c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jm2.txt",
+      "bytes": 176,
+      "sha256": "43f9966b9ca5d3ef50e3761af9a567e0f03ba80ec533a687b7db8e1e1beb2fc5"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jn1.txt",
+      "bytes": 280,
+      "sha256": "8b9e7208abe2636338e74def8f86e8684350901348da7cece0b23afc75b79ca2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jn2.txt",
+      "bytes": 280,
+      "sha256": "cfeb9905c3c9898d60093e4b3fd5850af7945085b86609003787c258b4c61a74"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jt1.txt",
+      "bytes": 128,
+      "sha256": "d38c726bd1f8a3ffa4b0899322f98ad774c66059dfca21d8bb06cb927157c959"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jt2.txt",
+      "bytes": 128,
+      "sha256": "6fae4c97ec5944ddf9aa653ebd9e83e0502a5d1222da8d7ed0fe5303300cce4f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_jt4090.txt",
+      "bytes": 128,
+      "sha256": "94c11d5c26a211fedb096b2d8ccb104e8cf13c652c7d1c6383a98bb88ff489c9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_ju1.txt",
+      "bytes": 38,
+      "sha256": "9f85d04a7d09f25d1ca72ce020034eb9eab2f87f55c55336d9f7eee7f9775d54"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_ju2.txt",
+      "bytes": 38,
+      "sha256": "22ada261bdb57b4125fe564487499f94947c441c3ea7b2453e50312b253ebd18"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_ju4090.txt",
+      "bytes": 38,
+      "sha256": "bd65e9be5ab0efac5c92edc776f901b5c6de9c8b7b6ba26e7e1a83fe7d18d428"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_k1.txt",
+      "bytes": 12111,
+      "sha256": "2912fe92e0cebc43b7648f5c602b6966a4e39c79d6dbb5b53b4179d0948db61f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_k2.txt",
+      "bytes": 12128,
+      "sha256": "8c4bcb9ad7a77d021b842ce1fd8c77f0524e69b3881571500a8b4d8683f44b77"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_k4090.txt",
+      "bytes": 7177,
+      "sha256": "094df6c7ed68f2ed653c20dc7bd927d63a9e205c58e68282853df7123459bdca"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_odd4090.txt",
+      "bytes": 161878,
+      "sha256": "ba21095d0f353fc3aa0758353f997e72e55140b5a85375b94fb0347fa42c4ec9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_oddn.txt",
+      "bytes": 19143,
+      "sha256": "4ccfc27b926014dc0725ba46bcc91d3194da2d003beef4057aa11025731d310d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_oddn1.txt",
+      "bytes": 9481,
+      "sha256": "113c390546d2485c4a9ac02e4048ffb2337b4e082bc85ee36d83ab57c3cdd7f2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_oddn2.txt",
+      "bytes": 9662,
+      "sha256": "72732cbef6066accf2a6f6f7ffc20cb20fe231affba0a22a44c7ab605ec9e0d4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_r1.txt",
+      "bytes": 541,
+      "sha256": "760e7f8f29be0e0e7d30819ef962aef515cd055289692b3360b26cfd0988182a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_r2.txt",
+      "bytes": 713,
+      "sha256": "6fa8cff3e03d0f13972efd93d96b503c278558b720b277be9d9ffbff467bb755"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_sdn.txt",
+      "bytes": 16190,
+      "sha256": "c4681a528528126c832ee51d2701bcd3f6b210162938a1e3734048981a8d3e11"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_sdn1.txt",
+      "bytes": 9586,
+      "sha256": "4948fe5f5d019ed035bc6ea5df8cb18568624661b0be7bc2e679c168282df0ed"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_sdn2.txt",
+      "bytes": 6604,
+      "sha256": "92c330798d2264bf1c6f51795938f58d8dbda4ff743901e93700dd9c71436215"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_x1.txt",
+      "bytes": 1032,
+      "sha256": "7146f1ac78fce439f96bcc755fc9a8fbf585bc32c0d7e9d05688b7047817259c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/redo_x4090.txt",
+      "bytes": 25,
+      "sha256": "936fbc30501760c4530f95e7d2c1553bdd7a29a339e4d5e48d4af79ea79d5cd2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/region_nwp_diag.py",
+      "bytes": 3842,
+      "sha256": "fe50bea501fe6156192ce29f05853de24e8b5c75c180dc4fb81c71e70c283583"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/region_phys_diag.py",
+      "bytes": 9308,
+      "sha256": "bbcc76319fd061b9ecf1881be6e2996a1395447c592ec9aed56881163a373a90"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/region_qc.py",
+      "bytes": 19807,
+      "sha256": "5a88f6d7fc60ed59ce767c57ad3b87a87967965c92358ed31bbb9267db1ab883"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/region_qc_strict.py",
+      "bytes": 2573,
+      "sha256": "b585d9f0a4926e3fb48c89acc96cd2489a8b2bc99a9a66b1c78d64fd18cb0b94"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/roll_data.py",
+      "bytes": 5271,
+      "sha256": "9511e08bf0258f19d49a1885c7644bc1b549896077147d22fdc537121f097f94"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/route1_stratified.py",
+      "bytes": 4484,
+      "sha256": "7a85b3a598067ace2c1d95513e4f92eb95a22dd1012a42e710a9b6fa08b359e8"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/run_chunk_grid.sh",
+      "bytes": 599,
+      "sha256": "edba53cec0baf6565f1a1fdcf22632ef4466854a02af536311afd26b79671829"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/run_eval_after.sh",
+      "bytes": 589,
+      "sha256": "8c50c490fc1e32bf76b60f2ca85b750df0f237bd11e6c88cdbf23b3d5999ca86"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/sde_jx_diag.py",
+      "bytes": 5474,
+      "sha256": "425ffe84e1138e384628f3f0b2f3685266a856d872ae6915633e4e63caeb5751"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/sde_vs_wode.py",
+      "bytes": 2216,
+      "sha256": "5ce63f43b514c0a58b4e0d27419269286ccb22b9df7a7c2b0d59989a820c5501"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/setup_odd_nodes.sh",
+      "bytes": 2155,
+      "sha256": "ad66173e8fcf213ae08c03be4225e6ab72fbef6d8d26fbef37f469b68e0ddfd1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/spatial_ceiling.py",
+      "bytes": 3782,
+      "sha256": "382ec9281580ef37204cc5ac37eb9f89a8eb898b4d87c30b2647cba89ed687b8"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/start_sd.sh",
+      "bytes": 213,
+      "sha256": "fe63e1d502a7f0c5a981f99be92a055d3cfbe1760e70b8a7c6a660501e8f7302"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swap_gpow.py",
+      "bytes": 1970,
+      "sha256": "af75694c96b21865e8c4b32ab43ffc1ca020916ed489850171f1b45c5fd8ce9d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode.py",
+      "bytes": 25626,
+      "sha256": "e213765a4f21dd673b0fbfa272e145b4722392746d426686540e67c3c439854d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode2.py",
+      "bytes": 55559,
+      "sha256": "e7a3b7d0ba86aba971fe6f2c1c31b2144b871424326d517785142b62d125dfa4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode_diag.py",
+      "bytes": 7498,
+      "sha256": "1a6217f337b53b6c6f2ca46005f4b999a66b3a22d0d922bbb0aa0efbd6c1049c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode_joint.py",
+      "bytes": 39096,
+      "sha256": "0c65a0e04a0b64fe4dce29feb6480dc66ff41f9555aeb521abbc9b887e463d38"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode_s0cmp.py",
+      "bytes": 2864,
+      "sha256": "816544bb605425b588b9e4a6a5e1154b5935ca46053e6eb321c99261dc0cef0e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/swode_summary.py",
+      "bytes": 5385,
+      "sha256": "d5a0d5089f11834ebbac4dc353d43fab825f5eb2e77d90b0d31eec6825fbc3fe"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/sync_sd.sh",
+      "bytes": 1056,
+      "sha256": "53b89dd5e2cb2db79d4ea54d8320a3aeea23e4d4eac7b6364f15c1179615b577"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/traincal.py",
+      "bytes": 1531,
+      "sha256": "48c41b4e467f4bcfb71b0472beb2b8d587cb2a30d8d2678821c64daa888e5dbf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/ts_baselines.py",
+      "bytes": 8014,
+      "sha256": "01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/usde.py",
+      "bytes": 19569,
+      "sha256": "6465285ffe3e2adeab529c5e9602bf5a9b3d4385eb23f3942d0c8499e0324568"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/v1_neighbourhood.py",
+      "bytes": 7813,
+      "sha256": "a4e2dbcb29af5cba7d9b50ae243beaa24b48567069ab4cab2c43c93e3558aab6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/v2_residual_budget.py",
+      "bytes": 3999,
+      "sha256": "9bd6f4ca45cd363a890a4f6d968a5d4495c65722a85b7ddc2078d62ca5d85a8e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/wode_anchor.py",
+      "bytes": 869,
+      "sha256": "e5776df9e4307990b4ecbd2768c870a52efcfc3b6cfac48d263ffc8fadd75a8a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/code/wx_learn.py",
+      "bytes": 4301,
+      "sha256": "3a9a7ead27f46f33c1e657e352f08c7e9bb0dc03431f86ba1b31df38bc8dbe63"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/D1_D4_errors.json",
+      "bytes": 131817,
+      "sha256": "3cc3de9895494b1599204569670ea4bbd622bec339253420d0669bdf642ea63e"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/ERA5_100M_READY.json",
+      "bytes": 107,
+      "sha256": "7122d8a38852dab07294fae02cb44cc3b79dba6d79f2e1009665a207bde7a51a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/G0_era5.json",
+      "bytes": 75609,
+      "sha256": "0f2beac2715ffda4f9b124da4483b563c41cc5b32653f1c0155638be0e4c4407"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/G0_pangu.json",
+      "bytes": 13349,
+      "sha256": "68863b9e6dbd41183157d4f508883b420d564f484d17c89f4dc1ea9dffd30b04"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q1_variables.json",
+      "bytes": 1110,
+      "sha256": "90f24bc006070c491b593ba6743a15dd810ab2fd4388ca04a90bc91c606e3614"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q2_intrahour.json",
+      "bytes": 2258,
+      "sha256": "89fca13ee67d4a10320246bff912b7b87b428d014191f4b5191b7805a43a048f"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q3_history_neighbors.json",
+      "bytes": 2996,
+      "sha256": "b11e98c44492dbb50525a63ff954f57744970516343ae5cb3ca256c5279c08f6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q4_spatial_ceiling.json",
+      "bytes": 10251,
+      "sha256": "40f4b2b92675379a08e64ce6d80b0016d535df5e05d927a82289ce4728cf672b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q5_decoupled.json",
+      "bytes": 12358,
+      "sha256": "e3859141547d7c8d33c6366847e6dca072509c3cab2ce874a44765851d480668"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q6_fluctuation.json",
+      "bytes": 5801,
+      "sha256": "0624405c78c643513bed43206fa1609d1d0507f87908a784ca3569a0050c3c9d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q7_horizon24.json",
+      "bytes": 2995,
+      "sha256": "ebde1584b8535196576f1a10909d266b9a860609bf25aa7dc972433f741ab5d9"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q8_cldas.json",
+      "bytes": 28827,
+      "sha256": "045b7aaa6ae0cacce9b5faaee86396220079f8ff9d0b3b9c60e01a38b7f78a69"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q8b_cldas_followup.json",
+      "bytes": 1803,
+      "sha256": "9de3af9ac6b2b2c38cdbc8c5ca95de226a48be044bd580b6f9e7fc51370533cf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q8c_cldas_product_by_month.json",
+      "bytes": 2197,
+      "sha256": "62030f14192dd67999f6aded64de5232d5d0c4aa7dc76906791fbe9e34cd0aa6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/Q9_cldas_intrahour.json",
+      "bytes": 3999,
+      "sha256": "45d575c5ea60fcb352934cc176a7f528a20974a394c3f787535e13c46e9d404a",
+      "nonstandard_json_constants": [
+        "NaN"
+      ]
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/ROUTE1_stratified.json",
+      "bytes": 5649,
+      "sha256": "b39e4c0fa8c2a37b76b49d9265bf8b24a719aeeabef1ad73ce0a19abc5942ab1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/V1_neighbourhood.json",
+      "bytes": 84532,
+      "sha256": "96d40b659051da5b56ce104f3ef91b21bc8fa0323f805570f0b1acf25b428f1d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/V2_residual_budget.json",
+      "bytes": 984,
+      "sha256": "e72dc222308683e878e10de291c8dd8d2f878151c481a482ec8cbf61271082db"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/car_check_20261128.json",
+      "bytes": 19546,
+      "sha256": "fd62fe761863bcad94bc881c4f024e206a868e84a21443fff325f116f9ac7bc7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/era5_100m_2024_READY.json",
+      "bytes": 106,
+      "sha256": "fa2c7e639f8efe809713163a7130193065a5c480cfec13013a42b3f288041995"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/era5_crop_2024_READY.json",
+      "bytes": 215,
+      "sha256": "9390da60f32c32e7c427fc6ddb043c085442e0d2819f9d42a20aa5b08581cc51"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/era5_sfc_2024_READY.json",
+      "bytes": 121,
+      "sha256": "021ab5288c4c92c2f5f4c3d97cf76e8f867fca23e46cb3059db8a2a1a63cbc58"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/farm_level_check_20261127.json",
+      "bytes": 30184,
+      "sha256": "ab58b741004f01c5427075293f9d0f1d7b78dc4aecbc23ee994d37012d7758d2"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/gh_check_20261127.json",
+      "bytes": 10917,
+      "sha256": "82901a58c0a3b4588fe4984b159a1ca907cea92d6996d07498ce28cb5331ee05"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/lag_check_20261127.json",
+      "bytes": 5739,
+      "sha256": "f2b097479b67286582bd19ec72680dbc272b5bc3eb27b0488e672aa5ef198132"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output/prov_diag_20261127.json",
+      "bytes": 3761,
+      "sha256": "b0bb400a9c970f8675c2c2912b61dfb85e1375208da96b59dc15def75178eff5"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/by_hour_month_20261127.json",
+      "bytes": 27133,
+      "sha256": "24de01a62366b813ab1e86b4bab52a69a64f60a1dbdd4d2771abb91b4453de7a"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cf_summary.json",
+      "bytes": 4331,
+      "sha256": "95c834412e370872d35919babfd097d2a723add52a7c729689d0c3a3dc9bbae3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_main.json",
+      "bytes": 30338,
+      "sha256": "ddd2689030a563834a72a8430128ba3f52b1fe0119c2e68896357e158328364c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_main_33farms.json",
+      "bytes": 30341,
+      "sha256": "d5a7e4e646771d5657a35104102733fb32958bd5ae164fb694027339e33e49ab"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_main_odd.json",
+      "bytes": 28178,
+      "sha256": "054f09882cac8aa67dbab0df6181d391fc70105d3abb9ec2788fb9ca0f721eb4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_rand.json",
+      "bytes": 21605,
+      "sha256": "50c07ab2bc3466ed69da74882ef2b84db3f6e089b10771b3edad48570b5348a8"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_rand_33farms.json",
+      "bytes": 21608,
+      "sha256": "7fa7766218b3d44bd50f57fe052300bcf823dc1e51d0f0468301d6cd4d361d8b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_FJ_rand_odd.json",
+      "bytes": 21586,
+      "sha256": "e6ef70a6aa436a2fada04118d561607bbca91f5156c0515410495480272a8b7b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_JL_main.json",
+      "bytes": 30358,
+      "sha256": "76ad1e93fb043111544ef5a55fd8ef88f3102de83540e318f5d7bb5d32325d4b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_JL_main_odd.json",
+      "bytes": 28176,
+      "sha256": "02f587c889b5f2def59e6b3135f218fbe25862b31d5c88da7cba4607ddc2efbb"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_JL_rand.json",
+      "bytes": 23792,
+      "sha256": "ba53072afb631ef74aea4ab4668d713a84f2a963523132537491ab00acb79be0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cover_multi_JL_rand_odd.json",
+      "bytes": 21599,
+      "sha256": "7883df59f34caeacaeff9d8c2893fe7e634e53c19b669ed367741e17865211e3"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/cs_check.json",
+      "bytes": 14918,
+      "sha256": "f34f53964380eb79b142aa38ec6ffd5a4da0b5dcd01b12729cc07df1ee41189c",
+      "nonstandard_json_constants": [
+        "NaN"
+      ]
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/diag_acf_deseason_20261126.json",
+      "bytes": 5520,
+      "sha256": "65448b7a911bfb995a95453774e0ed7d835de9a364abc4c65ad446ecd3113e3b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/diag_dep_consistency_20261126.json",
+      "bytes": 12425,
+      "sha256": "c9c5a841715967cd25826193d37214d4ee94dde281b483accbe0a39009735591"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/diag_dynamics_20261126.json",
+      "bytes": 6603,
+      "sha256": "aa7797bad7bb721ffae5dd4c83e168e91ebf4786065448e78fe372d1afe33e78"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/diag_traj_metrics_r3_20261126.json",
+      "bytes": 60997,
+      "sha256": "b3fd2598809c78b4dfbafc5452eb36636b1c48217d7c6bc6e7a4d96800cc18f6"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/fig_data.json",
+      "bytes": 146924,
+      "sha256": "8ce09805933375538918a36fd4e29640fb368e11d95796fb29cf0ad43452e78c",
+      "nonstandard_json_constants": [
+        "NaN"
+      ]
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/joint_summary_20261126.json",
+      "bytes": 20896,
+      "sha256": "3bc5c3a7a2c86903b478c6bb7af7d5d0ba1ade4fab4310b332c78a6c2cbacdc7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/point_summary_20261126.json",
+      "bytes": 13744,
+      "sha256": "43b9ae60367bbbff16dd530e04364d10a8ecbc8c3739b2144e958de8a7f659ba"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool10.json",
+      "bytes": 13660,
+      "sha256": "1d4d830e544aa44ba1f13329846150b9dfce25668b46f570b543ada82a4d2e50"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20.json",
+      "bytes": 20868,
+      "sha256": "14b1d2dca50ec1c130807a94ad590d1402573cd1691ffdfe653fd4bc5d6d51ec"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20c.json",
+      "bytes": 20223,
+      "sha256": "ef71a9a89e8232cae81e27cd4e5fa4108aaafe2b9fc6f2b4a92f5ef72d79ce35"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20m.json",
+      "bytes": 12245,
+      "sha256": "132b2ba74ec2995e11580d4ba5241f64bc8ca423be01312ec4741ab96b870cc1"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20nb.json",
+      "bytes": 9808,
+      "sha256": "aa73499d639bb77538a15f0d5eb2ae2d909166dc2a87da75220a738c68ff9023"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main.json",
+      "bytes": 42531,
+      "sha256": "1e8cf7ad7b158e20a33ff60373f0a51a6280db8498e260c3ec36abfe4c93d929"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt.json",
+      "bytes": 52373,
+      "sha256": "21b667af470f8b89ba8649c5f85b610b803a23b968ab1915c70eba1a29831e1d"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_33farms.json",
+      "bytes": 30026,
+      "sha256": "d610d4d4f4ce3dc502078a9ab54bd6464dcdbd536df1fb20de5ab3a73f9fccb0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_main_ref_J_SW_cdea_car_nt_odd.json",
+      "bytes": 38382,
+      "sha256": "f6efd0f9e412eb19d641a41d6a174bc8315f443c0a3f86618a49684b09a9174b"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_rand.json",
+      "bytes": 17192,
+      "sha256": "d2e32872787672157c88310d80633ea063105a5d636c71b9b1cc06b5b265bcdf"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_rand_ref_J_SW_cdea_car_nt.json",
+      "bytes": 20305,
+      "sha256": "e8438cec534c4c0fae7519b4c6b5a7265785828bd546e0910a2bbdb9558fdeae"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_rand_ref_J_SW_cdea_car_nt_33farms.json",
+      "bytes": 16347,
+      "sha256": "ac4aff474a8c04adca8c820576386f0508591b08fb3978079cf905e56300cc13"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_FJ_rand_ref_J_SW_cdea_car_nt_odd.json",
+      "bytes": 16399,
+      "sha256": "b92fd3eb475080bb5bbba5e5aba309cbfbffc68b09b4dc59b6863b0468f3f6e8"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main.json",
+      "bytes": 57716,
+      "sha256": "abd288d1a9ca6fc2f06483916853122988449b9d3e061d0e985b25a772b85d8c"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt.json",
+      "bytes": 67545,
+      "sha256": "25790824dafb1c22caed0e4e66324c0c09167577dffdcc3de7fd756c6300f5a0"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_main_ref_J_SW_cdea_car_nt_odd.json",
+      "bytes": 38605,
+      "sha256": "7ab4346a346af31a46ebcb6b7981d2bdc82bda822f4a2a807aaa3ae1f97a7832"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_rand.json",
+      "bytes": 18545,
+      "sha256": "764cc7ae3e23420f8af13df32ef31290445bf5e198e0d37e518638a6eb6e8da4"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_rand_ref_J_SW_cdea_car_nt.json",
+      "bytes": 21652,
+      "sha256": "512719f6319282eb91b90a11955d6111b4f50d96439f61b4bb511b32dc8f91f7"
+    },
+    {
+      "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/prov_summary_JL_rand_ref_J_SW_cdea_car_nt_odd.json",
+      "bytes": 16436,
+      "sha256": "46ed54ec0723205ec7649ba7e2c243cfe996cf4b7beadd945a35cafaf14985d4"
+    }
+  ]
+}

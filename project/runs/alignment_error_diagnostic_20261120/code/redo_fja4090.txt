@@ -1,0 +1,34 @@
+swode_joint.py J53 J_SW_cdeaU 0 _FNU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeU 0 _FNcU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_sgU 0 _FNsg JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 0 _FEA JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_GRUlin 0 _FNgl JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_Transformer 0 _FNtsTr JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_NBEATSx 0 _FNtsNB JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdea 1 _FN JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_aU 1 _FNaU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_HET,J_QR 1 _FEB1 JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_CDEdet 1 _FNcd JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_WODEd 1 _FNwd JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_TCN 1 _FNtsTCN JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_TFT 1 _FNtsTFT JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_nb 2 _FNnb JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_spl 2 _FNspl JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_DARc 2 _FEB3 JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_GRUH 2 _FNgh JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_WODEa 2 _FNwa JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_TiDE 2 _FNtsTiDE JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU 3 _FNU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeU 3 _FNcU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_sgU 3 _FNsg JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 3 _FEA JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_GRUlin 3 _FNgl JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_Transformer 3 _FNtsTr JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_NBEATSx 3 _FNtsNB JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdea 4 _FN JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_aU 4 _FNaU JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_HET,J_QR 4 _FEB1 JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output
+swode_joint.py J53 J_CDEdet 4 _FNcd JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_WODEd 4 _FNwd JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_TCN 4 _FNtsTCN JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_TS_TFT 4 _FNtsTFT JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1

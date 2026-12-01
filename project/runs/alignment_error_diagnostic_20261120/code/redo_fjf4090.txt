@@ -1,0 +1,10 @@
+swode_joint.py J53 J_SW_cdeaU_gH 0 _FNgH JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 1 _JNgH JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 3 _FNgH JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 3 _JNgH JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 4 _FNgH JESI=1 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 271164688 _JRgH JESI=1 RSEED=1 HOLDOFF=0 JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 1581198921 _FRgH JESI=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 1581198921 _JRgH JESI=1 RSEED=1 HOLDOFF=2 JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 1772121561 _FRgH JESI=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/shared_data_ssd3/liying/fujian_proto/output JNT=1
+swode_joint.py J53 J_SW_cdeaU_gH 1842263487 _JRgH JESI=1 RSEED=1 HOLDOFF=4 JNT=1

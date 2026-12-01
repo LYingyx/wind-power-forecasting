@@ -1,0 +1,28 @@
+swode_joint.py J53 J_SW_cdea 271164688 _FR JESI=1 RSEED=1 HOLDOFF=0 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_aU 271164688 _FRaU JESI=1 RSEED=1 HOLDOFF=0 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_CDEdet 271164688 _FRcd JESI=1 RSEED=1 HOLDOFF=0 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_nb 271164688 _JRnb JESI=1 RSEED=1 HOLDOFF=0 JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 271164688 _JREA JESI=1 RSEED=1 HOLDOFF=0
+swode_joint.py J53 J_TS_Transformer 271164688 _JRtsTr JESI=1 RSEED=1 HOLDOFF=0 JNT=1
+swode_joint.py J53 J_SW_cdeU 621370680 _FRcU JESI=1 RSEED=1 HOLDOFF=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_HET,J_QR 621370680 _FREB1 JESI=1 RSEED=1 HOLDOFF=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_TS_TCN 621370680 _FRtsTCN JESI=1 RSEED=1 HOLDOFF=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_aU 621370680 _JRaU JESI=1 RSEED=1 HOLDOFF=1 JNT=1
+swode_joint.py J53 J_CDEdet 621370680 _JRcd JESI=1 RSEED=1 HOLDOFF=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU 1581198921 _FRU JESI=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_nb 1581198921 _FRnb JESI=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 1581198921 _FREA JESI=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_TS_Transformer 1581198921 _FRtsTr JESI=1 RSEED=1 HOLDOFF=2 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_QR 1581198921 _JREq JESI=1 RSEED=1 HOLDOFF=2
+swode_joint.py J53 J_TS_TCN 1581198921 _JRtsTCN JESI=1 RSEED=1 HOLDOFF=2 JNT=1
+swode_joint.py J53 J_SW_cdea 1772121561 _FR JESI=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_aU 1772121561 _FRaU JESI=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_CDEdet 1772121561 _FRcd JESI=1 RSEED=1 HOLDOFF=5 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_nb 1772121561 _JRnb JESI=1 RSEED=1 HOLDOFF=5 JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 1772121561 _JREA JESI=1 RSEED=1 HOLDOFF=5
+swode_joint.py J53 J_TS_Transformer 1772121561 _JRtsTr JESI=1 RSEED=1 HOLDOFF=5 JNT=1
+swode_joint.py J53 J_SW_cdeU 1842263487 _FRcU JESI=1 RSEED=1 HOLDOFF=4 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_HET,J_QR 1842263487 _FREB1 JESI=1 RSEED=1 HOLDOFF=4 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj
+swode_joint.py J53 J_TS_TCN 1842263487 _FRtsTCN JESI=1 RSEED=1 HOLDOFF=4 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_aU 1842263487 _JRaU JESI=1 RSEED=1 HOLDOFF=4 JNT=1
+swode_joint.py J53 J_CDEdet 1842263487 _JRcd JESI=1 RSEED=1 HOLDOFF=4 JNT=1

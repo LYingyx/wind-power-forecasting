@@ -1,0 +1,5 @@
+swode_joint.py J53 J_WODEd 0 _JNwd JESI=1 JNT=1
+swode_joint.py J53 J_WODEd 2 _JNwd JESI=1 JNT=1
+swode_joint.py J53 J_WODEd 4 _JNwd JESI=1 JNT=1
+swode_joint.py J53 J_WODEa 1 _JNwa JESI=1 JNT=1
+swode_joint.py J53 J_WODEa 3 _JNwa JESI=1 JNT=1

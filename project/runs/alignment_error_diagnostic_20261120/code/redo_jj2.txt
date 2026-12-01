@@ -1,0 +1,11 @@
+swode_joint.py J53 J_GRUlin 2 _JNgl JESI=1 JNT=1
+swode_joint.py J53 J_GRUH 0 _JNgh JESI=1 JNT=1
+swode_joint.py J53 J_GRUH 3 _JNgh JESI=1 JNT=1
+swode_joint.py J53 J_CDEdet 1 _JNcd JESI=1 JNT=1
+swode_joint.py J53 J_CDEdet 4 _JNcd JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_spl 2 _JNspl JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_b0 0 _JNb0 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_b0 3 _JNb0 JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_bu 1 _JNbu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_bu 4 _JNbu JESI=1 JNT=1
+swode_joint.py J53 J_SW_cdeaU_bH 2 _JNbH JESI=1 JNT=1

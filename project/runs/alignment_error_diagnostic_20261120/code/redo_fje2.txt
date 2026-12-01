@@ -1,0 +1,2 @@
+swode_joint.py J53 J_SW_cdeU 271164688 _FRcU JESI=1 RSEED=1 HOLDOFF=0 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_WODE_cop,J_CDIF 4 _FEA JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj

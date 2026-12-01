@@ -1,0 +1,3 @@
+swode_joint.py J53 J_SW_cdea_inc 2 _JNcinc JESI=1 JNT=1
+swode_joint.py J53 J_TS_TimeXer 1 _JNtsTimeXer JESI=1 JNT=1
+swode_joint.py J53 J_TS_DLinear 2 _JNtsDLinear JESI=1 JNT=1

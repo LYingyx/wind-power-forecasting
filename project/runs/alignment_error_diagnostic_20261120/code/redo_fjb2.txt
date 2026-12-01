@@ -1,0 +1,8 @@
+swode_joint.py J53 J_SW_cdea_bt 0 _FNbt JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_Fnu 1 _FNfnu JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TimeXer 1 _FNtsTX JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeU_Fnu 2 _FNcfnu JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_DLinear 2 _FNtsDL JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdea_bt 3 _FNbt JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_SW_cdeaU_Fnu 4 _FNfnu JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1
+swode_joint.py J53 J_TS_TimeXer 4 _FNtsTX JESI=1 REGION=FJ PROTO_OUT=/home/liying/wind_proto/output_fj JNT=1

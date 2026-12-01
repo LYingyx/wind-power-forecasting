@@ -1,0 +1,11 @@
+swode_joint.py J53 J_TS_Transformer 2 _JNtsTransformer JESI=1 JNT=1
+swode_joint.py J53 J_TS_TFT 0 _JNtsTFT JESI=1 JNT=1
+swode_joint.py J53 J_TS_TFT 3 _JNtsTFT JESI=1 JNT=1
+swode_joint.py J53 J_TS_TiDE 1 _JNtsTiDE JESI=1 JNT=1
+swode_joint.py J53 J_TS_TiDE 4 _JNtsTiDE JESI=1 JNT=1
+swode_joint.py J53 J_TS_TimeXer 2 _JNtsTimeXer JESI=1 JNT=1
+swode_joint.py J53 J_TS_DLinear 0 _JNtsDLinear JESI=1 JNT=1
+swode_joint.py J53 J_TS_DLinear 3 _JNtsDLinear JESI=1 JNT=1
+swode_joint.py J53 J_TS_NBEATSx 1 _JNtsNBEATSx JESI=1 JNT=1
+swode_joint.py J53 J_TS_NBEATSx 4 _JNtsNBEATSx JESI=1 JNT=1
+swode_joint.py J53 J_TS_TCN 2 _JNtsTCN JESI=1 JNT=1

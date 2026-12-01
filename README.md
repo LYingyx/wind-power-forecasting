@@ -1,0 +1,23 @@
+# 风电功率预测：当前 SDE 论文与历史实验
+
+**2026-12-01 最新入口：[Gemini / 论文阅读目录](docs/GEMINI_READING_INDEX_20261201_CN.md)。** 当前工作为日前 24 h、15 min 分辨率的功率空间神经 SDE 概率轨迹预测，包含吉林和福建两省结果。
+
+优先阅读[本次论文审阅与修改说明](manuscripts/review_20261201/README_CN.md)、[中文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)、[英文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)及[英文 PDF](manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)。**这是本地 v0 的修订副本；USTC 登录失效，用户在网页端的后续更新尚未拉取或合并。原稿与修订稿同时保留，不代表已更新在线项目。**
+
+主要证据位于 [当前实验概览](project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md)、[完整结果记录第 25–29 节](project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md)和[汇总结果](project/runs/alignment_error_diagnostic_20261120/output_summary/)。当前结论支持短时随机扩散；慢偏移主要补充时间相关与日均不确定性。与最强 Gaussian-copula 基线相比，福建奇数月的 CRPS 差距尚不明确。未齐全迁移结果不是完成的主贡献。
+
+## Gemini 阅读
+
+可直接使用 [01 论文与证据](docs/gemini_20261201/01_paper_and_evidence.txt)、[02 源码](docs/gemini_20261201/02_source_code.txt)、[03 汇总结果](docs/gemini_20261201/03_aggregate_results.txt)。文件正文与哈希一一对应，使用 `python3 project/scripts/export_gemini_review_20261201.py --check-only` 复核。
+
+完整历史发布分支为 [`paper-evidence-20261119`](https://github.com/LYingyx/wind-power-forecasting/tree/paper-evidence-20261119)；当前 SDE 精简阅读分支为 [`gemini-reading-20261201`](https://github.com/LYingyx/wind-power-forecasting/tree/gemini-reading-20261201)。默认 `main` 并非本次更新目标。导入建议见[访问说明](docs/GITHUB_GEMINI_ACCESS_CN.md)。
+
+## 代码与数据
+
+[当前研究源码](project/runs/alignment_error_diagnostic_20261120/code/)包括数据构造、模型、基线、训练队列、复评及汇总脚本。原始气象与功率数据、缓存、模型权重和完整逐样本预测保留在研究服务器；代码含环境相关路径，克隆并不自动恢复训练环境。本次发布不重跑训练，不改变原始实验结果。
+
+[源文件快照](docs/PUBLICATION_SOURCE_SNAPSHOT_20261201.json)记录发布时捕获的本地文件及 SHA-256。旧日期脚本与报告是历史记录，其“当前/运行中”措辞不表示今天的状态。早期 Gemini 导出器须在对应历史提交运行，不能用旧的固定文件数检查当前目录。
+
+## 历史路线
+
+旧的 55 场、0–6 h 确定性功率预测与当前日前 SDE 使用不同协议，不能混合成绩。请在完整历史分支阅读 [11 月 21 日入口](https://github.com/LYingyx/wind-power-forecasting/blob/paper-evidence-20261119/docs/GEMINI_READING_INDEX_20261121_CN.md)与 [11 月 19 日证据](https://github.com/LYingyx/wind-power-forecasting/blob/paper-evidence-20261119/docs/GEMINI_REVIEW_20261119_CN.md)。保留旧文件便于追溯，不代表旧结论适用于当前设置。

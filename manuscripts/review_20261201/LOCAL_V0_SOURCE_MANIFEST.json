@@ -1,0 +1,98 @@
+{
+  "status": "Local v0 baseline only; online updates not yet pulled: authentication expired.",
+  "captured_at": "2026-12-01T14:35:49.139682+08:00",
+  "files": [
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/IEEEtran.cls",
+      "sha256": "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/main.tex",
+      "sha256": "61d709da253dc4ee7e90a67363a115d23be0e1b9f499d2f6eaf3e3aedb6434e7"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/IEEEtran.bst",
+      "sha256": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/refs.bib",
+      "sha256": "132da70892ec2ba0ee410931d1d931cf8473484273560d65ae4332e8aaa1ebeb"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_components.pdf",
+      "sha256": "e389ae3f54e7fce5b44a37aecc86ac431ccb371c7c101e443b7568d8684fd90a"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_coverage.pdf",
+      "sha256": "0ae31a855f8673c026f6ff43d07a1e2fd830da28aaf054fe5895a682bbda612a"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_ablation.pdf",
+      "sha256": "30275b3a0f80c8cddd80305a93fcabb2a3979899e072b027ebc37b3e238cb149"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_baselines.pdf",
+      "sha256": "9e03c9f5486c3139fff5acc32a143b6674d27df520be95b59cc3f20a291adeb2"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_seeds.pdf",
+      "sha256": "288978bfba90fc747a4ce3b5a0587b76aa600e2dc12b14aa4b208e8c2e609c3e"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_examples.pdf",
+      "sha256": "2cab1489a8d5ff57f43a6a19a92a9e4063008aa9fc3fd1e55b82791db1fb3750"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_en/figs/fig_leadtime.pdf",
+      "sha256": "51040eed95187cc44a18fc0c849b666268e506902c736e23affb02ec2d57160d"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/IEEEtran.cls",
+      "sha256": "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/main.tex",
+      "sha256": "902abdf91186862777d56c688eb2cf7b54f7aa4da0a04747cf0ec031d3f50468"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/IEEEtran.bst",
+      "sha256": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/latexmkrc",
+      "sha256": "b956440a114fa83645b1a936683bd504c2eed74c314864471b032f6ba3e4ca8f"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/refs.bib",
+      "sha256": "132da70892ec2ba0ee410931d1d931cf8473484273560d65ae4332e8aaa1ebeb"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_components.pdf",
+      "sha256": "4015a4afbadb5bf29d41c0915f2e9f5a1a92c59ab6cf5991cb44d771c7cffb0b"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_coverage.pdf",
+      "sha256": "69eb8dd175eee6d729159a016da0d7f77b87d11ea1bd1fad4f50213569b18ce1"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_ablation.pdf",
+      "sha256": "d0aa282a4ea09e12a11fdbf31464cfd9ac54386da822d79fff3cdf99e83a7714"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_baselines.pdf",
+      "sha256": "a57d147a4560a561d119b49921f2c5a5dcd7bd5cf3bf5e20202122e4cb0d9321"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_seeds.pdf",
+      "sha256": "c20125cda75c31f82c7c26ea7ade69c607d34187eff4b0526f3072fc7a408fa7"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_examples.pdf",
+      "sha256": "b5fc4199cfaef85d53067d0f847dd70c9f6b92e18d97a6116d0cf30ee2b75ac1"
+    },
+    {
+      "source": "manuscripts/wpf_powerspace_sde_zh/figs/fig_leadtime.pdf",
+      "sha256": "9b87b64516d151bef93fab135af7f8cfe1b6f586b2f08fbec8fa6149078750cb"
+    }
+  ]
+}
