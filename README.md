@@ -1,5 +1,7 @@
 # 风电功率预测：当前 SDE 论文与历史实验
 
+**交给 Gemini 改稿：[SDE 论文修改任务书](docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md) / [可上传的 TXT](docs/gemini_20261201/00_GEMINI_SDE_WRITING_BRIEF_CN.txt)。** 包含方法逻辑、关键设计与结果的精确位置，以及连接两个 USTC LaTeX 项目、基于现有初稿修改并编译的操作流程。
+
 **2026-12-01 最新入口：[Gemini / 论文阅读目录](docs/GEMINI_READING_INDEX_20261201_CN.md)。** 当前工作为日前 24 h、15 min 分辨率的功率空间神经 SDE 概率轨迹预测，包含吉林和福建两省结果。
 
 优先阅读[本次论文审阅与修改说明](manuscripts/review_20261201/README_CN.md)、[中文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)、[英文修订稿](manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)及[英文 PDF](manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)。**两份网页稿已重新拉取并核对，修订已回传 USTC，在线编译通过（英文 8 页、中文 7 页）。** [中文 PDF](manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf)和[同步验证记录](manuscripts/ONLINE_SYNC_20261201.json)已附；原 v0 可从此前提交追溯。

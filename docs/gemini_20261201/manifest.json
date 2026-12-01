@@ -1,11 +1,22 @@
 {
   "date": "2026-12-01",
   "status": "snapshot; both USTC online manuscripts synchronized and compiled",
+  "attachments": {
+    "00_GEMINI_SDE_WRITING_BRIEF_CN.txt": {
+      "bytes": 24190,
+      "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d",
+      "source": {
+        "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
+        "bytes": 24190,
+        "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d"
+      }
+    }
+  },
   "bundles": {
     "01_paper_and_evidence.txt": {
-      "bytes": 510223,
-      "sha256": "d84f4e0032f3fb8da6f6bfa926b715aa9da900845fe9fff547a5c8170a67f370",
-      "source_count": 19
+      "bytes": 535026,
+      "sha256": "b9141532630a511e3cda78498005b561dfb054d2ffa572c7e195cd5c9fb692aa",
+      "source_count": 20
     },
     "02_source_code.txt": {
       "bytes": 1266358,
@@ -20,9 +31,14 @@
   },
   "files": [
     {
+      "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
+      "bytes": 24190,
+      "sha256": "42940ba79417bd5b2c63fd20f32780c512bb0076681b300e8bd9ec6526dcb35d"
+    },
+    {
       "path": "docs/GEMINI_READING_INDEX_20261201_CN.md",
-      "bytes": 6154,
-      "sha256": "baebb88acc49a3b9e8edb25c3e6b8be910c0babc78e8ba8c2654378f4412aae2"
+      "bytes": 6589,
+      "sha256": "476cac0762a9b952d1a790ef10c52e6be82d160fb86b4e33216740a27e510735"
     },
     {
       "path": "manuscripts/review_20261201/README_CN.md",
