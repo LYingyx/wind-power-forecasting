@@ -5,7 +5,7 @@
 ## 先读这五项
 
 1. [论文审阅、逻辑链与修订说明](../manuscripts/review_20261201/README_CN.md)。本次检查发现并更正了时间轴、平稳性、证据强度和清洗口径等表述。
-2. [中文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)与[英文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)，以及[英文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)。这是对本地 v0 的修订，**USTC 会话过期，尚未拉取/合并用户网页端更新，不能称在线最新稿**。
+2. [中文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)与[英文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)，以及[英文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)、[中文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf)。**已重新拉取核对两个网页项目，修订已回传且中英文在线编译通过**，见[同步验证记录](../manuscripts/ONLINE_SYNC_20261201.json)。
 3. [当前实验概览](../project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md)。这是研究记录原文，其中较强的机制表述须结合修订说明审视。
 4. [完整结果记录](../project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md)，先读第 25–29 节。文件开头是较早模型与开发期结论，不代表最终 CAR 结果。
 5. [汇总 JSON](../project/runs/alignment_error_diagnostic_20261120/output_summary/)：`pool20.json`、`pool20c.json`、`pool20nb.json` 分别支持跨种子比较、慢偏移合并分析、短时扩散比较。
@@ -51,4 +51,4 @@
 
 ## 可复制的提问
 
-> 请先列出你实际读取的文件，再按“决策需求→轨迹不确定性→模型构造→可检验预测→实验结论”审阅中英文 SDE 修订稿。核查短时扩散、慢偏移、最强 copula 对照的证据是否支持措辞，区分开发/评价、15/20 种子及时间尺度。不要混入旧 0–6 h 确定性结果，不把计划或未齐全迁移任务当成完成实验。请优先提出能改善读者理解的段落修改，保留不显著结果和评价边界。当前修订稿尚未合并网页端更新。
+> 请先列出你实际读取的文件，再按“决策需求→轨迹不确定性→模型构造→可检验预测→实验结论”审阅中英文 SDE 修订稿。核查短时扩散、慢偏移、最强 copula 对照的证据是否支持措辞，区分开发/评价、15/20 种子及时间尺度。不要混入旧 0–6 h 确定性结果，不把计划或未齐全迁移任务当成完成实验。请优先提出能改善读者理解的段落修改，保留不显著结果和评价边界。当前修订稿已与两个 USTC 在线项目同步，并通过在线编译。

@@ -1,6 +1,6 @@
 # SDE 论文 v0 审阅与叙事修订（2026-12-01）
 
-状态：**已修改本地中英文 v0，尚未读取或覆盖网页端最新修改。** USTC Overleaf 会话已过期，恢复认证后需先拉取两个在线项目，再将本次修订合并。当前目录是可审阅的独立版本，不冒充已同步的在线稿。原稿保留在上一级同名目录，基准文件哈希见 `LOCAL_V0_SOURCE_MANIFEST.json`。
+状态：**已拉取两个 USTC 在线项目、核对后完成修订回传，中英文在线编译均通过。** 下载时两份网页正文、文献和图表均与本地 v0 一致。当前目录和上一级同名稿件目录保存已同步的版本。原稿备份位于 `/home/liying/.local/state/wind-manuscript-backups/20261201_before_online_revision/`，亦可从 Git 提交 `6d5eb36` 的上一级稿件目录追溯；基准哈希保留在 `LOCAL_V0_SOURCE_MANIFEST.json`。
 
 ## 建议采用的论文主线
 
@@ -39,11 +39,16 @@
 - `code/proto_data2.py`、`roll_data.py`：时间轴与预处理；`data_quality2.py`：清洗定义。
 - `code/swode2.py`、`swode_joint.py`：随机过程与求解；`baselines_joint.py`、`det_joint.py`：基线输入和残差层。
 
-## 当前验证与待合并项
+## 验证与剩余作者事项
 
 - 中英文引用键、交叉引用、图文件依赖已检查；数值表沿用原稿。
-- 英文已本地编译通过（8 页）。中文本机缺少 XeLaTeX/ctex，尚未完成编译；恢复在线认证后用在线 XeLaTeX 编译。
+- 英文与中文均已在线编译通过，分别为 8 页和 7 页；源码回读与提交稿逐字节一致，无未解析引用。中文有 IEEEtran/XeLaTeX 字体替换提示，已检查首页显示，无缺字；详情见 `../ONLINE_SYNC_20261201.json`。
 - 作者、单位、基金等待作者填写；文献仍需核对，未把缺失作者等信息猜补为事实。
 - 已有图使用原 v0 标签；状态无关漂移图需要结合正文的复合对照说明阅读。
 - 未完成的跨场迁移摘要不写进主贡献。
-- 在线合并时先下载网页最新版本、保留备份，再对照基准哈希合并改动；当前文件夹不能直接覆盖两个在线项目。
+- 已完成“拉取→备份→核对→仅上传 main.tex→在线编译→源码回读验证”；项目内原图表与文献文件均保留。
+
+## 阅读与在线项目
+
+- [中文 PDF](wpf_powerspace_sde_zh/main.pdf) / [英文 PDF](wpf_powerspace_sde_en/main.pdf)。
+- [中文在线项目](https://latex.ustc.edu.cn/project/6b0d96efb9724a2088c8958f) / [英文在线项目](https://latex.ustc.edu.cn/project/6b0d96edb9724a2088c89578)。

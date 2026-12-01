@@ -1,4 +1,4 @@
-SDE research snapshot 2026-12-01. Online manuscript updates have NOT been merged.
+SDE research snapshot 2026-12-01. Both USTC online manuscripts have been synchronized and compiled; see manuscripts/ONLINE_SYNC_20261201.json.
 
 ===== BEGIN FILE project/runs/alignment_error_diagnostic_20261120/code/allday_check.py =====
 SHA256: 0b7759b4be554a13fb26f8bf5d04eef389ffda58a7b448b5212c0d602f38243b

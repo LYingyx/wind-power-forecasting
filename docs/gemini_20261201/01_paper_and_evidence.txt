@@ -1,8 +1,8 @@
-SDE research snapshot 2026-12-01. Online manuscript updates have NOT been merged.
+SDE research snapshot 2026-12-01. Both USTC online manuscripts have been synchronized and compiled; see manuscripts/ONLINE_SYNC_20261201.json.
 
 ===== BEGIN FILE docs/GEMINI_READING_INDEX_20261201_CN.md =====
-SHA256: 61aaaa9b6eabcc04b392bba544b0a293637d3c1030e158ada3dabddbf3e83f4f
-BYTES: 6006
+SHA256: baebb88acc49a3b9e8edb25c3e6b8be910c0babc78e8ba8c2654378f4412aae2
+BYTES: 6154
 
 # Gemini 阅读入口：SDE 论文与实验（2026-12-01）
 
@@ -11,7 +11,7 @@ BYTES: 6006
 ## 先读这五项
 
 1. [论文审阅、逻辑链与修订说明](../manuscripts/review_20261201/README_CN.md)。本次检查发现并更正了时间轴、平稳性、证据强度和清洗口径等表述。
-2. [中文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)与[英文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)，以及[英文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)。这是对本地 v0 的修订，**USTC 会话过期，尚未拉取/合并用户网页端更新，不能称在线最新稿**。
+2. [中文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex)与[英文修订稿](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex)，以及[英文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf)、[中文 PDF](../manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf)。**已重新拉取核对两个网页项目，修订已回传且中英文在线编译通过**，见[同步验证记录](../manuscripts/ONLINE_SYNC_20261201.json)。
 3. [当前实验概览](../project/runs/alignment_error_diagnostic_20261120/summary_overview_CN.md)。这是研究记录原文，其中较强的机制表述须结合修订说明审视。
 4. [完整结果记录](../project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md)，先读第 25–29 节。文件开头是较早模型与开发期结论，不代表最终 CAR 结果。
 5. [汇总 JSON](../project/runs/alignment_error_diagnostic_20261120/output_summary/)：`pool20.json`、`pool20c.json`、`pool20nb.json` 分别支持跨种子比较、慢偏移合并分析、短时扩散比较。
@@ -57,17 +57,17 @@ BYTES: 6006
 
 ## 可复制的提问
 
-> 请先列出你实际读取的文件，再按“决策需求→轨迹不确定性→模型构造→可检验预测→实验结论”审阅中英文 SDE 修订稿。核查短时扩散、慢偏移、最强 copula 对照的证据是否支持措辞，区分开发/评价、15/20 种子及时间尺度。不要混入旧 0–6 h 确定性结果，不把计划或未齐全迁移任务当成完成实验。请优先提出能改善读者理解的段落修改，保留不显著结果和评价边界。当前修订稿尚未合并网页端更新。
+> 请先列出你实际读取的文件，再按“决策需求→轨迹不确定性→模型构造→可检验预测→实验结论”审阅中英文 SDE 修订稿。核查短时扩散、慢偏移、最强 copula 对照的证据是否支持措辞，区分开发/评价、15/20 种子及时间尺度。不要混入旧 0–6 h 确定性结果，不把计划或未齐全迁移任务当成完成实验。请优先提出能改善读者理解的段落修改，保留不显著结果和评价边界。当前修订稿已与两个 USTC 在线项目同步，并通过在线编译。
 
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/review_20261201/README_CN.md =====
-SHA256: 3c7a0c63d17daf9dc8288dbb1c4bcccdf6354f90dcd3777d8c1d9842541b6f06
-BYTES: 4864
+SHA256: f5c46a024e650263989037b2c18490a320b876231bac2fd366b9aedfd9ed263a
+BYTES: 5378
 
 # SDE 论文 v0 审阅与叙事修订（2026-12-01）
 
-状态：**已修改本地中英文 v0，尚未读取或覆盖网页端最新修改。** USTC Overleaf 会话已过期，恢复认证后需先拉取两个在线项目，再将本次修订合并。当前目录是可审阅的独立版本，不冒充已同步的在线稿。原稿保留在上一级同名目录，基准文件哈希见 `LOCAL_V0_SOURCE_MANIFEST.json`。
+状态：**已拉取两个 USTC 在线项目、核对后完成修订回传，中英文在线编译均通过。** 下载时两份网页正文、文献和图表均与本地 v0 一致。当前目录和上一级同名稿件目录保存已同步的版本。原稿备份位于 `/home/liying/.local/state/wind-manuscript-backups/20261201_before_online_revision/`，亦可从 Git 提交 `6d5eb36` 的上一级稿件目录追溯；基准哈希保留在 `LOCAL_V0_SOURCE_MANIFEST.json`。
 
 ## 建议采用的论文主线
 
@@ -106,24 +106,65 @@ BYTES: 4864
 - `code/proto_data2.py`、`roll_data.py`：时间轴与预处理；`data_quality2.py`：清洗定义。
 - `code/swode2.py`、`swode_joint.py`：随机过程与求解；`baselines_joint.py`、`det_joint.py`：基线输入和残差层。
 
-## 当前验证与待合并项
+## 验证与剩余作者事项
 
 - 中英文引用键、交叉引用、图文件依赖已检查；数值表沿用原稿。
-- 英文已本地编译通过（8 页）。中文本机缺少 XeLaTeX/ctex，尚未完成编译；恢复在线认证后用在线 XeLaTeX 编译。
+- 英文与中文均已在线编译通过，分别为 8 页和 7 页；源码回读与提交稿逐字节一致，无未解析引用。中文有 IEEEtran/XeLaTeX 字体替换提示，已检查首页显示，无缺字；详情见 `../ONLINE_SYNC_20261201.json`。
 - 作者、单位、基金等待作者填写；文献仍需核对，未把缺失作者等信息猜补为事实。
 - 已有图使用原 v0 标签；状态无关漂移图需要结合正文的复合对照说明阅读。
 - 未完成的跨场迁移摘要不写进主贡献。
-- 在线合并时先下载网页最新版本、保留备份，再对照基准哈希合并改动；当前文件夹不能直接覆盖两个在线项目。
+- 已完成“拉取→备份→核对→仅上传 main.tex→在线编译→源码回读验证”；项目内原图表与文献文件均保留。
+
+## 阅读与在线项目
+
+- [中文 PDF](wpf_powerspace_sde_zh/main.pdf) / [英文 PDF](wpf_powerspace_sde_en/main.pdf)。
+- [中文在线项目](https://latex.ustc.edu.cn/project/6b0d96efb9724a2088c8958f) / [英文在线项目](https://latex.ustc.edu.cn/project/6b0d96edb9724a2088c89578)。
+
+===== END FILE =====
+
+===== BEGIN FILE manuscripts/ONLINE_SYNC_20261201.json =====
+SHA256: b7dd2af5aeeec1d7b33738165adb510a6029c4822df3ed75249ca13e5b2b83bc
+BYTES: 1200
+
+{
+  "verified_at": "2026-12-01T14:57:11.298494+08:00",
+  "status": "synced_and_online_compiled",
+  "backup": "/home/liying/.local/state/wind-manuscript-backups/20261201_before_online_revision",
+  "projects": {
+    "en": {
+      "id": "6b0d96edb9724a2088c89578",
+      "url": "https://latex.ustc.edu.cn/project/6b0d96edb9724a2088c89578",
+      "main_tex_sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c",
+      "pdf_sha256": "6e0f3015d8e3a1037283ce04929b0d711044ace94966168bfecf155ef4d1c27e",
+      "pdf_pages": 8,
+      "remote_roundtrip_verified": true,
+      "online_compile": "success",
+      "font_substitution_warnings": false,
+      "unresolved_references": false
+    },
+    "zh": {
+      "id": "6b0d96efb9724a2088c8958f",
+      "url": "https://latex.ustc.edu.cn/project/6b0d96efb9724a2088c8958f",
+      "main_tex_sha256": "b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889",
+      "pdf_sha256": "352c7732d2d3c6c4559671f18dd513e1eb81b5620cf7ebf8cd191c43671137e6",
+      "pdf_pages": 7,
+      "remote_roundtrip_verified": true,
+      "online_compile": "success",
+      "font_substitution_warnings": true,
+      "unresolved_references": false
+    }
+  }
+}
 
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/wpf_powerspace_sde_en/main.tex =====
-SHA256: 61d709da253dc4ee7e90a67363a115d23be0e1b9f499d2f6eaf3e3aedb6434e7
-BYTES: 34949
+SHA256: b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c
+BYTES: 34912
 
-% First draft, 2026-12-01. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
+% Editorial revision, 2026-12-01; based on the freshly downloaded USTC online manuscript. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
 % Numbers: project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md, sections 25-28
-%   (main tables: 2024 odd months = independent test; seeds 0-4 unless stated; pooled-seed analyses: section 28.4-28.6).
+%   (main tables: designated 2024 odd-month evaluation; seeds 0-4 unless stated; pooled analyses: 28.4-28.6).
 % Lines marked "% TODO" need input from the authors.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -144,7 +185,7 @@ BYTES: 34949
 
 \begin{document}
 
-\title{Weather-Driven Neural Stochastic Differential Equations in Power Space for Day-Ahead Probabilistic Wind Power Trajectory Forecasting}
+\title{Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty}
 
 \author{\IEEEauthorblockN{\todo{Authors}}
 \IEEEauthorblockA{\todo{Affiliation}\\
@@ -153,7 +194,8 @@ BYTES: 34949
 \maketitle
 
 \begin{abstract}
-Day-ahead scheduling needs probabilistic forecasts of the whole 15-min wind power trajectory, while the available weather forecasts are hourly, grid-scale fields that cannot describe all processes driving power changes. We model the normalized power of a wind farm as a neural stochastic differential equation (SDE) in the observed power space, driven by a continuous weather path built from hourly forecasts of the Pangu-Weather model. The deterministic part combines a weather-driven term that responds to changes of the weather path and an autonomous term that describes the evolution of the power state itself; trajectories start from the measured power. The stochastic part combines a state-dependent short-time diffusion and a stationary slow level offset (a second-order continuous autoregressive process). The model is trained only on training-period data, without post-hoc calibration, jointly for all farms of a province. On two Chinese provinces (Jilin, Fujian; 18 and 37 evaluated farms), all design choices were made on the even months of 2024 and the frozen model was tested once on the odd months. On this independent test the continuous-time stochastic model lowers the continuous ranked probability score (CRPS) by 4--9\% relative to deterministic backbones with residual noise (CDE, Transformer, TCN, GRU, TiDE, TFT), by 1.0--3.7\% relative to quantile regression with a copula, and by 3.5--38\% relative to WODE with a copula, a residual diffusion model and DeepAR; it improves the 80\% interval score against every baseline and gives the best or near-best calibration over interval widths from 10\% to 95\%. Pooled over 20 training seeds, it beats a Gaussian--copula model by 1.4--2.1\% in three of four province--period cases. Removing the short-time diffusion degrades the CRPS by 1.1--2.7\% in all cases; the slow offset consistently improves all scores, significantly the temporal dependence structure and the daily-mean power CRPS.
+Day-ahead wind power decisions depend on how uncertainty persists across a forecast trajectory, not only on the prediction interval at each time. Hourly weather forecasts constrain the broad evolution of power but leave both local fluctuations and sustained deviations unresolved. We model this conditional uncertainty directly in power space with a weather-driven neural stochastic differential equation. Every simulated trajectory starts from the observed power. State-dependent dynamics propagate short-time stochastic innovations, while a mean-reverting, smoothly varying level offset adds persistent deviations without assigning them to an unobserved physical cause. The model is trained across farms using transition and trajectory scoring objectives. Experiments in Jilin and Fujian evaluate 18 and 37 farms, respectively, at 15-min resolution over 24 hours. On the designated 2024 odd-month evaluation, the model improves probabilistic scores over the implemented deterministic-plus-residual and generative baselines. Against the strongest Gaussian--copula baseline, the 20-seed comparison favors the model in Jilin but is inconclusive in Fujian. Removing short-time diffusion worsens CRPS by 1.1--2.7\% across the two provinces and development/evaluation periods. The additional slow offset mainly improves temporal dependence and daily-mean uncertainty; its marginal-score gains are small. These results support modeling uncertainty as a power trajectory with memory, while distinguishing strong evidence for stochastic evolution from the more modest benefit of an explicit slow component.
+
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -162,75 +204,85 @@ probabilistic wind power forecasting, neural stochastic differential equations, 
 
 % =====================================================================================================
 \section{Introduction}
+A wind power forecast can give a well-calibrated interval at every quarter-hour and still describe the next day poorly. Two forecasts may have the same marginal distributions, yet one represents brief deviations around the expected output and the other allows an entire afternoon of low generation. These scenarios have different implications for reserve deployment, storage and energy delivery. Day-ahead forecasting therefore requires the joint distribution of the power trajectory, including how deviations persist across time \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}.
 
-Day-ahead scheduling, reserve allocation and bidding in electricity markets depend on forecasts of the next day's wind power. These decisions span many periods, so they need not only marginal prediction intervals at each time but the joint distribution of the whole power \emph{trajectory}, i.e., how forecast errors at different times are related \cite{moller2016probabilistic,iversen2017leveraging,pinson2009scenarios}. A day-ahead forecast uses two sources of information: the measured power at issue time and a forecast of the next day's weather. Data-driven weather models such as Pangu-Weather now match or exceed operational numerical weather prediction in medium-range skill \cite{bi2023pangu}, but whatever the source, the forecast is an hourly field on a grid with a spacing of tens of kilometers, while the target is the 15-min power of a single farm.
+The available information has a different resolution from this decision problem. Recent power measurements describe the farm's current state, while gridded weather forecasts describe the atmospheric evolution at hourly resolution. Pangu-Weather provides a useful example of such large-scale predictive information \cite{bi2023pangu}. Interpolation makes its values available on a finer time grid, but does not recover atmospheric variability that was never resolved. Power also depends on local flow, turbine response and operating conditions \cite{yan2022uncovering,yan2019uncertainty}. Consequently, even a fixed weather forecast is compatible with several plausible power trajectories.
 
-Given the weather forecast, a large part of the power variation remains unexplained. Its sources include weather variations below the grid and hourly scales---interpolating an hourly instantaneous field to 15~min cannot represent intra-hour fluctuations or the timing of ramps \cite{yan2022uncovering}---and the wind-to-power conversion, which depends on air density, turbulence, wind shear, control set points, curtailment, yaw misalignment and availability \cite{yan2019uncertainty,yan2022uncovering}. When only farm power is observed these sources cannot be separated statistically \cite{iversen2017leveraging}. In our Jilin data, the grid-scale weather forecast error (Pangu-Weather minus ERA5 \cite{hersbach2020era5}) explains only about 30\% of the power error variance and decorrelates within about 6~h, whereas the remaining sub-grid part stays correlated over 12--24~h. Persistent day-ahead errors are therefore not mainly caused by grid-scale weather errors, and it is natural to describe the unexplained variation in power space and by time scale rather than by physical source.
+Our data suggest that this remaining uncertainty has memory. In a Jilin diagnostic, departures from a weather-supported power level tend to persist for several hours. Forecast residuals show a rapid initial decay of autocorrelation together with a weaker tail at 12--18~h. A single exponential fitted to the short-lag decay does not capture that tail. This observation motivates an additional persistent stochastic component; it does not identify the physical source of the residuals or prove that every single-diffusion nonlinear model is inadequate. Comparisons with ERA5 likewise quantify association with resolved weather error, rather than a causal division between atmospheric and operational uncertainty.
 
-Two structural features of the data guide the model. First, the power state has its own persistence: a deviation of the measured power from the weather-supported level keeps its sign for 5.4~h on average, compared with 2.1~h if hours were independent. Langevin models of wind turbine power curves describe the power as relaxing towards a wind-dependent level under a random force that ``summarizes all the otherwise unseizable microscopic interactions'' \cite{gottschall2008improve,anahua2008markovian}. Second, the unexplained variation contains both short-time and slow components: the error autocorrelation is 0.73, 0.38 and 0.17 at 1, 3 and 6~h but still about 0.08 at 12--18~h. A relaxation process with white noise has an exponential autocorrelation \cite{anahua2008markovian}; fitted at 1~h it matches the decay up to 6~h but underestimates the 12 and 18~h values by more than an order of magnitude. Closure theory explains why: eliminating unresolved variables leaves memory and colored-noise terms, which reduce to white noise only when the unresolved processes are much faster than the target scale \cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}. At the day-ahead, 15-min, farm-aggregated scale, operating states and sub-grid weather evolve on the same time scale as the forecast horizon, so this separation does not hold.
+There are two complementary ways to build a trajectory distribution. A marginal model can be coupled with a copula that specifies dependence across forecast times \cite{pinson2009scenarios}. Alternatively, a stochastic dynamical model can evolve each scenario from the observed state, allowing innovations at one time to influence later outcomes \cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}. Both can represent temporal dependence. We investigate the second approach because it gives a direct description of the initial condition, weather response and persistence of uncertainty in the same power variable that is evaluated.
 
-Existing methods describe this structure only partly. Parametric SDE models give bounded, temporally correlated power trajectories \cite{moller2016probabilistic,iversen2016windspeed,iversen2017leveraging,caballero2021quantifying}, but with fixed functional forms, weather entering only as a point forecast or a power curve input, and a single white-noise diffusion. Neural differential equation models introduce continuous-time dynamics \cite{liu2022attention,li2025bidirectional,xu2025nonparametric}, but mostly for ultra-short-term horizons or deterministic outputs, and not driven by gridded weather forecasts over a day-ahead horizon. Deep probabilistic models---quantile regression, copulas, diffusion models, DeepAR \cite{koenker1978regression,pinson2009scenarios,dong2024cldm,chen2025residual,salinas2020deepar}---fit flexible marginals, but their temporal structure is implicit, the generated trajectories are not guaranteed to start from the measured power, and copula-based dependence usually assumes a stationary error correlation matrix \cite{yan2022uncovering}. In most of these models the uncertainty is added at the output of a deterministic forecast, so it does not evolve with the power state.
+Our model combines a weather-conditioned neural SDE with a smooth, mean-reverting offset of the power level. The short-time diffusion generates innovations throughout the forecast; their effects propagate through the dynamics. The offset represents an additional possibility of sustained over- or under-production. These are statistical time-scale components, not separately observed causes. In particular, short-time innovations also affect daily energy, so the two components need not have disjoint effects.
 
-We therefore model day-ahead wind power as the conditional stochastic dynamics of normalized power given a continuous weather path, evolving continuously in the observed power space from the measured power. Our contributions are:
+The contributions are:
 \begin{enumerate}
-\item \textbf{Continuous deterministic dynamics for cross-resolution modeling.} A continuous weather path built from hourly forecasts acts as the control signal, and the drift is split into a weather-driven term $F(w,H,c)\,\dd H/\dd t$, whose response depends on the current power, and an autonomous term $a(w,H,c,\tau,\text{hour})$ describing the evolution of the power state itself.
-\item \textbf{Continuous stochastic dynamics with two time scales.} A state-dependent short-time diffusion describes local fluctuations, and a stationary slow level offset, a second-order continuous autoregressive (CAR(2)) process \cite{brockwell2001levy,benth2009dynamic}, describes bounded, mean-reverting deviations lasting several hours.
-\item \textbf{A strict evaluation protocol and experiments on two provinces.} Training uses only training-period data; all design decisions were made on a development period and the frozen model was tested once on an independent period. We compare against discrete-time deep forecasters with residual noise, Gaussian and quantile copula models, a residual diffusion model and DeepAR, ablate each component, and report seed-pooled confidence intervals.
+\item \textbf{A weather-conditioned trajectory model in power space.} The model evolves from measured power under a continuous representation of the forecast weather. A split drift distinguishes response to changes in the weather representation from evolution under its current level, providing a readable parameterization of the conditional dynamics.
+\item \textbf{An explicit representation of persistent uncertainty.} A mean-reverting power-level offset supplements local stochastic innovations. Its purpose is to represent sustained deviations without requiring an identifiable weather or operating-state explanation.
+\item \textbf{An evaluation that separates marginal and trajectory skill.} Across two provinces, probabilistic baselines and component ablations are compared using marginal scores, calibration, temporal dependence and daily-mean scores. Seed-pooled results show strong support for short-time diffusion and more limited, scale-specific support for the slow offset; they do not establish the superiority of every architectural choice.
 \end{enumerate}
 
 % =====================================================================================================
+
 \section{Related Work}
 
 \subsection{Stochastic differential equations for wind power}
-M{\o}ller et al.~\cite{moller2016probabilistic} model wind power with logistic-type SDEs whose state-dependent diffusion keeps trajectories in $[0,1]$. Iversen et al. model wind speed with SDEs driven by numerical weather forecasts and their derivatives \cite{iversen2016windspeed} and couple them with a dynamic power curve with a slowly varying state \cite{iversen2017leveraging}. Caballero et al.~\cite{caballero2021quantifying} propose a derivative-tracking Jacobi-type SDE for the forecast error with a time-varying mean-reversion rate, and Ben Chaabane et al.~\cite{benchaabane2025constrained} extend it to time-varying bounds for photovoltaic power; Badosa et al.~\cite{badosa2018dayahead} use numerical forecasts as inputs to SDE parameters for day-ahead solar irradiance. At the turbine scale, Langevin power curves describe the power as relaxing to a wind-dependent fixed point with state-dependent drift and diffusion \cite{gottschall2008improve,anahua2008markovian}. These models are parametric, use a single white-noise diffusion and are fitted per site; our model keeps their bounded, state-dependent structure but learns the drift and diffusion with neural networks conditioned on a continuous weather path, adds a slow stochastic component, and is trained jointly over many farms.
+SDE models have long been used to generate temporally dependent wind power trajectories. M{\o}ller et al.~\cite{moller2016probabilistic} develop bounded wind power models; Iversen et al. model forecast-driven wind speed and its conversion through a dynamic power curve \cite{iversen2016windspeed,iversen2017leveraging}; Caballero et al.~\cite{caballero2021quantifying} study a derivative-tracking model of forecast error. At turbine scale, Langevin power curves describe stochastic evolution around a wind-dependent operating level \cite{gottschall2008improve,anahua2008markovian}. These studies motivate state-dependent dynamics but do not make an SDE itself a new contribution. Here, the focus is a learned, weather-conditioned trajectory distribution at farm scale and the empirical value of supplementing its diffusion with a persistent power-level offset.
 
 \subsection{Neural differential equations}
-Neural ODEs \cite{chen2018neural} and neural controlled differential equations (CDEs) \cite{kidger2020neural} learn continuous-time dynamics driven by a control path; neural SDEs add learned diffusion and are trained by adjoint methods or as generative models \cite{li2020scalable,kidger2021neuralsde}. In wind power, attention-assisted ODE networks \cite{liu2022attention} and bidirectional neural CDEs \cite{li2025bidirectional} were used for short-term and ultra-short-term forecasting, nonparametric SDEs learned by deep networks for ultra-short-term probabilistic forecasting \cite{xu2025nonparametric}, and a neural CDE with a hypernetwork for 15-min power from hourly weather \cite{li2025exarnn}. To our knowledge, a neural SDE in power space driven by gridded weather forecasts for day-ahead trajectory forecasting has not been reported.
+Neural ODEs \cite{chen2018neural} learn continuous-time vector fields, and neural controlled differential equations \cite{kidger2020neural} condition evolution on an input path. Neural SDEs add learned stochastic dynamics \cite{li2020scalable,kidger2021neuralsde}. This framework supplies a natural interface between hourly weather inputs and quarter-hourly power outputs. Continuous time is a modeling choice here: a finer numerical grid alone supplies no new meteorological information, and the experiments must distinguish the value of stochastic evolution from that of a particular weather interpolation or drift decomposition.
 
 \subsection{Probabilistic and scenario forecasting}
-Marginal predictive distributions are commonly obtained by quantile regression \cite{koenker1978regression} or parametric heteroscedastic networks and turned into scenarios with Gaussian copulas \cite{pinson2009scenarios}. Autoregressive recurrent models such as DeepAR \cite{salinas2020deepar} and conditional diffusion models \cite{dong2024cldm,chen2025residual} generate trajectories directly. Deep deterministic forecasters---Transformer \cite{vaswani2017attention}, TCN \cite{bai2018tcn}, TFT \cite{lim2021tft}, TiDE \cite{das2023tide}, N-BEATSx \cite{olivares2023nbeatsx}, TimeXer \cite{wang2024timexer}, DLinear \cite{zeng2023dlinear}---can be made probabilistic by adding residual noise. In our experiments all of these serve as baselines with the same inputs. Seamless probabilistic wind power forecasting across horizons with ensemble weather inputs is studied in \cite{dantas2025seamless}.
+Quantile regression \cite{koenker1978regression} and heteroscedastic parametric networks estimate marginal distributions; copulas couple them across forecast times \cite{pinson2009scenarios}. Autoregressive models such as DeepAR \cite{salinas2020deepar} generate dependent trajectories sequentially. Residual diffusion models offer another generative alternative. Deterministic forecasters, including Transformer, TCN, TFT and TiDE \cite{vaswani2017attention,bai2018tcn,lim2021tft,das2023tide}, can also be paired with a residual probability model. Our comparisons include these alternatives with common observed inputs. Their differences concern where and how uncertainty enters the forecast, rather than the presence or absence of temporal dependence in general.
 
 % =====================================================================================================
+
 \section{Method}
 
 \subsection{Problem setting}
-For each farm, a forecast is issued at 23:00 on day $D\!-\!1$ for the 96 quarter-hours of day $D$. The inputs are (i) the Pangu-Weather forecast issued at the same time, interpolated bilinearly from the four surrounding $0.25^\circ$ grid points to the farm, as hourly features $x_0,\dots,x_{24}$; (ii) the measured power of the previous 24~h; and (iii) a farm identifier. The output is an ensemble of $M$ trajectories of normalized power $u(t)\in[0,1]$ (power divided by $1.05$ times the installed capacity), $t\in[0,24]$~h, starting from the measured power at issue time.
+Let $t_0$ be the power forecast origin and $C$ the installed capacity. We predict 96 values at $t_0+k/4$~h, $k=1,\ldots,96$, conditional on the previous 24~h of power, the available weather forecast and farm identity. The internal state uses $u=P/(1.05C)\in[0,1]$; reported power scores use $P/C=1.05u$. The forecast is an ensemble of trajectories, each initialized at the last measured power.
+
+In the daily evaluation, $t_0$ is 23:00 Beijing time (15:00 UTC). The Pangu forecast is initialized at 00:00 UTC that day, so it is already 15~h old at the power origin. Hourly weather nodes cover meteorological leads 15--39~h and are sampled at each farm by bilinear interpolation from four surrounding $0.25^\circ$ grid points. The target window is exactly $(t_0,t_0+24\,\mathrm{h}]$, rather than midnight-to-midnight. This is an ERA5-initialized hindcast experiment; the archive timing should not be interpreted as a live operational weather service.
 
 \subsection{Continuous weather path and history encoding}
-The hourly features, augmented with season and farm codes but without lead-time or hour-of-day channels, are encoded by a bidirectional LSTM into hourly nodes $h_k$. A Hermite spline $H_{\text{base}}(t)$ passes through the nodes, and a gated intra-hour residual ODE adds the shape between them:
-\begin{align}
-H(t)&=H_{\text{base}}(t)+\sigma(\alpha_k)\,s^2(1-s)^2\,r(t),\\
-\frac{\dd r}{\dd t}&=g\big(r,H_{\text{base}},h_k,h_{k+1},s\big),
-\end{align}
-with $s=t-k\in[0,1]$, so that $H$ passes exactly through every hourly node. The power history is encoded by an LSTM into a context vector $c$.
+The weather encoder maps the hourly forecast features to latent nodes and a continuous path $H(t)$. The past power sequence is summarized by a context vector $c$. Both quantities are available at forecast issue: the future weather path consists of forecasts, not future observations.
+
+The implementation uses a bidirectional recurrent encoder, a Hermite spline through its hourly nodes and a gated residual between nodes. The residual vanishes at each node, preserving the encoded hourly values. This construction provides a smooth control path for integration; it is not a claim to reconstruct unobserved intra-hour weather. A plain-spline ablation tests whether its extra flexibility improves the forecasts. Farm and seasonal information condition the encoder, while explicit forecast-lead and clock-time variables enter the drift separately.
 
 \subsection{Power-space stochastic dynamics}
 The latent power state $w$ and the observed power $u$ follow
 \begin{align}
-\dd w &= \big[F(w,H,c)\,\tfrac{\dd H}{\dd t} + a(w,H,c,\tau,\text{hour})\big]\dd t \nonumber\\
+\dd w &= \big[F(w,H,c)\,\tfrac{\dd H}{\dd t} + a(w,H,c,\tau,\mathrm{hour})\big]\dd t \nonumber\\
 &\quad + b(w,H,c)\sqrt{w(1-w)+\delta}\;\dd W,\label{eq:w}\\
 \dd V &= -\lambda_V V\,\dd t+\gamma_V\,\dd B,\qquad \dd X=\kappa\,(V-X)\,\dd t,\label{eq:car}\\
 u &= \operatorname{clip}\big(w+2\sqrt{w(1-w)+\delta}\;X,\;0,\;1\big),\label{eq:u}
 \end{align}
 with $w(0)$ equal to the measured power, $X(0)=V(0)=0$, independent Brownian motions $W$ and $B$, lead time $\tau$ and $\delta=0.01$.
 
-\textit{Weather-driven term.} $F\,\dd H/\dd t$ maps changes of the weather path to changes of power, analogous to the slope of a power curve times the rate of change of wind speed; since $F$ depends on $w$, the response is strong on the steep part of the power curve and weak near zero and rated power. Because the weather path has no time channels, this term vanishes when the weather does not change.
+\textit{Weather-driven term.}
+$F\,\dd H/\dd t$ allows the response to a change of the encoded weather to depend on the power state and its history. This is analogous to a state-dependent weather-to-power sensitivity, but neither a physical power-curve slope nor a particular response near rated power is imposed. The term vanishes for a constant \emph{encoded path}; a recurrent encoder need not map constant raw weather to a constant path.
 
-\textit{Autonomous term.} $a=2\tanh(\text{MLP}(w,H,c,\tau,\text{hour}))$ describes the evolution of the power state under fixed conditions, such as the decay of a deviation present at issue time and diurnal patterns; it plays the role of the relaxation term of Langevin power curves \cite{gottschall2008improve,anahua2008markovian}, with a state-dependent rate as suggested in \cite{anahua2008markovian}.
+\textit{Autonomous term.} The network $a$ allows power to evolve under the current weather level, history, lead and clock time. It can represent the persistence or decay of an initial departure from the expected output. The parameterization does not enforce a unique equilibrium or a stable physical relaxation law. The split organizes the model; its individual parts require separate empirical tests.
 
-\textit{Short-time diffusion.} $b(w,H,c)\sqrt{w(1-w)+\delta}$ describes fluctuations within and across hours; the factor $\sqrt{w(1-w)+\delta}$ \cite{moller2016probabilistic} reduces them near zero and rated power, where the power curve is flat.
+\textit{Short-time diffusion.} Each increment of $W$ supplies a new random innovation. Its effect depends on $b(w,H,c)$ and propagates through the subsequent dynamics, so its influence is not restricted to short leads. The factor $\sqrt{w(1-w)+\delta}$ reduces its amplitude near the boundaries, but is nonzero there. Bounded numerical predictions therefore rely on projection, not on this factor alone.
 
-\textit{Slow offset.} $(V,X)$ is a stationary CAR(2) process \cite{brockwell2001levy}, used for slowly varying wind deviations in \cite{benth2009dynamic}. It is added to the power \emph{level} in \eqref{eq:u}, so its size is controlled directly by three interpretable parameters: duration $1/\lambda_V$, build-up time $1/\kappa$ and amplitude $\gamma_V/\sqrt{2\lambda_V}$ in units of capacity. Since $X(0)=V(0)=0$ and $X$ is a smoothed version of $V$, trajectories leave the measured power continuously; the factor $\sqrt{w(1-w)+\delta}$ and the clipping keep them bounded. The learned values are stable across seeds: 6.9--7.7~h, about 1.0~h and 0.06--0.07 in Jilin; 5.3--6.2~h, 1.2--1.3~h and 0.036--0.044 in Fujian. Unlike a random forcing added to the rate $\dd w$, the offset is not pulled back by the autonomous term. The offset does not feed back into $F$, $a$ and $b$; it represents a level deviation of the weather forecast or the power conversion over several hours.
+\textit{Persistent level offset.} The auxiliary process $V$ supplies correlated forcing, and $X$ smooths it before it is added to the power level. Positive $\lambda_V$ and $\kappa$ give a stable CAR(2) system with a stationary limiting distribution \cite{brockwell2001levy}. It is \emph{not stationary at issue time}: setting $V(0)=X(0)=0$ makes uncertainty build from the measured initial power. The characteristic times $1/\lambda_V$ and $1/\kappa$ control persistence and smoothing. Its limiting variance is
+\begin{equation}
+\operatorname{Var}_{\infty}(X)=\frac{\gamma_V^2\kappa}{2\lambda_V(\lambda_V+\kappa)}.
+\end{equation}
+Thus $\gamma_V/\sqrt{2\lambda_V}$ is the limiting standard deviation of $V$, not the amplitude of the final power offset, which also depends on smoothing and the power-dependent multiplier. The fitted persistence time is approximately 5--8~h and the smoothing time approximately 1~h across the two provinces. The offset does not feed back into $w$: it represents sustained uncertainty around the dynamical power state, without attributing it to a separately observed physical process.
 
 \subsection{Training and inference}
-Equations \eqref{eq:w}--\eqref{eq:u} are solved by the Euler--Maruyama method with a 5-min step and clipping of $w$ to $[0,1]$ after each step. Training has two stages. (i) One-step transition likelihood: each measured 15-min change is scored under the Gaussian one-step Euler approximation of \eqref{eq:w} without the slow offset, a likelihood version of the Kramers--Moyal moment estimation used for Langevin power curves \cite{anahua2008markovian}. (ii) Multi-step proper scoring: on simulated 24-h trajectories we minimize the fair ensemble CRPS \cite{ferro2014fair} at 15-min and hourly resolution plus the energy score \cite{gneiting2008assessing}, with reparameterized noise so that gradients pass through all solver steps, including the CAR(2) parameters. Only training-period data are used: early stopping and model selection use one held-out week out of every six weeks of the training period. No spread inflation or other post-hoc calibration is applied. One model is trained jointly for all farms of a province, with a one-hot farm code as input; it has about $1.3\times10^5$ parameters.
+We first fit a Gaussian approximation to the observed 15-min transitions, without the slow offset, to initialize the weather encoder and local dynamics. We then train on simulated 24-h trajectories using fair ensemble CRPS at quarter-hourly and hourly resolutions plus an energy-score term \cite{ferro2014fair,gneiting2008assessing}. The first stage learns local transitions; the second evaluates the distribution produced by repeated simulation. Gradients pass through the simulation and into the slow-process parameters.
+
+We use projected Euler--Maruyama integration with a 5-min step, clipping the internal power state after each step and the final output after adding the offset. This numerical boundary treatment differs from an analytically boundary-preserving SDE. One model is fitted jointly across farms of each province, with farm identity as a conditioning variable. Early stopping uses held-out training weeks; no post-hoc spread inflation is applied to the proposed model. Further implementation and protocol details are retained in the accompanying source and experiment record.
 
 % =====================================================================================================
+
 \section{Experiments}
 
 \begin{table*}[!t]
 \centering
-\caption{Independent test on the 2024 odd months (seeds 0--4, mean over seeds of farm averages). Lower is better for all scores. ACE: average absolute coverage error of central intervals at 10 nominal levels. Deterministic backbones use a common residual Gaussian-copula layer.}
+\caption{Designated evaluation on the 2024 odd months (seeds 0--4, mean over seeds of farm averages). Lower is better for all scores. ACE: average absolute coverage error of central intervals at 10 nominal levels. Deterministic backbones use a common residual Gaussian-copula layer.}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -261,14 +313,14 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
-\caption{CRPS of each baseline relative to our model on the independent test period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. Bars beyond 15\% are truncated and labeled.}
+\caption{CRPS of each baseline relative to our model on the designated evaluation period (positive: our model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min/hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. Bars beyond 15\% are truncated and labeled.}
 \label{fig:baselines}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_seeds.pdf}
-\caption{CRPS of every training seed (seeds 0--4 and the second seed set) on the independent test period; horizontal lines: means. Our model in blue.}
+\caption{CRPS of every training seed (seeds 0--4 and the second seed set) on the designated evaluation period; horizontal lines: means. Our model in blue.}
 \label{fig:seeds}
 \end{figure*}
 
@@ -296,16 +348,26 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 
 
 \subsection{Data and protocol}
-\textit{Jilin}: 53 wind farms are trained jointly and 18 are evaluated. \textit{Fujian}: 37 farms (after data quality screening) are trained jointly and all are evaluated. The power is recorded every 15~min. The training period is 2022--2023 (Fujian from August 2022). The even months of 2024 are the development period, on which all structural decisions were made; the model was then frozen and evaluated once on the odd months of 2024 (independent test), which are never read during training or model selection. Each model is trained with two sets of five seeds (seeds 0--4, and five random seeds with different held-out weeks); key ablations were extended with ten further seeds. Ensembles have 50 members on the development period and 200 on the test period.
+\textit{Jilin}: 53 farms are used in shared training and a fixed set of 18 in evaluation. \textit{Fujian}: 37 farms are trained and evaluated. Power is recorded every 15~min. Training uses 2022--2023 (Fujian starts in August 2022), with held-out weeks for early stopping and baseline residual fitting. The 2024 even months are used for development, and the odd months for evaluation of the selected configuration. The first and last day of each month are excluded to separate adjacent periods. These interleaved months belong to one year and are not a prospective cross-year validation; earlier project experiments also used 2024, so we do not describe the year as globally unseen.
+
+The weather features include Pangu variables and a hub-height wind proxy and power-curve value fitted using training-period ERA5 and power. At inference these proxies depend on forecasts, not future ERA5. Retrospective quality masks remove windows with missing data, suspected outages or curtailment, or frozen power values in the history or target. The operational flags use ERA5-assisted diagnostics. Main scores therefore describe a cleaned sample population, not all operating conditions; this selection is distinct from the information available to the forecasting model.
+
+The main table reports seeds 0--4. A second set of five seeds and a further ten seeds are available for selected comparisons, with their actual counts stated alongside each result. Development ensembles have 50 members and evaluation ensembles 200. Within each comparison, models use the same sample masks and ensemble size.
 
 \subsection{Baselines}
-All baselines use the same inputs and the same training-only protocol and do not use our weather path. (i) \textit{Deterministic backbone + residual noise}: a deterministic CDE with our drift, GRUs at 15-min and hourly resolution, Transformer \cite{vaswani2017attention}, TCN \cite{bai2018tcn}, TiDE \cite{das2023tide}, TFT \cite{lim2021tft}, N-BEATSx \cite{olivares2023nbeatsx}, TimeXer \cite{wang2024timexer} and DLinear \cite{zeng2023dlinear}, trained with MSE; a common residual layer fitted on held-out training weeks (residual marginals with a Gaussian copula across lead times) turns them into ensembles \todo{state the exact form of the residual marginals}. (ii) \textit{Probabilistic models}: a heteroscedastic Gaussian network with a Gaussian copula (Gaussian+copula), quantile regression with a copula (QR+copula) \cite{koenker1978regression,pinson2009scenarios}, WODE \cite{wode} with a copula, a residual diffusion model on top of WODE \cite{chen2025residual}, and DeepAR \cite{salinas2020deepar}.
+All baselines receive the same observed inputs. Deterministic CDE, GRU and general forecasting backbones are trained with MSE and converted to ensembles using a common residual layer: per-farm, per-lead Gaussian residual means and smoothed standard deviations, coupled by a Gaussian copula estimated on held-out training weeks. These controls include a CDE using the same drift structure and GRUs initialized from observed power; they are not all unanchored models.
+
+The probabilistic baselines include heteroscedastic Gaussian and non-crossing quantile heads with copulas, a weather-driven ODE (WODE) with a power-level-binned Gaussian residual layer, a conditional residual diffusion model, and a DeepAR-style autoregressive model. The implemented Gaussian and quantile baselines share the weather/history encoder with the SDE, making them particularly informative comparisons of the probability model. WODE denotes the implemented reference backbone; the generative baselines are controlled implementations, not claims to reproduce every configuration of the originating literature.
 
 \subsection{Metrics}
-We report the fair ensemble CRPS of the 15-min values \cite{gneiting2007strictly,ferro2014fair}, the MAE of the ensemble median and the RMSE of the ensemble mean, the energy score (ES) \cite{gneiting2008assessing} and the variogram score (VS, $p=0.5$) \cite{scheuerer2015variogram} of the 96-step trajectory, the interval score IS$_\alpha$ of central intervals \cite{gneiting2007strictly}, the coverage of central intervals at nominal levels 10--95\% with their average absolute coverage error (ACE), and the CRPS of the daily-mean power. Relative differences are computed on farm-averaged scores (positive: our model is better). Confidence intervals are 95\% bootstrap intervals over farms; pooled-seed intervals resample both seeds and farms and thus include training-seed variance, which is about 1\% of CRPS.
+Marginal performance is measured by fair ensemble CRPS, the MAE of the ensemble median, the RMSE of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. Trajectory performance is measured by the energy score (ES), variogram score (VS, $p=0.5$) and CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}. The daily mean is proportional to delivered energy over this fixed window. Average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+
+Scores are averaged over farms and seeds. We report $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$: positive values mean a larger error for the comparator, using our score as the denominator. Pooled 95\% bootstrap intervals resample seeds and farms. They capture those two sources of variation conditional on the observed evaluation dates, not uncertainty over arbitrary future years. Results pooled across development and evaluation periods are labeled as such and serve as descriptive component analyses rather than test-only confirmation.
 
 \subsection{Main results}
-Table~\ref{tab:main} lists the scores on the independent test period. Our model has the lowest CRPS and 80\% interval score in both provinces. Relative to deterministic backbones with residual noise its CRPS is lower by 3.9--5.8\% in Jilin and 6.0--9.3\% in Fujian; all five seeds of both seed sets agree. The gaps to WODE+copula, the residual diffusion model and DeepAR are 3.5--13.6\% in Jilin and 6.9--37.9\% in Fujian. Relative to QR+copula the CRPS is lower by 1.0--3.7\%. The Gaussian+copula model is the strongest baseline: pooled over 20 seeds, our model is better by 1.87\%, 1.42\% and 2.09\% (all significant) in Jilin (development and test periods) and Fujian (development period), while in Fujian on the test period the difference is $+0.36\%$ $[-0.58,+1.28]$; the 80\% interval score is better in all four cases. The ensemble median has a lower MAE than every deterministic baseline in both provinces; in Jilin the RMSE of TCN (0.1210) is 1.2\% lower than ours. Fig.~\ref{fig:baselines} shows the CRPS differences with every training seed of both seed sets and seed-and-farm bootstrap intervals, and Fig.~\ref{fig:seeds} the spread of the CRPS over seeds: the seed-to-seed spread of our model is similar to that of the baselines and smaller than the gaps to all baselines except the Gaussian--copula model.
+Table~\ref{tab:main} reports the designated odd-month evaluation for seeds 0--4. Our model has the lowest CRPS and 80\% interval score in this seed set. Deterministic backbones with residual noise have CRPS values 3.9--5.8\% higher in Jilin and 6.0--9.3\% higher in Fujian. The advantage also extends to the implemented WODE, residual diffusion and DeepAR-style baselines. This is evidence for the complete stochastic trajectory model against these controls, not proof that each architectural component is required.
+
+The Gaussian--copula model is the strongest comparator. With 20 seeds, its CRPS is 1.42\% higher in Jilin on the evaluation period, with a 95\% interval of $[0.72,2.13]\%$. In Fujian the difference is only $0.36\%$ $[-0.58,1.28]\%$, so neither model has a resolved CRPS advantage. The corresponding development-period differences are 1.87\% and 2.09\%; they are reported separately from the evaluation results. The proposed model also does not win every point metric: TCN has a lower RMSE in Jilin (0.1210 versus 0.1224). Figs.~\ref{fig:baselines} and \ref{fig:seeds} show comparisons and seed variation.
 
 
 
@@ -342,7 +404,7 @@ Fig.~\ref{fig:lead} shows the CRPS over the forecast day. Against the probabilis
 \end{table}
 
 \subsection{Ablations}
-Table~\ref{tab:abl} reports component ablations. Because the seed-to-seed variation of a relative CRPS difference is about 1\%, we report the ablations that are near this level with seeds pooled. Making the drift independent of the power state (with a single diffusion) degrades the CRPS by 1.8\% and 4.6\% on the test period and by 3.5\% and 1.7\% on the development period. Removing the short-time diffusion degrades it by 1.1--2.7\% in all four province--period cases (15 seeds). Removing the autonomous term or the weather-driven term, using a single drift network or a plain spline weather path changes the CRPS by less than 1\%, within seed noise. Fig.~\ref{fig:ablation} shows the same ablations with seed-and-farm bootstrap intervals over all available seeds.
+Table~\ref{tab:abl} asks which parts of the complete model are empirically supported. The state-independent-drift control is worse, but it also uses a single diffusion and therefore does not isolate state dependence alone. Removing short-time diffusion from the CAR model is a more targeted comparison: it increases CRPS by 1.1--2.7\% across both provinces and periods, with intervals excluding zero over 15 seeds. Removing either drift term, merging the drift networks or replacing the learned weather path by a plain spline changes CRPS by less than 1\%, without a robust separate advantage. These choices organize a useful model but are not independently established mechanisms. Fig.~\ref{fig:ablation} reports the available seed-pooled comparisons.
 
 \begin{figure}[!t]
 \centering
@@ -360,7 +422,7 @@ Table~\ref{tab:abl} reports component ablations. Because the seed-to-seed variat
 \toprule
 Ablation & Jilin & Fujian\\
 \midrule
-Drift independent of power state & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
+\shortstack[l]{State-independent drift,\\single diffusion} & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
 No short-time diffusion$^{\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\
 No autonomous term & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\
 No weather-driven term & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\
@@ -373,7 +435,11 @@ No slow offset$^{\ddagger}$ & $-0.12$ ($+0.58$) & $+0.27$ ($-0.07$)\\
 \end{table}
 
 \subsection{What do the two stochastic components contribute?}
-Table~\ref{tab:scale} compares the two stochastic components over several scores, averaged over the four province--period cases with seeds pooled. Removing the short-time diffusion degrades every score, at the 15-min scale (CRPS $+1.96\%$, IS$_{90}$ $+8.1\%$; the coverage error doubles) and at the daily scale (daily-mean CRPS $+1.62\%$), because the accumulated short-time noise also spreads the daily mean. The slow offset improves every score on average; its gains are small at the 15-min scale ($+0.14$ to $+0.35\%$, not individually significant) and concentrated on slow scales: the variogram score improves by $0.41\%$ $[0.09, 0.75]$ and the daily-mean CRPS by $0.68\%$ $[0.07, 1.36]$, about four times its 15-min gain. Ensemble members with the slow offset also reproduce the slow structure of the observed errors better (6-h autocorrelation of member deviations 0.167 vs 0.124 without the offset in Jilin; observed 0.185). Replacing the CAR(2) offset by a slowly varying random forcing on the rate (an Ornstein--Uhlenbeck process added to the drift) gives the same accuracy but a 20\% larger average coverage error. Fig.~\ref{fig:components} visualizes Table~\ref{tab:scale}.
+Table~\ref{tab:scale} separates the roles of the two stochastic components. Short-time diffusion affects every scale: removing it increases 15-min CRPS by 1.96\% and daily-mean CRPS by 1.62\% in the pooled analysis. Independent innovations can accumulate into uncertainty in an entire day's production, so this component is not merely intra-hour noise.
+
+The slow offset gives a smaller, more selective improvement. Across both provinces and both periods, its removal increases VS by 0.41\% $[0.09,0.75]$ and daily-mean CRPS by 0.68\% $[0.07,1.36]$, while the 15-min CRPS difference is 0.17\% $[-0.10,0.45]$. These pooled intervals include the development period; on the odd-month evaluation alone the average daily-mean difference is 0.47\%, and marginal gains remain small. The evidence supports additional persistent scenario variation, not a uniform accuracy gain in every province and period. A development diagnostic is consistent with this interpretation: in Jilin the 6-h autocorrelation of member deviations rises from 0.124 without the offset to 0.167 with it, closer to the observed-error value 0.185.
+
+Replacing CAR(2) by slow OU forcing in the drift gives comparable CRPS. We therefore motivate the level-offset form by its direct parameterization of persistent deviations, rather than claim a resolved accuracy advantage over OU. Fig.~\ref{fig:components} shows the component-score comparisons.
 
 \begin{figure}[!t]
 \centering
@@ -398,12 +464,15 @@ Slow offset & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
 \end{table}
 
 \subsection{Discussion and limitations}
-The slow errors that remain are not predictable at issue time: regressing the daily-mean residual on the error state before issue time and on daily weather regimes explains at most 2\% of its variance out of sample, so the slow offset is left unconditional and only represents this uncertainty. Intervals near rated power are too narrow in Fujian (80\% coverage 0.70--0.74 on the development period), because errors from curtailment and outages do not shrink near the upper bound. The daily-mean power is under-dispersed for all models (80\% coverage 0.71--0.74 for ours). The farm code is a one-hot vector, so the model does not apply directly to unseen farms; replacing it with a low-dimensional farm embedding is ongoing work \todo{transfer results}.
+The strongest conclusion is that stochastic evolution in power space is competitive with strong marginal-and-copula alternatives and improves on the tested deterministic-plus-residual controls. Its advantage over the strongest copula baseline is concentrated at short leads and is not resolved in Fujian over the full evaluation horizon. The slow offset supplies a modest additional benefit for temporal and daily-mean structure; it should not be presented as a large improvement to point forecasts.
+
+Several boundaries remain. Available regressions explain at most about 2\% of the remaining daily-mean residual out of sample, which indicates limited predictability from the tested features rather than irreducibility in principle. Daily-mean intervals remain under-dispersed, and intervals near rated power are too narrow in parts of the Fujian data. Reanalysis-initialized weather and retrospective sample filtering limit operational interpretation. One-hot farm identities also restrict direct use at unseen farms; transfer experiments are not included as completed evidence here. Finally, scenarios are generated for each farm separately: shared training does not establish a calibrated joint distribution across farms.
 
 % =====================================================================================================
 \FloatBarrier
+
 \section{Conclusion}
-We proposed a weather-driven neural SDE in power space for day-ahead probabilistic wind power trajectory forecasting. It combines continuous deterministic dynamics---a weather-driven and an autonomous term---with state-dependent short-time diffusion and a stationary slow level offset, trained only on training-period data. On an independent test period in two provinces it outperforms deterministic forecasters with residual noise, copula models, a residual diffusion model and DeepAR in CRPS, interval scores and calibration. A state-dependent drift and the short-time diffusion are necessary in all cases, and the slow offset improves the temporal dependence structure and the daily-scale forecast.
+We modeled the next 24~h of wind power as a conditional stochastic trajectory evolving from observed power under forecast weather. The model combines short-time innovations with a smooth, mean-reverting level offset, giving an explicit representation of how uncertainty persists. Experiments in two provinces support the short-time diffusion across marginal and daily scales. The extra slow component yields smaller gains concentrated in temporal dependence and daily-mean uncertainty. Performance is favorable against the tested general forecasting and generative baselines, while the strongest Gaussian--copula comparison remains unresolved in Fujian. The main implication is that trajectory persistence is an evaluation target in its own right, beyond marginal accuracy, and can be addressed directly in power space.
 
 \section*{Acknowledgment}
 \todo{Funding and data acknowledgment.}
@@ -416,14 +485,14 @@ We proposed a weather-driven neural SDE in power space for day-ahead probabilist
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/wpf_powerspace_sde_zh/main.tex =====
-SHA256: 902abdf91186862777d56c688eb2cf7b54f7aa4da0a04747cf0ec031d3f50468
-BYTES: 31916
+SHA256: b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889
+BYTES: 30865
 
-% 中文初稿，2026-12-01。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
+% 中英文同步修订，2026-12-01。已依据刚下载的 USTC 网页稿核对。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
 % 编译：XeLaTeX（latexmk 会按 latexmkrc 自动使用 xelatex；Overleaf 中把编译器设为 XeLaTeX）
 %   xelatex main; bibtex main; xelatex main; xelatex main
 % 数字来源：project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md 第 25–28 节
-%   （主表为 2024 年奇数月独立测试、种子 0–4；合并种子的分析见 28.4–28.6 节）。
+%   （主表为 2024 年奇数月指定评价、种子 0–4；合并种子的分析见 28.4–28.6 节）。
 % 标 "% TODO" 或 \todo{} 的地方需要作者补充。
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -451,7 +520,7 @@ BYTES: 31916
 
 \begin{document}
 
-\title{功率空间中天气驱动的神经随机微分方程：\\日前风电功率轨迹概率预测}
+\title{天气驱动的功率空间神经 SDE：\\日前风电轨迹与持续不确定性}
 
 \author{\IEEEauthorblockN{\todo{作者}}
 \IEEEauthorblockA{\todo{单位}\\
@@ -460,7 +529,8 @@ BYTES: 31916
 \maketitle
 
 \begin{abstract}
-日前调度需要 15 分钟分辨率的风电功率轨迹概率预报，而可用的天气预报只有小时级、格点尺度的信息，无法完整刻画驱动功率变化的过程。本文把风电场的归一化功率建模为观测功率空间中的神经随机微分方程（SDE），由 Pangu-Weather 小时级预报构造的连续天气路径驱动。确定性部分由两项组成：响应天气路径变化的天气驱动项，以及描述功率状态自身演化的自主演化项；轨迹从实测功率出发。随机部分由状态依赖的短时扩散和平稳的慢偏移（二阶连续自回归过程）组成。模型只用训练期数据训练，不做后处理校准，按省份对全部风电场联合训练。在吉林和福建两个省（分别评估 18 和 37 个风电场）上，全部设计决定都在 2024 年偶数月上做出，结构冻结后在 2024 年奇数月独立测试一次。在独立测试中，本文模型的连续分级概率评分（CRPS）比"确定性主干 + 残差噪声"（CDE、Transformer、TCN、GRU、TiDE、TFT）低 4\%–9\%，比分位数回归 + copula 低 1.0\%–3.7\%，比 WODE + copula、残差扩散模型和 DeepAR 低 3.5\%–38\%；80\% 区间评分优于全部基线，10\%–95\% 各宽度区间的校准最好或接近最好。合并 20 个训练种子后，在 4 个"省份 × 测试期"情形中的 3 个上比高斯 + copula 低 1.4\%–2.1\%。去掉短时扩散后，CRPS 在全部情形中变差 1.1\%–2.7\%；慢偏移使全部指标一致改善，其中时间相关结构和日均功率 CRPS 的改善显著。
+日前风电决策不仅取决于各时刻的预测区间，还取决于不确定性如何沿整条轨迹持续。小时级天气预报约束了功率的大致演化，但无法完全解释局部波动和连续数小时的出力偏离。本文以天气驱动的神经随机微分方程，直接在功率空间中描述这种条件不确定性。每条模拟轨迹从实测功率出发，由状态依赖的动力学传播短时随机扰动，并叠加均值回复、平滑变化的功率水平偏移，以表达持续偏离，而不将其归因于某个未被观测的物理过程。模型跨风场共享训练，结合局部转移与整条轨迹的评分目标。在吉林和福建分别评估 18 和 37 个风场，预测时长为 24 小时，分辨率为 15 分钟。2024 年奇数月评价显示，模型的概率评分优于所实现的确定性模型加残差层及生成式基线。与最强高斯 copula 基线相比，20 种子结果支持吉林的改善，福建的差距则尚不明确。去掉短时扩散，使两省开发期与评价期的 CRPS 均变差 1.1\%–2.7\%；慢偏移主要补充时间相关结构和日均功率的不确定性，对边际评分的增益较小。结果支持以具有记忆的功率轨迹描述预测不确定性，同时区分随机演化的稳健收益与显式慢变成分的有限增益。
+
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -469,47 +539,49 @@ BYTES: 31916
 
 % =====================================================================================================
 \section{引言}
+风电预测可以在每个 15 分钟时刻给出校准良好的区间，却仍然不能充分描述次日的出力风险。两组预报即使具有相同的边际分布，也可能给出完全不同的时间组织：一组表现为围绕预期出力的短暂波动，另一组则允许整个下午持续低出力。二者对备用调用、储能调度和电量交付的影响不同。因此，日前预测需要整条功率轨迹的联合分布，以及偏差如何跨时段持续的信息\cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}。
 
-日前调度、备用配置和电力市场报价都依赖对次日风电出力的预测。这些决策跨越多个时段，需要的不只是每个时刻的预测区间，还需要整条功率\emph{轨迹}的联合分布，即不同时刻的预测误差如何相互关联\cite{moller2016probabilistic,iversen2017leveraging,pinson2009scenarios}。日前预测的信息来自两方面：起报时刻的实测功率，以及对次日天气的预报。以 Pangu-Weather 为代表的气象预报大模型在中期预报精度上已达到甚至超过业务数值预报\cite{bi2023pangu}。但无论来自哪类模型，天气预报给出的都是格距数十公里、逐小时的格点场，而预测目标是单个风电场的 15 分钟功率。
+可用信息与决策目标之间存在分辨率差异。近期功率记录描述了风场的当前状态，而格点天气预报以小时分辨率描述大尺度大气演化，Pangu-Weather 是这类预报的一个代表\cite{bi2023pangu}。插值可以让预报在更密的时间网格上取值，却无法恢复未被解析的天气变化。局地流动、机组响应和运行条件也共同影响功率\cite{yan2022uncovering,yan2019uncertainty}。因此，同一条天气预报可以对应多条合理的功率轨迹。
 
-在给定天气预报的条件下，功率仍有大量无法解释的变化。其来源包括格点和小时尺度以下的天气变化——把逐小时的瞬时场插值到 15 分钟，无法表示小时内的波动和爬坡的起止时刻\cite{yan2022uncovering}——以及风到功率的转换过程，它受空气密度、湍流、风切变、控制设定点、限电、偏航失准和可用率的影响\cite{yan2019uncertainty,yan2022uncovering}。只观测场站功率时，这些来源在统计上无法区分\cite{iversen2017leveraging}。在吉林数据上，格点尺度的天气预报误差（Pangu-Weather 与 ERA5\cite{hersbach2020era5} 之差）只解释约 30\% 的功率误差方差，且约 6 小时后基本不再相关；其余格点以下的部分在 12–24 小时上仍保持相关。因此，日前预测中持续的偏差主要不是格点天气误差造成的，更合理的做法是在功率空间中、按时间尺度而不是按物理来源描述这些未解释的变化。
+数据提示，这部分剩余不确定性具有记忆。在吉林的诊断中，实测功率相对天气所支持水平的偏离常持续数小时；预测残差的自相关先较快衰减，在 12–18 小时处仍有较弱的长尾。用短滞后拟合的单指数不能完整描述该长尾。这为增加持续随机成分提供了动机，但不能据此确定残差的物理来源，也不能证明所有单一扩散的非线性模型都不适用。同样，与 ERA5 的比较只能说明残差与已解析天气误差的统计关联，不能把剩余部分直接解释为格点以下天气或运行因素的因果贡献。
 
-数据中的两个结构性现象决定了模型的形式。第一，功率状态有自身的持续性：实测功率相对"天气所支持的功率"的偏离，平均同号持续 5.4 小时，而逐时独立时只有 2.1 小时。风机功率曲线的 Langevin 模型把功率写成向风速决定的水平弛豫、再叠加一个"概括所有无法捕捉的微观相互作用"的随机力\cite{gottschall2008improve,anahua2008markovian}。第二，未解释的变化同时包含短时成分和慢变成分：误差的自相关在 1、3、6 小时分别为 0.73、0.38、0.17，在 12–18 小时仍约为 0.08。"弛豫 + 白噪声"过程的自相关是单指数\cite{anahua2008markovian}，用 1 小时自相关定出时间常数后，它能吻合 6 小时以内的衰减，但对 12、18 小时的值低估一个数量级以上。闭合理论给出了原因：消去未解析变量后，约化方程会留下记忆项和有色噪声项，只有当未解析过程远快于目标时间尺度时，它们才退化为白噪声\cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}。在日前、15 分钟、场站聚合的尺度上，运行状态和格点以下天气的演化时间与预测时长相当，这种尺度分离不成立。
+构造轨迹分布有两条互补途径。一条是先估计每个时刻的边际分布，再由 copula 描述跨时刻的依赖\cite{pinson2009scenarios}；另一条是从实测状态出发进行随机演化，使某一时刻的扰动影响后续状态\cite{moller2016probabilistic,iversen2017leveraging,caballero2021quantifying}。两者都能表示时间相关性。本文研究后一条途径，因为它能在最终接受评价的功率变量中，统一描述初始状态、天气响应与不确定性的持续性。
 
-现有方法只部分刻画了这些结构。参数化 SDE 模型给出了有界、时间相关的功率轨迹\cite{moller2016probabilistic,iversen2016windspeed,iversen2017leveraging,caballero2021quantifying}，但函数形式固定，天气只以点预报或功率曲线输入的形式进入，且只有单一的白噪声扩散。神经微分方程类方法引入了连续时间动力学\cite{liu2022attention,li2025bidirectional,xu2025nonparametric}，但多用于超短期或确定性预测，没有用格点天气预报驱动日前轨迹。深度概率方法——分位数回归、copula、扩散模型、DeepAR\cite{koenker1978regression,pinson2009scenarios,dong2024cldm,chen2025residual,salinas2020deepar}——能拟合灵活的边际分布，但时间结构是隐式的，生成的轨迹不保证从实测功率出发；基于 copula 的相关结构通常假设误差相关矩阵平稳\cite{yan2022uncovering}。这些模型多把不确定性加在确定性预测的输出端，不确定性不随功率状态演化。
+为此，我们把天气条件化的神经 SDE 与平滑、均值回复的功率水平偏移结合起来。短时扩散在整个预测过程中持续注入随机扰动，其作用由动力学向后传播；慢偏移额外表达连续数小时偏高或偏低的可能性。两者是按时间尺度构造的统计成分，并非已被分别观测的物理来源。短时扰动同样会累积影响日电量，因此二者的作用尺度并不严格分离。
 
-为此，本文把日前风电功率建模为"给定连续天气路径时归一化功率的条件随机动力学"，在观测功率空间中从实测功率出发连续演化。本文的贡献如下：
+本文的贡献如下：
 \begin{enumerate}
-\item \textbf{连续确定性动力学，用于跨分辨率建模。} 以小时级预报构造的连续天气路径作为控制信号；漂移分为天气驱动项 $F(w,H,c)\,\dd H/\dd t$（响应强度依赖当前功率）和自主演化项 $a(w,H,c,\tau,\text{时刻})$（描述功率状态自身的演化）。
-\item \textbf{两个时间尺度的连续随机动力学。} 状态依赖的短时扩散刻画局部波动；平稳的慢偏移，即二阶连续自回归（CAR(2)）过程\cite{brockwell2001levy,benth2009dynamic}，刻画持续数小时、有界、会回归的偏差。
-\item \textbf{严格的评估协议与两省实验。} 只用训练期数据训练；全部设计决定在开发期上做出，结构冻结后在独立测试期上只测一次。与离散时间深度预测模型加残差噪声、高斯与分位数 copula、残差扩散模型和 DeepAR 对比，逐项消融，并给出合并种子后的置信区间。
+\item \textbf{天气条件化的功率轨迹模型。} 从实测功率出发，在连续天气表示的驱动下演化。漂移拆分为对天气表示变化的响应和给定天气水平下的状态演化，为条件动力学提供清晰的参数化。
+\item \textbf{持续不确定性的显式表示。} 在局部随机扰动之外，以均值回复的功率水平偏移补充持续偏离，无需把它归因于某个可辨识的天气或运行过程。
+\item \textbf{区分边际质量与轨迹质量的实验评价。} 在两省比较概率基线与组件消融，同时报告边际评分、校准、时间相关结构和日均评分。跨种子结果支持短时扩散的稳健作用，也揭示慢偏移较小且偏向慢尺度的增益，而非把所有结构选择都视为已证实的机制。
 \end{enumerate}
 
 % =====================================================================================================
+
 \section{相关工作}
 
 \subsection{风电的随机微分方程模型}
-M{\o}ller 等\cite{moller2016probabilistic}用 logistic 型 SDE 建模风电功率，状态依赖的扩散使轨迹保持在 $[0,1]$ 内。Iversen 等用数值天气预报及其导数驱动风速 SDE\cite{iversen2016windspeed}，并与带慢变状态的动态功率曲线耦合\cite{iversen2017leveraging}。Caballero 等\cite{caballero2021quantifying}提出预测误差的导数跟踪 Jacobi 型 SDE，均值回复率随时间变化；Ben Chaabane 等\cite{benchaabane2025constrained}把它推广到随时间变化的上界，用于光伏功率；Badosa 等\cite{badosa2018dayahead}把数值预报作为 SDE 参数的输入，做日前辐照度概率预报。在风机尺度上，Langevin 功率曲线把功率描述为向风速决定的不动点弛豫，漂移和扩散都依赖状态\cite{gottschall2008improve,anahua2008markovian}。这些模型是参数化的，只有单一白噪声扩散，并逐场站拟合。本文保留其有界、状态依赖的结构，但用以连续天气路径为条件的神经网络学习漂移和扩散，加入慢变随机成分，并对多个风电场联合训练。
+SDE 已被用于生成具有时间依赖的风电功率轨迹。M{\o}ller 等研究了有界功率模型\cite{moller2016probabilistic}；Iversen 等利用天气预报驱动风速演化，并通过动态功率曲线映射为功率\cite{iversen2016windspeed,iversen2017leveraging}；Caballero 等提出了预测误差的导数跟踪模型\cite{caballero2021quantifying}。风机尺度的 Langevin 功率曲线则描述了围绕风速相关运行水平的随机演化\cite{gottschall2008improve,anahua2008markovian}。这些研究为状态依赖的动力学提供了基础，使用 SDE 本身并非本文的新意。本文关注的是风场尺度、由天气条件化的可学习轨迹分布，以及在扩散之外加入持续功率水平偏移的实际价值。
 
 \subsection{神经微分方程}
-神经 ODE\cite{chen2018neural}与神经受控微分方程（CDE）\cite{kidger2020neural}学习由控制路径驱动的连续时间动力学；神经 SDE 进一步学习扩散，用伴随方法或生成模型的方式训练\cite{li2020scalable,kidger2021neuralsde}。在风电领域，注意力辅助的 ODE 网络\cite{liu2022attention}和双向神经 CDE\cite{li2025bidirectional}用于短期和超短期预测；由深度网络学习的非参数 SDE 用于超短期概率预测\cite{xu2025nonparametric}；以神经 CDE 为超网络的模型用于由小时级天气预测 15 分钟功率\cite{li2025exarnn}。据我们所知，以格点天气预报驱动、在功率空间中做日前轨迹预测的神经 SDE 尚未见报道。
+神经 ODE 学习连续时间向量场\cite{chen2018neural}，神经受控微分方程进一步以输入路径驱动状态演化\cite{kidger2020neural}，神经 SDE 则学习随机动力学\cite{li2020scalable,kidger2021neuralsde}。这一框架为小时级天气输入与 15 分钟功率输出提供了自然接口。连续时间在这里是一种建模选择：更密的数值网格本身不增加气象信息，实验也需要区分随机演化的价值与特定天气插值、漂移拆分的价值。
 
 \subsection{概率预测与场景生成}
-边际预测分布常由分位数回归\cite{koenker1978regression}或参数化异方差网络得到，再用高斯 copula 生成场景\cite{pinson2009scenarios}。DeepAR\cite{salinas2020deepar}等自回归循环模型和条件扩散模型\cite{dong2024cldm,chen2025residual}直接生成轨迹。确定性深度预测模型——Transformer\cite{vaswani2017attention}、TCN\cite{bai2018tcn}、TFT\cite{lim2021tft}、TiDE\cite{das2023tide}、N-BEATSx\cite{olivares2023nbeatsx}、TimeXer\cite{wang2024timexer}、DLinear\cite{zeng2023dlinear}——加上残差噪声即可给出概率预测。本文实验中，这些方法都在相同输入下作为基线。文献\cite{dantas2025seamless}研究了使用集合天气预报、跨多个提前期的无缝风电概率预测。
+分位数回归\cite{koenker1978regression}和异方差参数网络估计边际分布，copula 将其连接为跨时刻的场景\cite{pinson2009scenarios}；DeepAR 等自回归模型逐步生成相关轨迹\cite{salinas2020deepar}，残差扩散模型提供另一类生成方法。Transformer、TCN、TFT、TiDE 等确定性预测器也可以与残差概率层组合\cite{vaswani2017attention,bai2018tcn,lim2021tft,das2023tide}。本文在相同观测输入下比较这些途径，重点是不确定性在何处、以何种形式进入预测，而不是把已有方法概括为不能表达时间相关性。
 
 % =====================================================================================================
+
 \section{方法}
 
 \subsection{问题设定}
-对每个风电场，在 $D\!-\!1$ 日 23:00 起报，预测 $D$ 日的 96 个 15 分钟点。输入为：(i) 同一时刻起报的 Pangu-Weather 预报，由场站周围 4 个 $0.25^\circ$ 格点双线性插值到场站位置，得到逐小时特征 $x_0,\dots,x_{24}$；(ii) 过去 24 小时的实测功率；(iii) 风电场编号。输出为 $M$ 条归一化功率轨迹 $u(t)\in[0,1]$（功率除以 1.05 倍装机容量），$t\in[0,24]$ 小时，均从起报时刻的实测功率出发。
+设功率起报时刻为 $t_0$，装机容量为 $C$。给定过去 24 小时功率、可用天气预报及风场身份，预测 $t_0+k/4$ 小时处的 96 个功率值，$k=1,\ldots,96$。内部状态为 $u=P/(1.05C)\in[0,1]$，报告的功率指标使用 $P/C=1.05u$。输出是多条功率轨迹组成的集合，全部从最后一个实测功率出发。
+
+每日评价的 $t_0$ 为北京时间 23:00，即 UTC 15:00。使用当天 UTC 00:00（北京时间 08:00）初始化的 Pangu 预报，所以功率起报时的预报年龄已为 15 小时。小时级天气节点覆盖气象提前期 15–39 小时，由场站周围四个 $0.25^\circ$ 格点双线性插值得到。目标窗口严格为 $(t_0,t_0+24\,\mathrm{h}]$，并非零点到零点的完整日历日。本实验使用 ERA5 初始场后报；这一档案时序不能直接视为真实在线气象服务的可用时序。
 
 \subsection{连续天气路径与历史编码}
-逐小时特征加上季节编码和风场编码（不含提前期和时刻通道）后，由双向 LSTM 编码为小时节点 $h_k$。Hermite 样条 $H_{\text{base}}(t)$ 经过全部节点，带门控的小时内残差 ODE 学习节点之间的形状：
-\begin{align}
-H(t)&=H_{\text{base}}(t)+\sigma(\alpha_k)\,s^2(1-s)^2\,r(t),\\
-\frac{\dd r}{\dd t}&=g\big(r,H_{\text{base}},h_k,h_{k+1},s\big),
-\end{align}
-其中 $s=t-k\in[0,1]$，因此 $H$ 严格经过每个小时节点。过去 24 小时功率由 LSTM 编码为上下文向量 $c$。
+天气编码器把小时级预报映射为潜在节点及连续路径 $H(t)$，历史功率被概括为上下文向量 $c$。二者都在功率起报时可构造：未来天气路径来自预报，并非未来观测。
+
+实现中使用双向循环编码器、经过小时节点的 Hermite 样条，以及节点间带门控的残差。残差在各节点处为零，以保留编码后的小时信息。这一构造给数值积分提供平滑控制路径，并不意味着恢复了未观测的小时内天气。普通样条消融用于检验额外自由度的收益。风场和季节信息参与编码，显式提前期与钟点信息另行进入漂移。
 
 \subsection{功率空间的随机动力学}
 功率动力学状态 $w$ 与输出功率 $u$ 满足
@@ -521,23 +593,31 @@ u &= \operatorname{clip}\big(w+2\sqrt{w(1-w)+\delta}\;X,\;0,\;1\big),\label{eq:u
 \end{align}
 其中 $w(0)$ 为起报时刻实测功率，$X(0)=V(0)=0$，$W$ 与 $B$ 为相互独立的布朗运动，$\tau$ 为提前期，$\delta=0.01$。
 
-\textit{天气驱动项。} $F\,\dd H/\dd t$ 把天气路径的变化映射为功率的变化，类似"功率曲线斜率 × 风速变化率"。$F$ 依赖 $w$，所以在功率曲线陡峭段响应大，在零出力和满发附近响应小。天气路径不含时间通道，天气不变时这一项为零。
+\textit{天气驱动项。}
+$F\,\dd H/\dd t$ 允许对编码天气变化的响应随功率状态及其历史而改变。它可以类比状态依赖的天气—功率敏感度，但没有被强制设为物理功率曲线斜率，也不保证在满发附近具有某种响应。只有\emph{编码路径}为常量时，这一项才严格为零；循环编码器不一定把恒定原始天气映射为恒定路径。
 
-\textit{自主演化项。} $a=2\tanh(\text{MLP}(w,H,c,\tau,\text{时刻}))$ 描述给定条件下功率状态自身的演化，如起报时刻已有偏离的消退和日内规律。它对应 Langevin 功率曲线中的弛豫项\cite{gottschall2008improve,anahua2008markovian}，弛豫率依赖状态，这一推广在文献\cite{anahua2008markovian}中已被提出。
+\textit{自主演化项。} 网络 $a$ 描述给定天气水平、历史、提前期与钟点时功率如何演化，可表达起报偏离的持续或衰减。该参数化不强制唯一平衡点或稳定的物理弛豫规律。漂移拆分使模型更易解释，但各部分仍须分别接受实证检验。
 
-\textit{短时扩散。} $b(w,H,c)\sqrt{w(1-w)+\delta}$ 刻画小时内和跨小时的波动；因子 $\sqrt{w(1-w)+\delta}$\cite{moller2016probabilistic}在零出力和满发附近减小波动，因为那里功率曲线平坦。
+\textit{短时扩散。} $W$ 的每个增量注入新的随机扰动，其幅度由 $b(w,H,c)$ 决定，影响随后沿动力学传播，因而并不限于短提前期。因子 $\sqrt{w(1-w)+\delta}$ 在边界附近减小幅度，但并不为零。因此，数值预测的有界性依赖投影，不能仅由这一因子保证。
 
-\textit{慢偏移。} $(V,X)$ 是平稳的 CAR(2) 过程\cite{brockwell2001levy}，文献\cite{benth2009dynamic}用它建模风速的慢变偏离。它加在式\eqref{eq:u}的功率\emph{水平}上，大小由三个可解释的参数直接控制：持续时间 $1/\lambda_V$、建立时间 $1/\kappa$、幅度 $\gamma_V/\sqrt{2\lambda_V}$（单位为装机容量）。由于 $X(0)=V(0)=0$ 且 $X$ 是 $V$ 的平滑，轨迹从实测功率连续出发；因子 $\sqrt{w(1-w)+\delta}$ 与截断保证有界。学到的参数在种子间稳定：吉林为 6.9–7.7 小时、约 1.0 小时、0.06–0.07；福建为 5.3–6.2 小时、1.2–1.3 小时、0.036–0.044。与加在变化率 $\dd w$ 上的随机强迫不同，这一偏移不会被自主演化项拉回。偏移不反馈到 $F$、$a$、$b$，它表示天气预报或功率转换在数小时内的水平偏差。
+\textit{持续的水平偏移。} 辅助状态 $V$ 提供相关随机强迫，$X$ 对其平滑后再加入功率水平。正的 $\lambda_V$ 与 $\kappa$ 构成具有平稳极限分布的稳定 CAR(2) 系统\cite{brockwell2001levy}，但\emph{起报时并不平稳}：$V(0)=X(0)=0$ 使不确定性从实测初值逐渐建立。特征时间 $1/\lambda_V$ 与 $1/\kappa$ 分别控制持续性和平滑，其极限方差为
+\begin{equation}
+\operatorname{Var}_{\infty}(X)=\frac{\gamma_V^2\kappa}{2\lambda_V(\lambda_V+\kappa)}.
+\end{equation}
+因此，$\gamma_V/\sqrt{2\lambda_V}$ 是 $V$ 的极限标准差，不是最终功率偏移的幅度；后者还受平滑与功率相关乘子的影响。两省拟合的持续时间约为 5–8 小时，平滑时间约为 1 小时。偏移不反馈到 $w$，用于描述动力学功率状态周围持续的不确定性，而非单独识别某个物理过程。
 
 \subsection{训练与推断}
-式\eqref{eq:w}–\eqref{eq:u}用 Euler–Maruyama 方法求解，步长 5 分钟，每步后把 $w$ 截断到 $[0,1]$。训练分两步：(i) 一步转移似然：对每个实测的 15 分钟变化，用式\eqref{eq:w}（不含慢偏移）的 Euler 一步高斯近似打分，这是 Langevin 功率曲线中 Kramers–Moyal 条件矩估计\cite{anahua2008markovian}的似然版本；(ii) 多步正当评分规则：在模拟的 24 小时轨迹上最小化 15 分钟和小时分辨率的 fair CRPS\cite{ferro2014fair}与能量得分\cite{gneiting2008assessing}之和，噪声重参数化，梯度穿过全部求解步，包括 CAR(2) 的参数。只使用训练期数据：早停与模型选择使用训练期内每 6 周留出的 1 周。不做离散度放大或其他后处理校准。每个省份的全部风电场联合训练一个模型，以 one-hot 风场编码区分，参数量约 $1.3\times10^5$。
+首先用实测 15 分钟转移的高斯近似拟合天气编码器与局部动力学，不包含慢偏移；随后在模拟的 24 小时轨迹上，联合优化 15 分钟和小时尺度的 fair 集合 CRPS，以及能量得分项\cite{ferro2014fair,gneiting2008assessing}。前一阶段学习局部转移，后一阶段评价反复演化后得到的分布，梯度穿过模拟过程并更新慢过程参数。
+
+求解采用 5 分钟步长的投影 Euler–Maruyama 方法，每步把内部功率状态限制在 $[0,1]$，加入偏移后再次限制输出范围。这是数值边界处理，与解析意义上保持边界的 SDE 不同。每省共享训练一个模型，风场身份作为条件输入。早停使用训练期留出周，本文模型不做后处理的区间展宽。其余实现与协议细节保留在配套源码及实验记录中。
 
 % =====================================================================================================
+
 \section{实验}
 
 \begin{table*}[!t]
 \centering
-\caption{2024 年奇数月独立测试（种子 0–4，各种子风场平均后再取平均）。全部指标越低越好。ACE：10 个名义水平中心区间的平均绝对覆盖偏差。确定性主干统一使用残差高斯 copula 层。}
+\caption{2024 年奇数月指定评价（种子 0–4，各种子风场平均后再取平均）。全部指标越低越好。ACE：10 个名义水平中心区间的平均绝对覆盖偏差。确定性主干统一使用残差高斯 copula 层。}
 \label{tab:main}
 \begin{tabular}{lcccccccccc}
 \toprule
@@ -603,16 +683,26 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 
 
 \subsection{数据与协议}
-\textit{吉林}：53 个风电场联合训练，评估其中 18 个。\textit{福建}：37 个风电场（经数据质量筛选）联合训练，全部评估。功率每 15 分钟记录一次。训练期为 2022–2023 年（福建自 2022 年 8 月起）。2024 年偶数月为开发期，全部结构决定都在开发期上做出；之后冻结模型，在 2024 年奇数月上只评估一次（独立测试期），训练和模型选择中从不读取这段数据。每个模型用两组各 5 个种子训练（种子 0–4，以及 5 个留出周不同的随机种子）；关键消融另加 10 个种子。开发期每天 50 个成员，测试期 200 个成员。
+吉林采用 53 个风场共享训练，在固定的 18 个风场上评价；福建采用 37 个风场训练并全部评价。功率为 15 分钟记录。训练期为 2022–2023 年，福建自 2022 年 8 月开始；其中留出周用于早停及基线残差拟合。2024 年偶数月用于开发，奇数月用于已选配置的评价，每月首尾日不参与评价，以隔开相邻月份。这是同一年内交错月份的划分，不是前瞻性的跨年验证；项目的更早实验也曾使用 2024 年，因此不把该年度描述为全局从未查看的盲测。
+
+天气特征包含 Pangu 变量，以及利用训练期 ERA5 和功率拟合的轮毂高度风速代理量及其功率曲线值；推断时，这些代理量只依赖预报，不依赖未来 ERA5。事后质量掩码剔除历史或目标中有缺失、疑似停机限电及功率冻结的窗口，运行异常标记使用 ERA5 辅助诊断。因此，主指标描述的是清洗后样本，并非全部运行条件；这种事后样本选择应与模型起报时的信息严格区分。
+
+主表为种子 0–4；部分比较另有第二组 5 个种子与第三组 10 个种子，各结果标注实际种子数。开发期集合含 50 个成员，评价期含 200 个成员；同一比较中的模型使用相同样本掩码和集合规模。
 
 \subsection{基线}
-全部基线使用相同输入和相同的训练期协议，不使用本文的天气路径。(i) \textit{确定性主干 + 残差噪声}：使用本文漂移的确定性 CDE、15 分钟与小时级 GRU、Transformer\cite{vaswani2017attention}、TCN\cite{bai2018tcn}、TiDE\cite{das2023tide}、TFT\cite{lim2021tft}、N-BEATSx\cite{olivares2023nbeatsx}、TimeXer\cite{wang2024timexer}、DLinear\cite{zeng2023dlinear}，均用 MSE 训练，再由统一的残差层（在训练期留出周上拟合的残差边际分布 + 跨提前期的高斯 copula）生成集合\todo{写明残差边际分布的具体形式}。(ii) \textit{概率模型}：异方差高斯网络 + 高斯 copula（高斯 + copula）、分位数回归 + copula\cite{koenker1978regression,pinson2009scenarios}、WODE\cite{wode} + copula、以 WODE 为基础的残差扩散模型\cite{chen2025residual}，以及 DeepAR\cite{salinas2020deepar}。
+全部基线使用相同观测输入。确定性 CDE、GRU 和通用时序模型用 MSE 训练，再通过统一残差层生成集合：逐场站、逐提前期估计高斯残差均值和平滑标准差，并由训练期留出周拟合的高斯 copula 连接各时效。对照中包含使用相同漂移结构的 CDE，以及从实测功率初始化的 GRU，不能把它们统称为没有初值约束的模型。
+
+概率基线包括异方差高斯和不交叉分位数预测头加 copula、天气驱动 ODE（WODE）加按功率水平分档的高斯残差层、条件残差扩散模型，以及 DeepAR 式自回归模型。高斯和分位数基线与 SDE 共用天气及历史编码器，是比较概率建模方式的重要对照。WODE 指本实验实现的参考主干；生成式基线也是受控实现，不表示完整复现了其来源文献中的全部配置。
 
 \subsection{评价指标}
-报告 15 分钟值的 fair 集合 CRPS\cite{gneiting2007strictly,ferro2014fair}、集合中位数的 MAE、集合均值的 RMSE、96 点轨迹的能量得分（ES）\cite{gneiting2008assessing}与变差得分（VS，$p=0.5$）\cite{scheuerer2015variogram}、中心区间的区间评分 IS$_\alpha$\cite{gneiting2007strictly}、名义水平 10\%–95\% 的中心区间覆盖率及 10 个水平的平均绝对覆盖偏差（ACE），以及日均功率的 CRPS。相对差按风场平均后的评分计算（正数表示本文模型更好）。置信区间为按风场自助法的 95\% 区间；合并种子的区间同时对种子和风场重抽样，因而包含训练种子带来的随机性（约为 CRPS 的 1\%）。
+边际质量用 fair 集合 CRPS、集合中位数的 MAE、集合均值的 RMSE、中心区间评分与覆盖率衡量\cite{gneiting2007strictly,ferro2014fair}。轨迹质量用能量得分（ES）、变差得分（VS，$p=0.5$）和 24 小时平均功率的 CRPS 衡量\cite{gneiting2008assessing,scheuerer2015variogram}；固定窗口内，平均功率与交付电量成正比。平均绝对覆盖偏差（ACE）汇总 10\%–95\% 的十种名义区间宽度。
+
+评分按风场和种子平均，相对差定义为 $\Delta=100(S_{\mathrm{对照}}/S_{\mathrm{本文}}-1)$，正数表示对照误差更大，分母为本文模型评分。合并后的 95\% 自助法区间重抽样种子与风场，反映给定评价日期下这两种变异，不代表对任意未来年份的不确定性。开发期与评价期合并的结果明确标注，用于描述组件作用，不视为纯测试期的独立确认。
 
 \subsection{主要结果}
-表~\ref{tab:main} 给出独立测试期的结果。本文模型在两省的 CRPS 和 80\% 区间评分都最低。相对"确定性主干 + 残差噪声"，CRPS 在吉林低 3.9\%–5.8\%，在福建低 6.0\%–9.3\%，两组种子的每个种子都如此。相对 WODE + copula、残差扩散模型和 DeepAR，吉林低 3.5\%–13.6\%，福建低 6.9\%–37.9\%。相对分位数回归 + copula 低 1.0\%–3.7\%。最强的基线是高斯 + copula：合并 20 个种子后，本文模型在吉林开发期、吉林测试期和福建开发期分别好 1.87\%、1.42\%、2.09\%（均显著），在福建测试期相差 $+0.36\%$ $[-0.58,+1.28]$；80\% 区间评分在四个情形中都更好。集合中位数的 MAE 在两省都低于全部确定性基线；吉林 TCN 的 RMSE（0.1210）比本文模型低 1.2\%。图~\ref{fig:baselines} 给出两组种子中每个训练种子的 CRPS 差，以及对种子和风场重抽样的置信区间；图~\ref{fig:seeds} 给出 CRPS 在种子间的离散程度：本文模型的种子间离散程度与基线相当，并小于它与除高斯 + copula 外全部基线的差距。
+表~\ref{tab:main} 给出奇数月评价中种子 0–4 的结果，本文模型在该种子组上的 CRPS 和 80\% 区间评分最低。确定性主干加残差层的 CRPS 在吉林比本文高 3.9\%–5.8\%，在福建高 6.0\%–9.3\%；相对所实现的 WODE、残差扩散和 DeepAR 式基线也有优势。这支持完整随机轨迹模型相对这些对照的价值，而非证明每一个结构组件都必要。
+
+最强对照是高斯 copula 模型。合并 20 个种子后，其吉林评价期 CRPS 比本文高 1.42\%，95\% 区间为 $[0.72,2.13]\%$；福建仅高 $0.36\%$ $[-0.58,1.28]\%$，差距尚不能区分。开发期两省的差值分别为 1.87\% 和 2.09\%，与评价结果分开报告。本文也没有赢得全部点预测指标：吉林 TCN 的 RMSE 为 0.1210，低于本文的 0.1224。图~\ref{fig:baselines} 和图~\ref{fig:seeds} 展示比较及种子波动。
 
 
 
@@ -622,7 +712,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 
 
 \subsection{不同提前期的表现与样例轨迹}
-图~\ref{fig:lead} 给出预测日内各小时的 CRPS。相对使用 copula 的概率基线，本文模型的优势集中在前几个小时：0–3 小时内，高斯 + copula 在吉林、福建分别差 9.6\% 和 17.6\%，分位数回归 + copula 差 16.5\% 和 24.9\%；3 小时以后三者相差在 2\% 以内。原因是本文的轨迹从实测功率出发，动力学把起报状态延续下去，而 copula 模型从边际分布出发。相对"确定性主干 + 残差噪声"和残差扩散模型，优势贯穿全天（12 小时以后仍有 4\%–12\%）。图~\ref{fig:examples} 给出按规则选出的两天（吉林一个风电场、种子 0，本文模型日 CRPS 的中位数日和第 90 百分位日）。在典型日上，基于 Transformer 的预测 CRPS 更低（0.048 对 0.054），它的中位数更贴近下午的上升；在困难日上，本文模型的区间随提前期展宽，包住了实测的下降，而 Transformer 的区间在有偏的中位数附近一直偏窄（CRPS 0.107 对 0.136）。
+图~\ref{fig:lead} 给出预测日内各小时的 CRPS。相对使用 copula 的概率基线，本文模型的优势集中在前几个小时：0–3 小时内，高斯 + copula 在吉林、福建分别差 9.6\% 和 17.6\%，分位数回归 + copula 差 16.5\% 和 24.9\%；3 小时以后三者相差在 2\% 以内。这一现象与初值约束的作用一致：本文的轨迹从实测功率出发，动力学把起报状态延续下去，而 copula 模型从边际分布出发。相对"确定性主干 + 残差噪声"和残差扩散模型，优势贯穿全天（12 小时以后仍有 4\%–12\%）。图~\ref{fig:examples} 给出按规则选出的两天（吉林一个风电场、种子 0，本文模型日 CRPS 的中位数日和第 90 百分位日）。在典型日上，基于 Transformer 的预测 CRPS 更低（0.048 对 0.054），它的中位数更贴近下午的上升；在困难日上，本文模型的区间随提前期展宽，包住了实测的下降，而 Transformer 的区间在有偏的中位数附近一直偏窄（CRPS 0.107 对 0.136）。
 
 
 
@@ -649,7 +739,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \end{table}
 
 \subsection{消融实验}
-表~\ref{tab:abl} 给出各组成部分的消融结果。不同种子之间，相对 CRPS 差的随机波动约为 1\%，因此接近这一量级的消融用合并种子的结果报告。让漂移不依赖功率状态（并用单一扩散）使 CRPS 在测试期变差 1.8\% 和 4.6\%，在开发期变差 3.5\% 和 1.7\%。去掉短时扩散在全部 4 个"省份 × 测试期"情形中使 CRPS 变差 1.1\%–2.7\%（15 个种子）。去掉自主演化项或天气驱动项、使用单一漂移网络或普通样条天气路径，CRPS 的变化都小于 1\%，在种子随机性范围内。图~\ref{fig:ablation} 给出这些消融在全部可用种子上、对种子和风场重抽样的置信区间。
+表~\ref{tab:abl} 检验完整模型中的哪些设计得到支持。状态无关漂移对照更差，但它同时使用单一扩散，因而不能单独识别状态依赖的收益。更有针对性的比较是从 CAR 模型中去掉短时扩散：15 个种子下，两省、两期的 CRPS 均变差 1.1\%–2.7\%，区间均不含零。去掉任一漂移项、合并漂移网络或改用普通样条，CRPS 变化小于 1\%，没有稳健的独立优势。这些选择构成清晰可用的模型参数化，但不宜单列为已证实的机制。图~\ref{fig:ablation} 给出可用的合并种子结果。
 
 \begin{figure}[!t]
 \centering
@@ -667,7 +757,7 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \toprule
 消融 & 吉林 & 福建\\
 \midrule
-漂移不依赖功率状态 & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
+状态无关漂移、单一扩散 & $+1.78$ ($+3.54$) & $+4.64$ ($+1.72$)\\
 去掉短时扩散$^{\dagger}$ & $+1.10$ ($+1.55$) & $+2.54$ ($+2.65$)\\
 去掉自主演化项 & $+0.17$ ($+1.27$) & $+0.72$ ($+0.78$)\\
 去掉天气驱动项 & $+0.25$ ($+0.52$) & $+0.42$ ($+0.81$)\\
@@ -680,12 +770,16 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \end{table}
 
 \subsection{两个随机成分各起什么作用}
-表~\ref{tab:scale} 在多个指标上比较两个随机成分，取 4 个"省份 × 测试期"情形的平均，种子合并。去掉短时扩散后，全部指标都变差：15 分钟尺度上 CRPS $+1.96\%$、IS$_{90}$ $+8.1\%$，覆盖偏差翻倍；日尺度上日均功率 CRPS $+1.62\%$，因为累积起来的短时噪声也构成日均功率的离散度。慢偏移使全部指标平均都改善；它在 15 分钟尺度上的收益很小（$+0.14\%$ 至 $+0.35\%$，单独不显著），收益集中在慢尺度：变差得分改善 $0.41\%$ $[0.09, 0.75]$，日均功率 CRPS 改善 $0.68\%$ $[0.07, 1.36]$，约为其 15 分钟收益的 4 倍。加入慢偏移后，集合成员也更好地复现了实测误差的慢变结构（吉林成员偏离的 6 小时自相关为 0.167，无慢偏移时为 0.124，实测为 0.185）。把 CAR(2) 慢偏移换成加在变化率上的慢变随机强迫（在漂移中加入 Ornstein–Uhlenbeck 过程），精度相同，但平均覆盖偏差大 20\%。图~\ref{fig:components} 是表~\ref{tab:scale} 的可视化。
+表~\ref{tab:scale} 区分两个随机成分的作用。短时扩散影响全部尺度：合并分析中，去掉它使 15 分钟 CRPS 增大 1.96\%，日均功率 CRPS 增大 1.62\%。持续注入的短时扰动也会累积为整日电量的不确定性，因此不能把它理解为仅有小时内作用的噪声。
+
+慢偏移的增益更小，也更集中。两省、两期合并后，去掉它使 VS 增大 0.41\% $[0.09,0.75]$，日均功率 CRPS 增大 0.68\% $[0.07,1.36]$，但 15 分钟 CRPS 仅增大 0.17\% $[-0.10,0.45]$。这些区间包含开发期；仅看奇数月，日均 CRPS 的平均差为 0.47\%，边际指标增益仍较小。证据支持增加持续的场景偏离，而非每省每期都一致提升准确度。开发期的结构诊断与此相符：吉林集合成员偏离的 6 小时自相关由无偏移时的 0.124 增至 0.167，更接近实测误差的 0.185。
+
+把 CAR(2) 换成漂移中的慢变 OU 强迫后，CRPS 基本持平。因此，选择水平偏移的理由是可直接参数化持续偏离，而不是已证明其精度优于 OU。图~\ref{fig:components} 展示组件评分比较。
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_components.pdf}
-\caption{去掉短时扩散或慢偏移后各指标变差的百分比，取两省、两个测试期的平均，须线为对种子和风场重抽样的 95\% 置信区间。}
+\caption{去掉短时扩散或慢偏移后各指标变差的百分比，取两省的开发期与评价期平均，须线为对种子和风场重抽样的 95\% 置信区间。}
 \label{fig:components}
 \end{figure}
 
@@ -705,12 +799,15 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 \end{table}
 
 \subsection{讨论与局限}
-剩下的慢误差在起报时刻不可预测：用起报前的误差状态和日尺度天气形势回归日均残差，样本外最多只能解释 2\% 的方差。因此慢偏移不加条件输入，只表达这部分不确定性。福建满发附近的区间偏窄（开发期 80\% 覆盖 0.70–0.74），因为限电和脱网造成的误差不会随接近上限而减小。所有模型的日均功率离散度都不足（本文模型 80\% 覆盖 0.71–0.74）。风场编码是 one-hot 向量，模型不能直接用于未见过的风电场；把它换成低维风场向量的工作正在进行\todo{迁移实验结果}。
+最有力的结论是：功率空间中的随机演化可与强边际分布及 copula 方法竞争，并优于所测试的确定性主干加残差层。相对最强 copula 基线的优势主要集中在短提前期，福建全时效的差距仍不明确。慢偏移进一步补充时间相关结构和日均不确定性，不能把它写成点预测的大幅改善。
+
+仍有几项边界。现有回归对日均剩余误差的样本外解释比例至多约 2\%，只说明已测试特征的预测能力有限，不能证明该误差原则上不可预测。日均区间仍偏窄，福建部分样本在满发附近校准不足。再分析初始场与事后样本筛选限制了业务解释。one-hot 风场身份也限制了直接迁移到未见风场，迁移实验不作为这里已完成的证据。最后，集合按场站分别生成，共享训练不等于已获得校准的跨风场联合场景。
 
 % =====================================================================================================
 \FloatBarrier
+
 \section{结论}
-本文提出了功率空间中天气驱动的神经 SDE，用于日前风电功率轨迹概率预测。模型把连续确定性动力学（天气驱动项与自主演化项）与状态依赖的短时扩散、平稳的慢偏移结合起来，只用训练期数据训练。在两个省份的独立测试期上，它在 CRPS、区间评分和校准上优于"确定性预测 + 残差噪声"、copula 模型、残差扩散模型和 DeepAR。漂移依赖功率状态和短时扩散在全部情形中都是必要的；慢偏移改善了时间相关结构和日尺度预测。
+本文把未来 24 小时的风电功率建模为从实测状态出发、由天气预报条件化的随机轨迹。短时随机扰动与平滑、均值回复的水平偏移共同表示不确定性如何持续。两省实验支持短时扩散在边际与日尺度上的作用；额外慢变成分的收益较小，集中于时间相关结构和日均功率不确定性。相对所测试的通用预测器和生成式基线，模型表现较好，但福建最强高斯 copula 对比仍未拉开明确差距。这表明，轨迹持续性应作为边际准确度之外的独立评价目标，并可以直接在功率空间中建模。
 
 \section*{致谢}
 \todo{基金与数据致谢。}
@@ -723,12 +820,12 @@ DeepAR & 0.0672 & 0.0920 & 0.1336 & 0.454 & 0.065 & 0.0814 & 0.1088 & 0.1502 & 0
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex =====
-SHA256: c0acdf49184cce8991f80c2c64bb6321df4ec69371597817cb898eba0f48004c
-BYTES: 34925
+SHA256: b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c
+BYTES: 34912
 
-% Editorial revision of LOCAL v0, 2026-12-01; merge with latest online edits before upload. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
+% Editorial revision, 2026-12-01; based on the freshly downloaded USTC online manuscript. Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
 % Numbers: project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md, sections 25-28
-%   (main tables: 2024 odd months = independent test; seeds 0-4 unless stated; pooled-seed analyses: section 28.4-28.6).
+%   (main tables: designated 2024 odd-month evaluation; seeds 0-4 unless stated; pooled analyses: 28.4-28.6).
 % Lines marked "% TODO" need input from the authors.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -1049,10 +1146,10 @@ We modeled the next 24~h of wind power as a conditional stochastic trajectory ev
 ===== END FILE =====
 
 ===== BEGIN FILE manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex =====
-SHA256: e44aa49aa138e67fb9f6ff50c8820ccadba8ac7cb39bc01c97afe0cf96b94876
-BYTES: 30863
+SHA256: b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889
+BYTES: 30865
 
-% 本地 v0 的叙事修订，2026-12-01。尚需与网页端最新修改合并。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
+% 中英文同步修订，2026-12-01。已依据刚下载的 USTC 网页稿核对。与英文版 ../wpf_powerspace_sde_en/main.tex 内容对应。
 % 编译：XeLaTeX（latexmk 会按 latexmkrc 自动使用 xelatex；Overleaf 中把编译器设为 XeLaTeX）
 %   xelatex main; bibtex main; xelatex main; xelatex main
 % 数字来源：project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md 第 25–28 节

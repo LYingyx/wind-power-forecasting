@@ -1,12 +1,18 @@
 {
   "snapshot_time": "2026-12-01T14:39:13.281179+08:00",
   "source_root": "/shared_data_ssd2/liying/wind_cluster_project_20261018",
-  "online_manuscript_status": "authentication_expired; local v0 and separate editorial revision only",
+  "online_manuscript_status": "synchronized; downloaded current web projects, backed up, revised main.tex, compiled EN/ZH and verified by remote round-trip",
   "files": [
     {
+      "path": "manuscripts/ONLINE_SYNC_20261201.json",
+      "bytes": 1200,
+      "sha256": "b7dd2af5aeeec1d7b33738165adb510a6029c4822df3ed75249ca13e5b2b83bc",
+      "category": "manuscript"
+    },
+    {
       "path": "manuscripts/README_CN.md",
-      "bytes": 1645,
-      "sha256": "9a97b166c1a52b0e2a63cc944258f3e3f71fb793a75db1f745eb2252cd942b33",
+      "bytes": 1873,
+      "sha256": "99d68b099caa9ed21347dea23c503e1d2de1cbc7942939757268b0ecb779ca90",
       "category": "manuscript"
     },
     {
@@ -17,8 +23,8 @@
     },
     {
       "path": "manuscripts/review_20261201/README_CN.md",
-      "bytes": 4864,
-      "sha256": "3c7a0c63d17daf9dc8288dbb1c4bcccdf6354f90dcd3777d8c1d9842541b6f06",
+      "bytes": 5378,
+      "sha256": "f5c46a024e650263989037b2c18490a320b876231bac2fd366b9aedfd9ed263a",
       "category": "manuscript"
     },
     {
@@ -77,14 +83,14 @@
     },
     {
       "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/main.pdf",
-      "bytes": 349327,
-      "sha256": "d98022aee59b9fd119dfc94d3052f6ab90576871ccd7bf012d77e5555137d64b",
+      "bytes": 349321,
+      "sha256": "6e0f3015d8e3a1037283ce04929b0d711044ace94966168bfecf155ef4d1c27e",
       "category": "manuscript"
     },
     {
       "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex",
-      "bytes": 34925,
-      "sha256": "c0acdf49184cce8991f80c2c64bb6321df4ec69371597817cb898eba0f48004c",
+      "bytes": 34912,
+      "sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c",
       "category": "manuscript"
     },
     {
@@ -154,9 +160,15 @@
       "category": "manuscript"
     },
     {
+      "path": "manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf",
+      "bytes": 612037,
+      "sha256": "352c7732d2d3c6c4559671f18dd513e1eb81b5620cf7ebf8cd191c43671137e6",
+      "category": "manuscript"
+    },
+    {
       "path": "manuscripts/review_20261201/wpf_powerspace_sde_zh/main.tex",
-      "bytes": 30863,
-      "sha256": "e44aa49aa138e67fb9f6ff50c8820ccadba8ac7cb39bc01c97afe0cf96b94876",
+      "bytes": 30865,
+      "sha256": "b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889",
       "category": "manuscript"
     },
     {
@@ -226,9 +238,15 @@
       "category": "manuscript"
     },
     {
+      "path": "manuscripts/wpf_powerspace_sde_en/main.pdf",
+      "bytes": 349321,
+      "sha256": "6e0f3015d8e3a1037283ce04929b0d711044ace94966168bfecf155ef4d1c27e",
+      "category": "manuscript"
+    },
+    {
       "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
-      "bytes": 34949,
-      "sha256": "61d709da253dc4ee7e90a67363a115d23be0e1b9f499d2f6eaf3e3aedb6434e7",
+      "bytes": 34912,
+      "sha256": "b25fab2e760c305565768f9e02c4f1b2a3ce94e27bd1a798352db2f7f6cb777c",
       "category": "manuscript"
     },
     {
@@ -298,9 +316,15 @@
       "category": "manuscript"
     },
     {
+      "path": "manuscripts/wpf_powerspace_sde_zh/main.pdf",
+      "bytes": 612037,
+      "sha256": "352c7732d2d3c6c4559671f18dd513e1eb81b5620cf7ebf8cd191c43671137e6",
+      "category": "manuscript"
+    },
+    {
       "path": "manuscripts/wpf_powerspace_sde_zh/main.tex",
-      "bytes": 31916,
-      "sha256": "902abdf91186862777d56c688eb2cf7b54f7aa4da0a04747cf0ec031d3f50468",
+      "bytes": 30865,
+      "sha256": "b982b7d6b7a49d87116557aa38ec91c13a635202fb029dac51415d9549956889",
       "category": "manuscript"
     },
     {
@@ -2146,5 +2170,6 @@
       "category": "current_sde"
     }
   ],
-  "scope": "Compact current SDE reading subset; historical supplements remain on paper-evidence-20261119."
+  "scope": "Compact current SDE reading subset; historical supplements remain on paper-evidence-20261119.",
+  "last_updated_at": "2026-12-01T14:57:42.077719+08:00"
 }
