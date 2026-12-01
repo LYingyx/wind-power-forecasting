@@ -1,0 +1,523 @@
+% English master revision, 2026-12-01 (academic style revision); Chinese is translated from this version.
+% Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main  (or latexmk -pdf main)
+% Numbers: project/runs/alignment_error_diagnostic_20261120/RESULTS_joint_20261126_CN.md, sections 25-29
+%   (main tables: 2024 odd-month evaluation; seeds 0-4 unless stated; pooled analyses: 28.4-28.6).
+% Lines marked "% TODO" need input from the authors.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+% float placement: allow more and larger floats per page so that figures stay in the body
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{4}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+
+\title{Weather-Driven Neural SDEs for Wind Power Trajectories with Persistent Uncertainty}
+
+\author{\IEEEauthorblockN{\todo{Authors}}
+\IEEEauthorblockA{\todo{Affiliation}\\
+\todo{Email}}}
+
+\maketitle
+
+\begin{abstract}
+Since day-ahead operating decisions for a wind farm depend on the duration of forecast errors as well as on their magnitude, a forecast has to characterize the joint distribution of the power trajectory over the following day rather than a sequence of marginal intervals. Hourly numerical or data-driven weather forecasts constrain this trajectory only partially, because unresolved meteorological variability and the stochastic conversion of wind into power produce deviations that range from short-lived fluctuations to departures persisting for several hours. This paper formulates the output of a wind farm as a continuous-time neural stochastic differential equation (SDE) in the space of normalized power, so that the forecast can be evaluated at arbitrary times within the horizon. Every trajectory is initialized at the measured power and is driven by a continuous path constructed from the hourly weather forecast; the drift combines a weather forcing term with an autonomous term, the diffusion term is state dependent, and a second-order continuous-time autoregressive (CAR(2)) perturbation of the power level represents sustained deviations. The model is estimated exclusively on training-period data, first by a one-step transition likelihood and then by proper scoring rules on simulated trajectories, without post-hoc recalibration. In an evaluation on 55 wind farms, each forecast and assessed individually over an independent period, the model reduces the continuous ranked probability score (CRPS) by 1.6\% relative to the best competing model and by 2.7--30.6\% relative to the remaining ones, and it reduces the mean absolute error of the median forecast by 1.2\% and 1.6--29.3\%, respectively. Its prediction intervals are the best calibrated, with an average coverage error of 0.023 compared with 0.029--0.099 for the competing models, and its CRPS is lower than that of the best competing model on 43 of the 55 farms.
+\end{abstract}
+
+\begin{IEEEkeywords}
+probabilistic wind power forecasting, neural stochastic differential equations, day-ahead forecasting, trajectory forecasting, data-driven weather forecasts
+\end{IEEEkeywords}
+
+% =====================================================================================================
+\section{Introduction}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_toy.pdf}
+\caption{Synthetic illustration (no observed data). (a) An hourly weather forecast is compatible with several 15-min power trajectories that differ in intra-hour variability, ramp timing and sustained level. (b) A deviation from the power level implied by the weather forecast that relaxes over several hours, compared with independent hourly noise of similar magnitude. (c) Autocorrelation of an error composed of a fast and a slow component, together with the single exponential fitted at a lag of 1~h; a single time scale reproduces the short lags but not the slowly decaying tail (shaded).}
+\label{fig:toy}
+\end{figure*}
+
+Day-ahead scheduling, reserve allocation and market bidding rely on forecasts of the next day's output of each wind farm, and because these decisions extend over many settlement periods, the persistence of a forecast error matters as much as its size. Two forecasts with identical uncertainty at every quarter-hour may imply very different probabilities of a shortfall lasting an entire afternoon, so a useful forecast must describe the joint distribution of the whole power trajectory rather than a separate interval for each time step \cite{pinson2009scenarios,moller2016probabilistic,iversen2017leveraging}. This paper addresses the problem for a single wind farm: given the recent power and a weather forecast, the task is to forecast the distribution of the power trajectory over the following day. Operational processes require this trajectory at different resolutions, ranging from hourly values for unit commitment to quarter-hourly or finer values for intraday balancing, and the times at which forecasts are needed do not necessarily coincide with the hourly nodes of the weather forecast. Discrete forecasting models produce outputs only on the grid fixed by their architecture, and supporting another resolution requires either lifting the inputs to a finer grid or interpolating the outputs afterwards, neither of which describes how the weather between two hourly nodes acts on the power \cite{wode}; a continuous-time model that can be queried at arbitrary times removes this restriction \cite{gao2022egpde,kidger2020neural}.
+
+Previous studies explain why this distribution is both wide and structured, since every link of the forecasting chain contributes uncertainty with its own temporal characteristics. Day-ahead weather forecasts, whether produced by numerical models or by data-driven models such as Pangu-Weather \cite{bi2023pangu}, are hourly fields on grids with a spacing of tens of kilometers, and interpolating them to 15~min aligns the time axis without restoring intra-hour fluctuations or the exact timing of ramps \cite{yan2022uncovering}. The conversion from wind to power adds further uncertainty: at the same measured hub-height wind speed, the output of a turbine can differ by a large fraction of its rating owing to air density, turbulence, wind shear and control actions \cite{yan2019uncertainty}, and at farm level the control set points, curtailment, yaw misalignment and availability change over periods of hours \cite{yan2022uncovering}. When only the farm power is observed, these sources cannot be separated statistically \cite{iversen2017leveraging}. At the turbine scale, Langevin models describe the power as relaxing towards a wind-dependent level under a random force that summarizes all unresolved interactions \cite{gottschall2008improve,anahua2008markovian}, and dynamic power curves introduce a slowly varying state because a static curve over- or underestimates the power for extended periods \cite{iversen2017leveraging}. Consistent with these findings, forecast errors are correlated across lead times \cite{pinson2009scenarios,moller2016probabilistic}.
+
+These findings point to three properties of day-ahead power trajectories, which Fig.~\ref{fig:toy} illustrates with a synthetic example. First, a single weather forecast is compatible with many power trajectories that differ in intra-hour variability, in the timing of ramps and in their overall level. Second, the power exhibits memory, in the sense that a deviation from the level implied by the weather forecast does not vanish from one hour to the next but persists and relaxes over several hours. Third, the unexplained variability comprises more than one time scale: a relaxation process driven by white noise has an exponentially decaying autocorrelation with a single time scale \cite{anahua2008markovian}, which can describe short fluctuations but not deviations that persist for a large part of the day. Closure theory provides an explanation, because the elimination of unresolved variables introduces memory and colored-noise terms into the reduced equations, and these terms reduce to white noise only when the unresolved processes are much faster than the time scale of interest \cite{zwanzig2001nonequilibrium,chorin2002optimal,majda2001mathematical}; slow variables, moreover, integrate fast forcing into red-noise variability \cite{hasselmann1976stochastic}. At the day-ahead, quarter-hourly and farm scale, operating conditions and sub-grid meteorological processes evolve as slowly as the forecast itself, and the forecast residuals in our data exhibit the same qualitative behavior, with an autocorrelation that decreases rapidly over the first hours and decays only slowly thereafter.
+
+Existing approaches account for these properties only in part, because each of them places the uncertainty at a point of the forecasting chain where its dependence on the evolving power state is lost or simplified. Copula-based scenario generation couples marginal forecasts through a correlation structure that is usually assumed to be stationary, so that the dependence does not vary with the weather situation or the power level \cite{pinson2009scenarios,yan2022uncovering}, and the resulting scenarios are not anchored to the power measured at issue time. Deterministic forecasters augmented with residual noise place all uncertainty at the output, so that the noise neither evolves with the power state nor contracts as the trajectory approaches zero or rated power. Parametric SDE models generate bounded and temporally correlated trajectories \cite{moller2016probabilistic,iversen2016windspeed,iversen2017leveraging,caballero2021quantifying}, but their functional forms are prescribed, the weather enters only as a point forecast or through a power curve, and a single white-noise diffusion provides only one time scale of variability. Neural ordinary, controlled and stochastic differential equations learn continuous-time dynamics from data \cite{liu2022attention,li2025bidirectional,xu2025nonparametric}, but they have mainly been applied to ultra-short-term horizons or to deterministic outputs and have not been driven by gridded weather forecasts over a day-ahead horizon.
+
+\label{sec:intro_design}The model proposed here is designed around the three properties, and each of its components corresponds to one of them. Since the measured power is the most reliable information available at issue time and the power is bounded, the trajectory is modeled directly in the space of normalized power and every ensemble member is initialized at the measured value. Since the weather forecast is hourly whereas the power is required at arbitrary times, the forecast is converted into a continuous weather path that serves as the control signal of the dynamics, and the power trajectory is defined in continuous time so that it can be evaluated at any query time. The drift consists of a weather forcing term, which converts changes of the weather path into changes of power with a sensitivity that depends on the current power, and an autonomous term, which allows the power to evolve under fixed meteorological conditions, for example as a deviation present at issue time decays. The stochastic part likewise consists of two components: a state-dependent diffusion term that introduces local innovations and contracts near zero and rated power, and a smooth, mean-reverting CAR(2) perturbation of the power level that represents sustained deviations. Because the perturbation acts on the level rather than on the rate of change, it is not counteracted by the autonomous term, and because it starts from zero, every trajectory still departs continuously from the measured power.
+
+The main contributions of this paper are summarized as follows.
+\begin{enumerate}
+\item A continuous-time stochastic model of wind power trajectories is formulated, in which a neural SDE in the space of normalized power evolves from the measured power under a continuous path constructed from hourly weather forecasts, can be queried at arbitrary times within the horizon, and separates the drift into a weather forcing term and an autonomous term.
+\item The stochastic part is decomposed into two time scales, combining a state-dependent diffusion term with a mean-reverting CAR(2) perturbation of the power level, so that sustained deviations are represented explicitly rather than through output noise or a single time scale.
+\item An evaluation on 55 wind farms, each forecast and assessed individually over an independent period, shows that the model improves probabilistic accuracy, point accuracy and calibration relative to deterministic and probabilistic benchmarks, and an analysis by temporal scale clarifies the contribution of each stochastic component.
+\end{enumerate}
+
+% =====================================================================================================
+
+\section{Related Work}
+
+\subsection{Sources of uncertainty in day-ahead wind power forecasts}
+A day-ahead wind power forecast is obtained by chaining a weather forecast, a spatial and temporal downscaling step and a weather-to-power conversion, and each link of this chain introduces uncertainty \cite{yan2022uncovering}. Weather forecasts are issued on grids with a spacing of tens of kilometers and as hourly instantaneous fields, which are routinely interpolated to the 15-min resolution of power; this interpolation introduces phase errors and removes intra-hour fluctuations as well as the onset and cessation of ramps \cite{yan2022uncovering}. The conversion step is itself stochastic, since at the same hub-height wind speed the output of a turbine varies with air density, turbulence, wind shear, pitch and yaw control, and with operational events such as curtailment and maintenance \cite{yan2019uncertainty}, while at farm level the set points, availability and wake effects contribute further variability \cite{yan2022uncovering}. Studies that separate these contributions report that the conversion uncertainty constitutes a substantial part of the total error during the first one to two days of the horizon \cite{dantas2025seamless}. Because these sources cannot be observed individually when only farm power is recorded, several authors describe their combined effect statistically, either through a slowly varying state of a dynamic power curve \cite{iversen2017leveraging} or through stochastic terms of a model formulated in power space \cite{moller2016probabilistic}; the present work adopts this view and does not attribute the stochastic components of the model to specific physical sources.
+
+\subsection{Probabilistic and scenario forecasting}
+Probabilistic wind power forecasts are most often produced as marginal predictive distributions for each lead time, obtained by quantile regression \cite{koenker1978regression}, by parametric distributions whose parameters are predicted by a neural network, or by adding a fitted error distribution to a deterministic forecast. Deep deterministic forecasters such as the Transformer \cite{vaswani2017attention}, temporal convolutional networks \cite{bai2018tcn}, TFT \cite{lim2021tft}, TiDE \cite{das2023tide}, N-BEATSx \cite{olivares2023nbeatsx}, TimeXer \cite{wang2024timexer} and DLinear \cite{zeng2023dlinear} can be converted into probabilistic forecasters in the last of these ways. Since marginal forecasts do not specify how errors at different lead times are related, scenario generation couples them, most commonly through a Gaussian copula whose correlation matrix is estimated from past errors \cite{pinson2009scenarios}; the approach is simple and effective, but its dependence structure is usually stationary and therefore cannot vary with the weather situation or the power level \cite{yan2022uncovering}. Generative models produce trajectories directly, as autoregressive recurrent models such as DeepAR \cite{salinas2020deepar} sample one step at a time and conditional diffusion models generate complete scenarios or the residuals of a deterministic forecast \cite{dong2024cldm,chen2025residual}. In these models the temporal structure is learned implicitly, and the generated trajectories are constrained neither to start from the measured power nor to respect the bounds of the power variable.
+
+\subsection{Stochastic differential equations for wind power}
+SDE models represent a forecast trajectory as the solution of a dynamical system subject to random forcing, so that temporal dependence, boundedness and state-dependent variability follow from the structure of the model. M{\o}ller et al.~\cite{moller2016probabilistic} model normalized wind power with SDEs whose state-dependent diffusion keeps the trajectories within $[0,1]$, and Iversen et al.\ model wind speed with SDEs driven by numerical weather forecasts and their time derivatives \cite{iversen2016windspeed}, converting it to power through a dynamic power curve with a slowly varying state \cite{iversen2017leveraging}. Caballero et al.~\cite{caballero2021quantifying} describe the forecast error by a Jacobi-type SDE that tracks the derivative of the forecast and has a time-varying mean-reversion rate; Ben Chaabane et al.~\cite{benchaabane2025constrained} extend this construction to time-varying bounds for photovoltaic power, and Badosa et al.~\cite{badosa2018dayahead} use day-ahead numerical forecasts as inputs to the parameters of an irradiance SDE. At the turbine scale, Langevin power curves estimate state-dependent drift and diffusion coefficients from high-frequency measurements and define the power curve as the fixed point of the drift \cite{gottschall2008improve,anahua2008markovian}. These models are interpretable and well calibrated, yet their drift and diffusion have prescribed parametric forms, they are usually estimated separately for each site, and their randomness consists of a single white-noise diffusion; Xu et al.~\cite{xu2025nonparametric} learn the drift and diffusion with deep networks, but for ultra-short-term horizons and without weather forecasts.
+
+\subsection{Neural differential equations}
+Neural ordinary differential equations (ODEs) parameterize the vector field of an ODE with a neural network \cite{chen2018neural}, neural controlled differential equations (CDEs) drive the evolution of a hidden state by a continuous path constructed from discrete observations \cite{kidger2020neural}, and neural SDEs additionally learn a diffusion coefficient and are trained by adjoint methods or as generative models \cite{li2020scalable,kidger2021neuralsde}. Continuous-time formulations are attractive for wind power forecasting because inputs and targets are sampled at different resolutions, and they have been applied to short-term probabilistic forecasting with attention-assisted ODE networks \cite{liu2022attention}, to ultra-short-term forecasting with bidirectional neural CDEs \cite{li2025bidirectional}, and to 15-min power forecasting from hourly weather with a CDE acting as a hypernetwork \cite{li2025exarnn}. EgPDE-Net constructs a continuous-time model for arbitrary-step prediction with exogenous variables \cite{gao2022egpde}, and WODE employs a knot-preserving learnable weather path to drive a state-aware neural CDE that can be evaluated at any query time \cite{wode}. These studies address deterministic outputs or short horizons; the present model adopts the CDE principle so that a continuous weather path drives the power dynamics, and the SDE principle so that ensembles of trajectories are generated over a day-ahead horizon.
+
+\subsection{Data-driven weather forecasts}
+Machine-learning weather models such as Pangu-Weather \cite{bi2023pangu} are trained on reanalysis data such as ERA5 \cite{hersbach2020era5} and produce global medium-range forecasts on a $0.25^\circ$ grid at a small fraction of the computational cost of numerical models, with comparable skill for many variables. Their output nevertheless retains the hourly, grid-scale character of numerical forecasts, so that the gap in resolution between the weather input and the power target persists; this paper uses Pangu-Weather forecasts as the weather input and treats the forecast model as given.
+
+\subsection{Positioning of this work}
+The proposed model combines elements of these lines of research while differing from each of them in the treatment of stochasticity. As in parametric SDE models of wind power, the forecast is described as a bounded stochastic trajectory that starts from the measured power and has state-dependent variability, and as in neural CDEs, the dynamics are driven by a continuous path constructed from coarser inputs, here the hourly weather forecast. Unlike both, the randomness is decomposed into a diffusion term and an explicit slowly varying perturbation of the power level, and all terms are learned from data shared across farms. The baselines in Section~\ref{sec:exp} represent the alternatives of placing the uncertainty at the output of a deterministic forecast and of generating scenarios with copulas or generative models.
+
+% =====================================================================================================
+
+\section{Method}
+
+\subsection{Problem formulation}
+Let $t_0$ denote the forecast origin, $T=24$~h the horizon and $C$ the installed capacity, with time measured in hours from $t_0$. For a given wind farm, the available information comprises the power measured during the preceding 24~h, $\mathbf{p}$, the hourly weather forecast $\mathbf{x}=\{x(\nu_k)\}_{k=0}^{K}$ at the nodes $0=\nu_0<\dots<\nu_K=T$, and a farm identifier $f$ that allows a single set of parameters to serve several farms (Section~\ref{sec:exp}). Following the continuous-time formulation of \cite{gao2022egpde,wode}, the forecast is requested at a set of query times
+\begin{equation}
+\mathcal{T}_q=\{\tau_m\}_{m=1}^{L_q},\qquad 0<\tau_1<\dots<\tau_{L_q}\le T,
+\end{equation}
+which need not coincide with the weather nodes and need not be equally spaced. The internal state is the normalized power $u=P/(1.05C)\in[0,1]$, while reported scores refer to $P/C=1.05u$. Writing $\mathbf{u}_q=(u(\tau_1),\dots,u(\tau_{L_q}))$, the forecasting target is the conditional joint distribution
+\begin{equation}
+p(\mathbf{u}_q\mid \mathbf{p},\mathbf{x},f;\mathcal{T}_q).
+\end{equation}
+The model defines a continuous-time stochastic process $u(t)$, $t\in[0,T]$, as the solution of an SDE initialized at the last measured power, and every query set is answered by evaluating this process at the requested times, so that a change of $\mathcal{T}_q$ alters only the times at which the trajectories are read and neither the model nor its conditioning information. Sampling $M$ independent Brownian paths yields an ensemble $\{u^{(m)}(t)\}_{m=1}^{M}$, from which marginal quantiles, prediction intervals, the energy over any time window and other functionals of the trajectory are computed. Because the measured power in the present data is recorded every 15~min, training and evaluation use the 96 quarter-hourly query times $\tau_m=m/4$~h, $m=1,\dots,96$, although the model itself is not tied to this grid. Fig.~\ref{fig:arch} summarizes the architecture.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{0.86\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm and 12mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt, fill=#1},
+  box/.default=white, arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box=gray!10] (wx) {Hourly weather\\forecast $x_0,\dots,x_{24}$};
+\node[box=gray!10, below=of wx] (ph) {Past 24 h\\power $\mathbf{p}$};
+\node[box=blue!8, right=of wx] (enc) {Weather encoder\\BiLSTM + Hermite spline\\+ intra-hour residual ODE};
+\node[box=blue!8, right=of ph] (henc) {History encoder\\LSTM $\rightarrow c$};
+\node[box=blue!15, right=of enc, yshift=-5.5mm, minimum width=40mm] (sde) {Power dynamics\\$\mathrm{d}w=[F\,\dot H+a]\,\mathrm{d}t$\\$+\,b\sqrt{w(1-w)+\delta}\,\mathrm{d}W$};
+\node[box=orange!15, below=of sde, minimum width=40mm] (car) {CAR(2) level perturbation\\$\mathrm{d}V=-\lambda_V V\mathrm{d}t+\gamma_V\mathrm{d}B$\\$\mathrm{d}X=\kappa(V-X)\mathrm{d}t$};
+\node[box=gray!10, above=of sde] (p0) {Measured power at issue time};
+\node[box=green!12, right=of sde, yshift=-6mm] (out) {Output\\$u=\mathrm{clip}(w$\\$+2\sqrt{w(1-w)+\delta}\,X)$\\$M$ trajectories};
+\draw[arr] (wx) -- (enc);
+\draw[arr] (ph) -- (henc);
+\draw[arr] (enc) -- node[above, pos=0.45]{$H(t)$} (sde.north west |- enc);
+\draw[arr] (henc) -- node[above, pos=0.4]{$c$} (sde);
+\draw[arr] (p0) -- node[right]{$w(0)$} (sde);
+\draw[arr] (sde) -- node[above]{$w(t)$} (out);
+\draw[arr] (car) -- node[below]{$X(t)$} (out);
+\end{tikzpicture}}
+\caption{Overview of the model. The hourly weather forecast is converted into a continuous path $H(t)$ that drives the power dynamics, and the past power is summarized by the context vector $c$. Every trajectory is initialized at the measured power; local randomness enters through the diffusion term of $w$, and sustained deviations through the CAR(2) level perturbation $X$.}
+\label{fig:arch}
+\end{figure*}
+
+The daily forecast is issued at 23:00 Beijing time (15:00 UTC) and uses the Pangu-Weather forecast initialized at 00:00 UTC of the same day, so that the weather forecast is 15~h old at issue time. The hourly weather nodes therefore span meteorological lead times of 15--39~h, and each node is evaluated at the farm location by bilinear interpolation from the four surrounding $0.25^\circ$ grid points. The target window is $(t_0,t_0+24\,\mathrm{h}]$, extending from 23:15 to 23:00 of the following day in Beijing time, and the experiments use ERA5-initialized hindcasts that respect this availability schedule.
+
+\subsection{Continuous weather path and history encoding}
+Because the weather forecast is available only at hourly nodes while the power dynamics are integrated with a step of 5~min and can be evaluated at any query time, the forecast has to be converted into a continuous control signal whose time derivative enters the weather forcing term. For this purpose the knot-preserving learnable weather path of WODE \cite{wode}, originally proposed for deterministic continuous-time wind power forecasting with a neural CDE, is adopted here as the control path of a stochastic model, and its construction proceeds in three steps.
+
+In the first step, the 25 hourly feature vectors of the forecast window, augmented with seasonal and farm encodings but without lead-time or clock-time channels, are encoded jointly by a bidirectional long short-term memory (LSTM) network, so that each latent knot can draw on the weather both before and after its own time:
+\begin{align}
+(e_0,\dots,e_{24})&=\mathrm{BiLSTM}(x_0,\dots,x_{24}),\\
+h_k&=\phi_{\mathrm{knot}}(e_k)\in\mathbb{R}^{d_h}.
+\end{align}
+A context vector $c_x$ summarizing the entire forecast is formed from the mean of the knots and the final states of the two LSTM directions.
+
+In the second step, a cubic Hermite spline is passed through the knots, which for $t\in[k,k+1]$ (in hours, with $s=t-k$) reads
+\begin{equation}
+\begin{aligned}
+H_{\mathrm{base}}(t)={}&(2s^3-3s^2+1)\,h_k+(s^3-2s^2+s)\,d_k\\
+&+(-2s^3+3s^2)\,h_{k+1}+(s^3-s^2)\,d_{k+1},
+\end{aligned}
+\end{equation}
+with backward-difference tangents $d_k=h_k-h_{k-1}$ and $d_0=h_1-h_0$. Although the spline already provides a smooth path, its shape between the knots is prescribed by the interpolation rule and is not learned from data.
+
+In the third step, a residual state $r(t)$, initialized from $c_x$, introduces a learned correction between the knots according to
+\begin{align}
+H(t)&=H_{\mathrm{base}}(t)+\gamma_k(s)\,r(t),\label{eq:hpath}\\
+\gamma_k(s)&=\sigma\!\big(w_g^{\top}[h_k;h_{k+1}]+b_g\big)\,s^2(1-s)^2,\label{eq:gate}\\
+\frac{\mathrm{d}r}{\mathrm{d}t}&=\tanh\!\big(g_\theta([r;\,H_{\mathrm{base}}(t);\,h_k;\,h_{k+1};\,s])\big)\odot\mathrm{softplus}(\beta).\label{eq:rode}
+\end{align}
+Since the gate in \eqref{eq:gate} vanishes together with its first derivative at $s=0$ and $s=1$, the path satisfies $H(k)=h_k$ and its derivative equals that of the spline at every hourly node; the path is therefore exactly consistent with the encoded hourly forecast, only its shape within each hour is learned, and the scalar gate allows the correction to be suppressed in hours for which the spline is adequate. The derivative entering the weather forcing term follows from the product rule,
+\begin{align}
+\frac{\mathrm{d}H}{\mathrm{d}t}&=\frac{\mathrm{d}H_{\mathrm{base}}}{\mathrm{d}t}+\gamma_k'(s)\,r(t)+\gamma_k(s)\,\frac{\mathrm{d}r}{\mathrm{d}t},\\
+\gamma_k'(s)&=\sigma(\cdot)\,2s(1-s)(1-2s).
+\end{align}
+This construction yields a smooth and differentiable control path for numerical integration; it does not constitute a reconstruction of the unobserved intra-hour weather, because it is learned solely through its effect on the power forecast.
+
+The power measured during the preceding 24~h (96 values) is summarized by a unidirectional LSTM,
+\begin{equation}
+(q_1,\dots,q_{96})=\mathrm{LSTM}(\mathbf{p}),\qquad c=\phi_{\mathrm{hist}}\Big(\big[\tfrac{1}{96}\textstyle\sum_{j}q_j;\;q_{96}\big]\Big),
+\end{equation}
+and the resulting context vector $c$ conditions the drift and the diffusion. Both $H(t)$ and $c$ are available at issue time, since the future weather path is constructed from forecasts and not from future observations. Farm and seasonal information enter the weather encoder, whereas explicit lead-time and clock-time variables enter only the autonomous term of the drift, so that the weather forcing term responds exclusively to changes of the weather path.
+
+\subsection{Stochastic dynamics in power space}
+The internal power state $w$ and the output $u$ evolve according to
+\begin{align}
+\dd w &= \big[F(w,H,c)\,\tfrac{\dd H}{\dd t} + a(w,H,c,\tau,\mathrm{hour})\big]\dd t \nonumber\\
+&\quad + b(w,H,c)\sqrt{w(1-w)+\delta}\;\dd W,\label{eq:w}\\
+\dd V &= -\lambda_V V\,\dd t+\gamma_V\,\dd B,\qquad \dd X=\kappa\,(V-X)\,\dd t,\label{eq:car}\\
+u &= \operatorname{clip}\big(w+2\sqrt{w(1-w)+\delta}\;X,\;0,\;1\big),\label{eq:u}
+\end{align}
+where $w(0)$ is the measured power normalized by $1.05C$, $X(0)=V(0)=0$, $W$ and $B$ are independent Brownian motions, $\tau$ is the lead time and $\delta=0.01$.
+
+The weather forcing term $F\,\dd H/\dd t$ makes the response of the power to a change of the encoded weather depend on the current power state and its history, in analogy with a state-dependent sensitivity of power to wind, while imposing neither the slope of a physical power curve nor a particular behavior near rated power. The term vanishes whenever the encoded path is constant, although a recurrent encoder does not necessarily map constant raw weather to a constant path.
+
+The autonomous term $a$, parameterized by a neural network, allows the power to evolve as a function of the current weather level, the power history, the lead time and the clock time, and it can thereby represent the persistence or decay of a deviation present at issue time. The parameterization imposes neither a unique equilibrium nor a fixed relaxation law.
+
+Each increment of the Brownian motion $W$ introduces a new random innovation whose magnitude is set by $b(w,H,c)$ and whose effect propagates through the subsequent dynamics, so that the influence of the diffusion term is not restricted to short lead times. The factor $\sqrt{w(1-w)+\delta}$ reduces the amplitude of the diffusion near the boundaries without making it vanish, and bounded numerical solutions are therefore ensured by projection rather than by this factor alone.
+
+The CAR(2) level perturbation is generated by an auxiliary process $V$ that supplies correlated forcing and by its smoothed counterpart $X$, which is added to the power level. For positive $\lambda_V$ and $\kappa$, the pair forms a stable CAR(2) system with a stationary limiting distribution \cite{brockwell2001levy}, whereas the initialization $V(0)=X(0)=0$ makes the process non-stationary at issue time, so that the uncertainty builds up from the measured initial power. The characteristic times $1/\lambda_V$ and $1/\kappa$ govern persistence and smoothing, and the limiting variance is
+\begin{equation}
+\operatorname{Var}_{\infty}(X)=\frac{\gamma_V^2\kappa}{2\lambda_V(\lambda_V+\kappa)}.
+\end{equation}
+Consequently, $\gamma_V/\sqrt{2\lambda_V}$ is the limiting standard deviation of $V$ rather than the amplitude of the final power perturbation, which additionally depends on the smoothing and on the power-dependent multiplier. For the farms considered here, the fitted persistence time is approximately 5--8~h and the smoothing time approximately 1~h. The perturbation does not feed back into $w$; it represents sustained uncertainty around the dynamical power state without being attributed to a separately observed physical process.
+
+In the stationary regime and for $\kappa\neq\lambda_V$, the autocorrelation of the perturbation is
+\begin{equation}
+\rho_X(s)=\frac{\kappa\,e^{-\lambda_V s}-\lambda_V\,e^{-\kappa s}}{\kappa-\lambda_V},\qquad s\ge 0 .
+\end{equation}
+Because its derivative vanishes at $s=0$, the paths of the perturbation are smooth, in contrast to the rough paths of an Ornstein--Uhlenbeck (OU) process driven by white noise, and for $\kappa\gg\lambda_V$ the correlation decays on the time scale $1/\lambda_V$ after an initial smoothing period of approximately $1/\kappa$. The two stochastic components therefore have distinct temporal signatures, since the diffusion term injects independent innovations whose effect is filtered by the drift, whereas $X$ generates correlated deviations of the level that last for several hours.
+
+A slowly varying random forcing could alternatively be added to the drift, $\mathrm{d}w=[\dots+U]\,\mathrm{d}t$ with an OU process $U$; in that formulation, however, the deviation of the power is an integral of $U$ that is continuously counteracted by the autonomous term, so that its magnitude results from a balance between forcing and relaxation and is not controlled by any single parameter. Adding the perturbation to the level separates the two roles, because the drift then describes how the power state evolves while the perturbation describes how far and for how long the realized power can deviate from it, with interpretable parameters for duration, smoothing and amplitude. Both formulations are compared in Section~\ref{sec:exp}.
+
+The two stochastic components are identified from different parts of the training signal, which prevents either of them from absorbing the variability that the other is intended to represent. The one-step transition likelihood used in the first training stage depends only on 15-min increments, which are dominated by the diffusion term, and does not involve $X$, whereas the parameters of the perturbation are learned only in the second stage from scoring rules evaluated on complete trajectories, which are sensitive to dependence over several hours and to the dispersion of daily means.
+
+\subsection{Training and inference}
+The model is trained in two stages, the first of which fits a Gaussian approximation of the observed 15-min transitions, without the level perturbation, to initialize the weather encoder and the local dynamics. The second stage trains all components on simulated 24-h trajectories by minimizing the fair ensemble continuous ranked probability score (CRPS) at quarter-hourly and hourly resolution together with an energy score \cite{ferro2014fair,gneiting2008assessing}; gradients are propagated through the simulation into all parameters, including those of the CAR(2) perturbation.
+
+For observed normalized powers $u_k$ and $u_{k+1}$ separated by 15~min, the Euler approximation of \eqref{eq:w} over $\Delta=0.25$~h yields a Gaussian transition with mean $u_k+\mu_k\Delta$ and variance $\sigma_k^2\Delta$, where $\mu_k$ and $\sigma_k=b\sqrt{u_k(1-u_k)+\delta}$ denote the drift and the diffusion evaluated at the observed state. The first-stage loss is the average negative log-likelihood
+\begin{equation}
+\mathcal{L}_{1}=\frac{1}{K}\sum_{k}\Big[\tfrac12\log\big(\sigma_k^2\Delta\big)+\frac{(u_{k+1}-u_k-\mu_k\Delta)^2}{2\sigma_k^2\Delta}\Big],
+\end{equation}
+which is a likelihood formulation of the conditional-moment estimation used for Langevin power curves \cite{anahua2008markovian} and serves as an approximation for initialization rather than as the exact likelihood of the complete SDE.
+
+For an ensemble $\{\mathbf{u}^{(m)}\}_{m=1}^{M}$ and an observation $\mathbf{y}$, the fair CRPS at time $k$, which is an unbiased estimator of the CRPS of the underlying distribution \cite{ferro2014fair}, is
+\begin{equation}
+\mathrm{CRPS}_k=\frac1M\sum_{m}\big|u^{(m)}_k-y_k\big|-\frac{\sum_{m\neq m'}\big|u^{(m)}_k-u^{(m')}_k\big|}{2M(M-1)},
+\end{equation}
+and the fair energy score is
+\begin{equation}
+\mathrm{ES}=\frac1M\sum_{m}\big\|\mathbf{u}^{(m)}-\mathbf{y}\big\|-\frac{\sum_{m\neq m'}\big\|\mathbf{u}^{(m)}-\mathbf{u}^{(m')}\big\|}{2M(M-1)}
+\end{equation}
+\cite{gneiting2008assessing}. The second-stage loss is $\mathcal{L}_2=\overline{\mathrm{CRPS}}_{15\,\mathrm{min}}+\overline{\mathrm{CRPS}}_{\mathrm{hourly}}+\mathrm{ES}/\sqrt{K}$, in which the hourly CRPS is computed on hourly means of the trajectories. All three terms are proper scoring rules, with the CRPS terms constraining the marginal distributions at two resolutions and the energy score constraining the joint distribution of the trajectory, and Algorithm~\ref{alg:train} summarizes the procedure.
+
+\begin{algorithm}[!t]
+\caption{Training of the power-space neural SDE}
+\label{alg:train}
+\begin{algorithmic}[1]
+\Require training samples $(\mathbf{p},\mathbf{x},f,\mathbf{y})$; held-out weeks $\mathcal{V}$
+\State \textbf{Stage 1:} initialize encoders, $F$, $a$, $b$
+\Repeat
+  \State encode $H(t)$, $c$; evaluate $\mu_k,\sigma_k$ at observed $u_k$
+  \State update parameters by $\nabla\mathcal{L}_1$
+\Until{validation likelihood on $\mathcal{V}$ stops improving}
+\State \textbf{Stage 2:} initialize $\lambda_V,\kappa,\gamma_V$
+\Repeat
+  \State simulate $M$ trajectories of \eqref{eq:w}--\eqref{eq:u} from $w(0)=u_0$
+  \State update all parameters by $\nabla\mathcal{L}_2$ (reparameterized noise)
+\Until{validation CRPS on $\mathcal{V}$ stops improving}
+\State \Return parameters with the best validation score
+\end{algorithmic}
+\end{algorithm}
+
+The SDE is integrated by a projected Euler--Maruyama scheme with a step of 5~min, in which the internal power state is clipped after each step and the output after the addition of the perturbation; this numerical treatment of the boundaries differs from an SDE that preserves the bounds analytically. Early stopping relies on held-out weeks of the training period, and no post-hoc inflation of the ensemble spread or recalibration is applied.
+
+Trajectories can be evaluated at arbitrary times because the SDE is integrated on a time grid that contains every query time, with substeps of at most 5~min between consecutive grid points. The weather path $H(t)$ and its derivative are available at any time, either in closed form or by integration of \eqref{eq:rode}, and the level perturbation is integrated on the same grid, so that query sets of other resolutions, such as hourly values, 5-min values or irregular times required by a market process, are handled by the same trained model once the query times are placed on the integration grid. All results reported in this paper refer to the quarter-hourly query times.
+
+Table~\ref{tab:hyper} lists the main implementation settings, which were fixed before the evaluation period was examined. The weather encoder is a bidirectional LSTM with 32 hidden units per direction followed by small multilayer perceptrons, the history encoder is an LSTM with 32 hidden units applied to the preceding 96 quarter-hours, and the drift and diffusion networks are multilayer perceptrons with two hidden layers of 64 units and GELU activations. The complete model contains approximately $1.3\times10^5$ parameters, which is comparable to the probabilistic baselines that share its encoders, so that differences between these models cannot be attributed to model size. Training a model for one group of farms requires a few hours on a single GPU, whereas generating an ensemble requires only the forward simulation of the SDE and is inexpensive in comparison.
+
+\begin{table}[!t]
+\centering
+\caption{Main implementation settings.}
+\label{tab:hyper}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ll}
+\toprule
+Setting & Value\\
+\midrule
+Weather encoder & BiLSTM 32/dir.; MLP 64; dropout 0.1\\
+History encoder & LSTM, 32 units, past 96 steps\\
+Drift / diffusion nets & MLP, 2 hidden layers of 64, GELU\\
+Integration & Euler--Maruyama, 5-min step, clipping\\
+Boundary constant $\delta$ & 0.01\\
+Stage 1 & $\le$15 epochs, batch 512, Adam\\
+Stage 2 & $\le$8 epochs, batch 128, $M=4$ members, Adam\\
+Learning rates & enc.\ $10^{-3}$/$3{\times}10^{-4}$; heads $3{\times}10^{-3}$/$10^{-3}$\\
+Samples per epoch & 40\,000; gradient clipping at 1.0\\
+Early stopping & patience 3, held-out-week CRPS\\
+Perturbation initialization & $1/\lambda_V=6$~h, $1/\kappa=1$~h\\
+Ensemble size & 50 (development), 200 (evaluation)\\
+Parameters & $\approx1.3\times10^5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================================
+
+\section{Experiments}\label{sec:exp}
+
+\begin{table*}[!t]
+\centering
+\caption{Evaluation on the 2024 odd months, averaged over the 55 evaluated wind farms (seeds 0--4). All scores refer to the final predictive ensembles: MAE uses the ensemble median and RMSE the ensemble mean. ``+ copula'' denotes a deterministic backbone with a fitted residual Gaussian-copula model. Lower is better; bold identifies the best value in each column. ACE averages absolute coverage errors at 10 nominal levels. The last column gives the number of farms on which the proposed model attains a lower CRPS than the respective comparator.}
+\label{tab:main}
+\begin{tabular}{lcccccc}
+\toprule
+Model & CRPS & MAE & RMSE & IS$_{80}$ & ACE & Farms improved\\
+\midrule
+\textbf{Ours (power-space neural SDE)} & \textbf{0.0591} & \textbf{0.0830} & \textbf{0.1210} & \textbf{0.378} & \textbf{0.023} & --\\
+Gaussian + copula & 0.0600 & 0.0840 & 0.1218 & 0.388 & 0.030 & 43/55\\
+QR + copula & 0.0607 & 0.0844 & 0.1221 & 0.397 & 0.029 & 50/55\\
+WODE + copula & 0.0624 & 0.0879 & 0.1243 & 0.399 & 0.039 & 55/55\\
+Deterministic CDE + copula & 0.0625 & 0.0858 & 0.1228 & 0.414 & 0.065 & 54/55\\
+GRU (15 min) + copula & 0.0627 & 0.0862 & 0.1231 & 0.414 & 0.068 & 54/55\\
+GRU (hourly) + copula & 0.0632 & 0.0868 & 0.1241 & 0.418 & 0.067 & 54/55\\
+Transformer + copula & 0.0623 & 0.0854 & 0.1224 & 0.414 & 0.066 & 53/55\\
+TCN + copula & 0.0625 & 0.0861 & 0.1223 & 0.413 & 0.060 & 54/55\\
+TiDE + copula & 0.0634 & 0.0872 & 0.1245 & -- & -- & 55/55\\
+TFT + copula & 0.0638 & 0.0874 & 0.1251 & -- & -- & 55/55\\
+N-BEATSx + copula & 0.0653 & 0.0898 & 0.1276 & -- & -- & 55/55\\
+TimeXer + copula & 0.0850 & 0.1174 & 0.1665 & -- & -- & 55/55\\
+DLinear + copula & 0.0730 & 0.1024 & 0.1419 & -- & -- & 55/55\\
+Residual diffusion & 0.0661 & 0.0876 & 0.1242 & 0.474 & 0.099 & 55/55\\
+DeepAR & 0.0767 & 0.1033 & 0.1448 & 0.534 & 0.099 & 55/55\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_baselines.pdf}
+\caption{CRPS of each baseline relative to the proposed model on the evaluation period, averaged over all 55 farms (positive values indicate that the proposed model is better). Bars: mean over seeds 0--4 and the second seed set (seeds 0--4 only for the 15-min and hourly GRU, TiDE, TFT, N-BEATSx, TimeXer, DLinear and DeepAR); whiskers: 95\% bootstrap intervals over seeds and farms; dots: individual seeds. For deterministic backbones, ``+ noise'' denotes the residual Gaussian-copula construction. Bars beyond 15\% are truncated and labeled.}
+\label{fig:baselines}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_seeds.pdf}
+\caption{CRPS of every training seed (seeds 0--4 and the second seed set) on the evaluation period, averaged over all 55 farms; horizontal lines indicate means, and the proposed model is shown in blue.}
+\label{fig:seeds}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_coverage.pdf}
+\caption{Coverage error (empirical minus nominal coverage, in percentage points) of central prediction intervals on the evaluation period, averaged over all 55 farms (seeds 0--4).}
+\label{fig:coverage}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_leadtime.pdf}
+\caption{CRPS as a function of lead time, in hourly groups of quarter-hourly targets, on the evaluation period, averaged over all 55 farms (seeds 0--4). The forecast is issued at 23:00 Beijing time, and the target window extends from 23:15 to 23:00 of the following day.}
+\label{fig:lead}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_examples.pdf}
+\caption{Ensemble forecasts for one wind farm (seed 0) on two days selected by rule, namely the days of median and of 90th-percentile daily CRPS of the proposed model. Shaded areas: central 50/80/90\% intervals; solid lines: ensemble median; dashed lines: observed power.}
+\label{fig:examples}
+\end{figure*}
+
+\subsection{Data and protocol}
+The experiments use two groups of wind farms whose climates differ markedly, one located inland in north-eastern China and the other on the south-eastern coast, where the wind is influenced by sea breezes and typhoons. In the first group, 53 farms are used for training and a fixed subset of 18 farms for evaluation, while in the second group all 37 farms are used for both purposes, so that 55 farms are evaluated in total. The forecasting task is the single-farm task formulated in Section~III: forecasts are produced and evaluated for each farm individually at the 96 quarter-hourly query times of each day, which corresponds to the resolution of the measured power. For estimation, a single model is trained jointly on all farms of a group, with a one-hot encoding of the farm as identifier, so that farms with short records benefit from the data of the others; all reported scores are averages of the single-farm scores over the 55 evaluated farms. Table~\ref{tab:data} summarizes the data.
+
+\begin{table}[!t]
+\centering
+\caption{Data and protocol.}
+\label{tab:data}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+& Group 1 (inland) & Group 2 (coastal)\\
+\midrule
+Farms (training / evaluation) & 53 / 18 & 37 / 37\\
+Power resolution & 15 min & 15 min\\
+Training period & 2022--2023 & Aug.~2022--2023\\
+Development period & 2024, even months & 2024, even months\\
+Evaluation period & 2024, odd months & 2024, odd months\\
+Weather input & \multicolumn{2}{l}{Pangu-Weather, hourly, $0.25^\circ$, bilinear}\\
+Issue time / horizon & \multicolumn{2}{l}{23:00 Beijing time / next 24 h (96 steps)}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The training period covers 2022--2023, with the coastal group starting in August 2022, and held-out weeks within this period are used for early stopping and for fitting the residual models of the baselines. The even months of 2024 serve as the development period, on which all modeling decisions were taken, and the odd months as the evaluation period for the selected configuration; the first and last day of each month are excluded to separate adjacent periods. Because these interleaved months belong to a single year, the evaluation does not constitute a prospective cross-year validation, and since earlier experiments of the project also used data from 2024, the year is not described as entirely unseen.
+
+The weather features comprise Pangu-Weather variables together with a hub-height wind speed proxy and its power-curve value, both fitted on training-period ERA5 data and measured power, and at inference these proxies depend only on forecasts and not on future ERA5 data. Retrospective quality masks remove windows with missing data, suspected outages or curtailment, or frozen power values in either the history or the target, and the corresponding operational flags rely on ERA5-assisted diagnostics. The reported scores therefore describe a cleaned population of samples rather than all operating conditions, and this selection is distinct from the information available to the forecasting model.
+
+The main table reports seeds 0--4, while a second set of five seeds and a further set of ten seeds are available for selected comparisons, with the number of seeds stated alongside each result. Ensembles contain 50 members on the development period and 200 members on the evaluation period, and within each comparison all models use the same sample masks and ensemble size.
+
+\subsection{Baselines}
+All baselines receive the same observed inputs, and the deterministic CDE, the GRUs and the general forecasting backbones are trained with the mean squared error to produce a single power trajectory. Probabilistic forecasts are obtained from these models by adding residual trajectories drawn from a fitted error model, consisting of per-farm and per-lead Gaussian means and smoothed standard deviations coupled across forecast times by a Gaussian copula and estimated on held-out training weeks; the designation ``+ copula'' thus refers to a complete probabilistic forecaster composed of a point forecaster and its fitted error distribution. The control models include a CDE with the same drift structure as the proposed model and GRUs initialized from the observed power.
+
+The probabilistic baselines further comprise heteroscedastic Gaussian and non-crossing quantile output layers combined with copulas, the weather-driven neural ODE model WODE \cite{wode} combined with a Gaussian residual model binned by power level, a conditional residual diffusion model and an autoregressive model of the DeepAR type. Because the Gaussian and quantile baselines share the weather and history encoders of the SDE, they allow alternative probability models to be compared under a common representation, and the generative baselines are implemented specifically for this experiment.
+
+\subsection{Evaluation metrics}
+All metrics in the main table are computed from the final predictive ensembles, and marginal performance is assessed by the fair ensemble CRPS, the mean absolute error (MAE) of the ensemble median, the root mean squared error (RMSE) of the ensemble mean, central interval scores and coverage \cite{gneiting2007strictly,ferro2014fair}. For the deterministic backbones, MAE and RMSE are likewise computed from the residual-augmented ensembles rather than from the original point trajectories. Performance at the trajectory level is assessed by the energy score (ES), the variogram score (VS, $p=0.5$) and the CRPS of the 24-h mean power \cite{gneiting2008assessing,scheuerer2015variogram}, the latter being proportional to the energy delivered over the fixed window, and the average absolute coverage error (ACE) summarizes ten nominal interval widths from 10\% to 95\%.
+
+Scores are averaged over farms and seeds, and relative differences are reported as $\Delta=100(S_{\mathrm{comparison}}/S_{\mathrm{ours}}-1)$, so that positive values indicate a larger error of the comparator. Pooled 95\% bootstrap intervals resample both seeds and farms and therefore capture these two sources of variation conditional on the observed evaluation dates, but not uncertainty over arbitrary future years. Results pooled across the development and evaluation periods are labeled accordingly and serve as descriptive analyses of the model components rather than as confirmation on the evaluation period alone.
+
+\subsection{Main results}
+Table~\ref{tab:main} reports the evaluation on the odd months of 2024, averaged over the 55 farms and over seeds 0--4, and shows that the proposed model attains the best value of every score among all listed models. Its CRPS is 1.6\% lower than that of the Gaussian-copula model, the strongest competitor, 2.7\% lower than that of the quantile-copula model and 5.2--9.5\% lower than those of the deep deterministic forecasters equipped with residual error models, while the reductions relative to WODE, the residual diffusion model and the DeepAR-type model amount to 5.4\%, 10.6\% and 23.0\%. The ensemble median is also the most accurate point forecast, with a mean absolute error 1.2\% below that of the strongest competitor and 2.8--7.5\% below those of the deterministic backbones, and the improvement in RMSE ranges from 0.6\% to 5.2\%. Because forecasts are evaluated farm by farm, the last column of the table indicates how consistently these improvements hold: the CRPS of the proposed model is lower than that of the strongest competitor on 43 of the 55 farms and lower than that of every other comparator on at least 50 farms.
+
+Since the Gaussian-copula model is the closest competitor, its comparison with the proposed model was repeated with 20 training seeds, which yields a CRPS difference of 0.71\% $[0.02,1.36]\%$ on the evaluation period and 2.02\% $[1.52,2.53]\%$ on the development period in favor of the proposed model. Figs.~\ref{fig:baselines} and \ref{fig:seeds} display the comparisons available for the first two seed sets, including the result of every individual seed.
+
+\subsection{Calibration}
+Table~\ref{tab:cover} and Fig.~\ref{fig:coverage} assess the calibration of central prediction intervals, for which the proposed model attains an ACE of 0.023, compared with 0.029--0.039 for the probabilistic baselines and 0.060--0.068 for the deterministic backbones with residual error models. The ensembles of the deterministic backbones over-cover central intervals and under-cover wide intervals, as illustrated by the Transformer ensemble, which covers approximately 60\% of the observations at the nominal level of 50\%, while the residual diffusion model under-covers across the entire range. The coverage of the proposed model deviates from the nominal level by at most 2.3 percentage points, with a slight under-coverage at the highest levels.
+
+\subsection{Skill as a function of lead time}
+Fig.~\ref{fig:lead} shows how the CRPS varies with lead time and reveals that, relative to the probabilistic copula baselines, the advantage of the proposed model is concentrated in the first 3~h of the horizon. Over this interval, the CRPS of the Gaussian-copula model is higher by 15.0\% and that of the quantile-copula model by 22.2\%, whereas from the third hour onwards the three models differ by less than 1\%. This pattern is consistent with the proposed model propagating the observed initial state through its dynamics, although the analysis does not isolate the initialization as its cause; relative to the deterministic-backbone ensembles and the residual diffusion model, the advantage persists throughout the horizon, amounting to 4.8--9.9\% after the twelfth hour.
+
+Fig.~\ref{fig:examples} presents two days selected by rule for one farm and seed 0, namely the days with the median and the 90th-percentile daily CRPS of the proposed model, and the two cases lead to contrasting outcomes. The Transformer ensemble performs better on the typical day (0.048 versus 0.054), whereas the proposed model performs better on the difficult day (0.107 versus 0.136), so that the examples illustrate the range of outcomes rather than a uniform advantage.
+
+\begin{table}[!t]
+\centering
+\caption{Coverage of central prediction intervals on the evaluation period, averaged over the 55 farms (seeds 0--4).}
+\label{tab:cover}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+Model & 10\% & 30\% & 50\% & 70\% & 80\% & 90\% & 95\%\\
+\midrule
+Ours & .109 & .316 & .516 & .703 & .793 & .881 & .927\\
+Gaussian + copula & .095 & .280 & .476 & .677 & .772 & .861 & .903\\
+Transformer + copula & .152 & .407 & .599 & .749 & .816 & .883 & .920\\
+Residual diffusion & .085 & .250 & .411 & .564 & .644 & .736 & .797\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation study}
+Table~\ref{tab:abl} and Fig.~\ref{fig:ablation} examine the components of the complete model, averaged over the 55 farms, and show that the diffusion term and the state dependence of the drift have the clearest effects. Removing the diffusion term increases the CRPS by 2.07\% $[1.49,2.60]\%$ on the evaluation period and by 2.30\% on the development period over 15 seeds, and replacing the drift by a state-independent drift with a single diffusion increases it by 3.70\% and 2.33\%, respectively, although the latter control also alters the stochastic structure and therefore does not isolate the effect of state dependence. Removing the autonomous term or the weather forcing term, merging the drift networks or replacing the learnable weather path by a plain spline changes the CRPS by less than 1\%, with confidence intervals that include or nearly include zero, so that these components are not shown to provide robust independent improvements; their role is to organize the model rather than to improve accuracy individually.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_ablation.pdf}
+\caption{Change of CRPS when a component is removed, averaged over the 55 farms, on the evaluation and development periods, with 95\% bootstrap intervals over seeds and farms; the number of seeds is given in parentheses.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Ablation study: change of CRPS (\%) when a component is removed, averaged over the 55 farms (positive values indicate that the complete model is better). Evaluation period; development period in parentheses.}
+\label{tab:abl}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Ablation & Seeds & $\Delta$CRPS\\
+\midrule
+\shortstack[l]{State-independent drift,\\single diffusion} & 5 & $+3.70$ ($+2.33$)\\
+Without diffusion term & 15 & $+2.07$ ($+2.30$)\\
+Without autonomous term & 5 & $+0.54$ ($+0.95$)\\
+Without weather forcing term & 5 & $+0.36$ ($+0.71$)\\
+Single drift network & 5 & $+0.28$ ($+0.22$)\\
+Spline weather path & 5 & $+0.31$ ($+0.31$)\\
+Constant diffusion shape & 10 & $-0.12$ ($+0.26$)\\
+Without CAR(2) perturbation & 20 & $+0.14$ ($+0.14$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions across temporal scales}
+Table~\ref{tab:scale} separates the roles of the two stochastic components, using all available seeds and both the development and evaluation periods, and shows that the diffusion term affects every temporal scale, since its removal increases the 15-min CRPS by 1.96\% and the CRPS of the daily mean by 1.62\%. Independent innovations accumulate into uncertainty about the production of an entire day, so that this component cannot be regarded as merely intra-hour noise.
+
+The effect of the CAR(2) perturbation is smaller and more selective, as its removal increases the VS by 0.41\% $[0.09,0.75]$ and the CRPS of the daily mean by 0.68\% $[0.07,1.36]$, whereas the 15-min CRPS changes by only 0.17\% $[-0.10,0.45]$, so that an improvement of the marginal scores is not resolved. On the evaluation period alone, the average difference for the daily mean is 0.47\% $[-0.32,1.35]$, and the stronger pooled evidence therefore concerns the combined periods rather than the evaluation period by itself.
+
+Replacing the CAR(2) perturbation by a slowly varying OU forcing of the drift yields comparable CRPS, and the level formulation is therefore motivated by its direct parameterization of persistent deviations rather than by a resolved advantage in accuracy over the OU formulation. Fig.~\ref{fig:components} presents the comparison of the two components across scores.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_components.pdf}
+\caption{Degradation of each score when the diffusion term or the CAR(2) perturbation is removed, averaged over farms and over the development and evaluation periods, with 95\% bootstrap intervals over seeds and farms.}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Degradation (\%) when a stochastic component is removed, averaged over farms and over the development and evaluation periods, seeds pooled (diffusion term: 15 seeds; CAR(2) perturbation: 20 seeds). Bold: 95\% interval excludes zero.}
+\label{tab:scale}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+Removed & CRPS & MAE & ES & VS & IS$_{80}$ & IS$_{90}$ & Daily CRPS\\
+\midrule
+Diffusion term & \textbf{1.96} & \textbf{0.74} & \textbf{1.65} & \textbf{3.34} & \textbf{4.17} & \textbf{8.12} & \textbf{1.62}\\
+CAR(2) pert. & 0.17 & 0.14 & 0.20 & \textbf{0.41} & 0.27 & 0.35 & \textbf{0.68}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Learned stochastic structure}
+The fitted parameters of the CAR(2) perturbation are stable across training seeds, with a persistence time $1/\lambda_V$ between 5.3 and 7.7~h and a smoothing time $1/\kappa$ between 1.0 and 1.3~h for the farms considered. The perturbation therefore represents a smooth deviation that develops within about one hour of issue time and persists for a large part of the day, in agreement with the role assigned to it in Section~\ref{sec:intro_design}.
+
+Table~\ref{tab:struct} compares the temporal structure of the ensemble with that of the observed errors on the development period, using for each forecast the deviation of every member from the ensemble mean and summarizing its 6-h and 12-h autocorrelation together with the share of its variance explained by the daily mean; for the observations, the deviation of the observed power from the ensemble mean is used. A well-specified ensemble should reproduce the observed statistics, and for all three statistics the members of the model with the level perturbation are closer to the observed structure than those of the variant with a slow forcing of the rate, although the 12-h autocorrelation remains below its observed value.
+
+\begin{table}[!t]
+\centering
+\caption{Temporal structure of the deviations of ensemble members from the ensemble mean and of the observed errors, averaged over the evaluated farms (development period, seeds 0--4). ACF: autocorrelation; daily share: fraction of variance explained by the daily mean.}
+\label{tab:struct}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccc}
+\toprule
+& 6-h ACF & 12-h ACF & Daily share\\
+\midrule
+Observed errors & 0.231 & 0.111 & 0.303\\
+OU forcing of the rate & 0.175 & 0.035 & 0.247\\
+CAR(2) level perturbation (ours) & 0.211 & 0.053 & 0.269\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shape of the diffusion near the bounds}
+The factor $\sqrt{w(1-w)+\delta}$ contracts the diffusion near zero and rated power, and replacing it by a constant changes the 15-min CRPS by less than the variation between seeds ($-0.12\%$ on the evaluation period and $+0.26\%$ on the development period, pooled over ten seeds), while the 90\% interval score deteriorates by 0.6--1.1\% on the development period. Grouping the forecasts by predicted power level explains this result: at low power (below 0.1 of capacity) the state-dependent shape yields better coverage of the 80\% interval (0.826--0.827 versus 0.796--0.816) and a lower CRPS, because the variability of the power is indeed small in this range. Near rated power (above 0.85, evaluated on the farms with a sufficient number of such samples) the state-dependent shape produces intervals that are too narrow (80\% coverage of 0.70 versus 0.74 with the constant shape), because errors caused by curtailment and outages do not decrease as the power approaches its upper bound. The two effects largely compensate each other in the average CRPS, and the state-dependent shape is retained for its boundedness and its behavior at low power, while the under-coverage near rated power is noted as a limitation for which an asymmetric shape learned from data constitutes a natural extension.
+
+\subsection{Variability across training seeds}
+Neural forecasting models trained with different random seeds produce noticeably different forecasts, and this variability becomes important whenever the effects of individual components are small. In the present experiments the standard deviation across seeds of a relative CRPS difference between two model variants is approximately 1\% (Fig.~\ref{fig:seeds}), so that with five seeds an individual comparison can change by more than 1\% when another set of seeds is used; for example, for one group of farms the effect of removing the diffusion term on the evaluation period amounts to $+0.17\%$ over seeds 0--4 but to $+1.57\%$ over ten further seeds. For this reason, component effects smaller than approximately 1.5\% are reported only with pooled seeds and with confidence intervals that resample seeds as well as farms, and differences whose intervals include zero are regarded as unresolved.
+
+\subsection{Discussion and limitations}
+The comparisons support the description of day-ahead uncertainty by stochastic evolution in power space, and the largest improvements are obtained over forecasters that add noise to a deterministic trajectory. The uncertainty of such forecasters is fixed in advance for each lead time and does not respond to the state of the farm, which results in intervals that are too wide in the center of the distribution and too narrow in the tails. The probabilistic models that share the encoders of the proposed model are closer in performance, and the analysis by lead time locates the difference: the proposed trajectories propagate the measured initial state through the dynamics and therefore achieve their largest advantage in the first hours of the horizon, whereas later in the day the forecasts are of similar quality, which suggests that a dynamical description is most beneficial when the current state of the farm still carries information about the future.
+
+The two stochastic components play different roles, since the diffusion term is necessary at all temporal scales whereas the CAR(2) perturbation makes a smaller and more targeted contribution. The innovations of the diffusion term are independent from step to step, but they are filtered by the drift and accumulate over the horizon, so that they also account for a large part of the dispersion of the daily mean. The CAR(2) perturbation improves the temporal dependence of the ensemble and the forecast of the daily mean and brings the slowly varying structure of the members closer to that of the observed errors, while affecting the 15-min marginal accuracy only slightly; the value of a persistent component can consequently not be judged from marginal scores alone, and multivariate scores and daily totals are required.
+
+The stochastic components describe statistical uncertainty and are not identified with particular physical sources such as weather errors or operating conditions, and a more flexible nonlinear model with a single diffusion could, in principle, also produce slowly decaying correlations. The CAR(2) perturbation is unconditional because, with the information available at issue time, the remaining errors on the daily scale were found to be essentially unpredictable, although better predictors of operating conditions might change this assessment.
+
+Several limitations remain, as the intervals of the daily mean are under-dispersed for all models including the proposed one, and the intervals near rated power are too narrow for farms that operate frequently near their rated output. The use of ERA5-initialized hindcasts and retrospective quality filtering limits the interpretation of the results as live operational performance, the one-hot farm encoding prevents direct application to farms not seen in training, and joint training does not provide a calibrated joint distribution across farms. Moreover, the development and evaluation periods are interleaved months of a single year, so that seasonal and inter-annual changes are not tested separately.
+
+These limitations suggest several directions for future work, including an asymmetric diffusion shape near rated power learned from data, a low-dimensional farm embedding that can be estimated for new farms from a short record, the conditioning of the level perturbation on information about operating conditions when such information becomes available, joint scenarios for several farms generated through correlated noise, and an evaluation with operational weather forecasts.
+
+% =====================================================================================================
+\FloatBarrier
+
+\section{Conclusion}
+This paper has presented a weather-driven neural SDE for day-ahead wind power trajectory forecasting, which is defined in continuous time so that the forecast can be evaluated at any time within the horizon and which has been assessed at the 15-min resolution of the measured power. The model evolves from the measured power and combines a state-dependent diffusion term with a smooth, mean-reverting CAR(2) perturbation of the power level. In an evaluation on 55 wind farms, each forecast and assessed individually, it reduces the CRPS by 1.6\% relative to the strongest competing probabilistic model and by 5.2--9.5\% relative to deep deterministic forecasters with residual error models, provides the most accurate median forecast and the best calibrated prediction intervals, and improves on the strongest competitor on 43 of the 55 farms. The diffusion term contributes at all temporal scales, whereas the CAR(2) perturbation mainly improves the temporal dependence structure and the forecast of the daily mean, which indicates that forecast evaluation should consider how uncertainty persists along the trajectory in addition to marginal accuracy.
+
+\section*{Acknowledgment}
+\todo{Funding and data acknowledgment.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

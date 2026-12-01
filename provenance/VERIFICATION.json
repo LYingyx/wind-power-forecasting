@@ -1,0 +1,46 @@
+{
+  "status": "pass",
+  "files": 109,
+  "bytes": 8699114,
+  "source_copies": 87,
+  "bundles": 4,
+  "original_sources_unchanged": true,
+  "checks": [
+    "source/copy hashes",
+    "complete bundle delimiters and contents",
+    "SDE publication allowlist",
+    "static Python parsing",
+    "JSON parsing",
+    "secret-pattern scan",
+    "documentation links",
+    "LaTeX figure/citation references",
+    "PDF signatures",
+    "ZIP CRC and copies"
+  ],
+  "legacy_nonstandard_json": [
+    {
+      "path": "evidence/sde/cs_check.json",
+      "constants": [
+        "NaN"
+      ]
+    },
+    {
+      "path": "evidence/sde/fig_data_pooled.json",
+      "constants": [
+        "NaN"
+      ]
+    },
+    {
+      "path": "evidence/sde/fig_data.json",
+      "constants": [
+        "NaN"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Static checks only; research scripts were not imported or executed.",
+    "Manuscript PDFs were copied from local compiled artifacts; no new compilation or online sync.",
+    "Bibliography key existence does not verify bibliographic metadata."
+  ]
+}

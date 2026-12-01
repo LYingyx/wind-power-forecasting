@@ -1,0 +1,2340 @@
+SDE ONLY — 2026-12-01. Read docs/00_GEMINI_START_HERE_CN.md. English first, then faithful Chinese translation.
+
+===== BEGIN FILE docs/02_MODEL_AND_CODE_MAP_CN.md =====
+SHA256: 649c364283f4b09d1c3d044840e5fee1a8de9ed2624342e67c94dfc94978b0da
+BYTES: 5548
+
+# 模型结构、输入输出与代码地图
+
+## 最终模型身份
+
+主模型 `J_SW_cdea_car`，常见结果名后缀 `_nt`。当前协议采用 `JNT=1`、`JESI=1`；`JNT` 将显式时效/钟点从天气路径中移走，`JESI` 使用训练年份留出周进行早停和基线残差拟合。它按省共享参数，无主表逐场微调。
+
+`J_SW_cdeaU` 是慢随机强迫加在漂移上的OU对照，`J_SW_cdeaU_car` 同时含U与CAR，是另一个变体；**最终模型没有U**。类名 WODE 和其返回的均值路径不等于最终模型“确定性预测 + 末端噪声”：`head_feats` 对最终模型将均值路径置零，只使用天气路径、天气变化率和历史上下文。
+
+## 模块接口
+
+| 模块 | 输入 | 输出 | 作用 |
+|---|---|---|---|
+| 天气编码 | 当时可用的25个逐小时预报节点（覆盖0–24h）、场站身份及季节条件 | 32维天气节点、天气摘要 | 双向LSTM + 映射；双向读取未来预报不等于读取未来观测 |
+| 连续天气表征 | 天气节点和摘要 | H(t)，实际计算路径为97个15min节点 | Hermite基线 + 节点间门控残差ODE，继承WODE；不是实测天气重建 |
+| 本站功率历史编码 | 前24h、96个15min功率值 | 32维c | LSTM，平均/末状态拼接投影 |
+| 实测初值通路 | 最新功率P(t0)/C | w(0)=P(t0)/(1.05C) | 所有成员同一起点 |
+| F网络 | w、规范化H、c | 32维天气响应向量 | 与天气变化率内积形成天气强迫 |
+| a网络 | w、H、c、lead/24、钟点sin/cos | 标量自主漂移 | 容许固定编码天气下的演化，不强制物理平衡或回复律 |
+| b网络 | w、H、c | 正标量扩散幅度 | 与边界形状相乘调节局部随机创新 |
+| CAR慢偏移 | 独立布朗噪声B、正参数lambda_V/gamma_V/kappa，零初值 | V(t)与平滑后的X(t) | V提供相关强迫，X提供持续功率水平偏移；不读取区域功率 |
+| 功率合成 | w、X | 有界功率过程u | 状态相关缩放 + clip；不是额外学习的解码器 |
+| 轨迹采样 | 模型参数、条件/初值、独立W/B噪声路径 | M×96条目组成的样本集合 | 5min投影Euler–Maruyama；评价M=200 |
+
+天气通道及代理特征的实际拼装见 `proto_data2.py`/`swode_joint.py`，不要套用旧缓存的“14通道、8个未来节点”。场站身份通过天气编码进入模型，不是区域邻站观测。
+
+## 方程与变量
+
+```text
+dw = [F(w,H,c) · Hdot + a(w,H,c,tau,hour)] dt
+     + b(w,H,c) sqrt(w(1-w)+delta) dW
+dV = -lambda_V V dt + gamma_V dB
+dX = kappa (V-X) dt
+u  = clip(w + 2 sqrt(w(1-w)+delta) X, 0, 1)
+w(0)=P(t0)/(1.05 C), V(0)=X(0)=0, delta=0.01
+reported power P/C = 1.05 u
+```
+
+W与B独立，gamma_V是参数名，**没有额外乘V**。X没有反馈到w。w本身已是随机状态，而非确定性中心曲线。慢过程零初值后逐渐建立方差；正参数有平稳极限，不意味着从t0就平稳。Var∞(X)=gamma_V² kappa/[2 lambda_V(lambda_V+kappa)]。sqrt项在边界不为零，投影/截断保证数值有界，不能仅凭sqrt项证明有界SDE。
+
+## 实现与概念的对应
+
+`swode2.py::WODE.forward` 返回 m[B,97] 与 H[B,97,32]，历史上下文存在 `_cy`。主模型不使用m预测功率；`swode_joint.py::head_feats` 拼接 `[H,dHt(H),c]`，送入 `CDEHead`。`dHt` 是15min节点的前向差分，末点复用末次差分，除以0.25h。`simulate` 在5min子步对这些特征线性插值，并非每子步重新求解析H导数。
+
+`CDEHead.F` 和a有两层64维隐藏层；b只有一层64维隐藏层。主状态经每个5min步clip到[0,1]。CAR子步先用旧V更新X，再更新V；输出端在15min时刻合成并clip，最后乘1.05。Python局部变量u承载论文w，不能只看变量名误判状态含义。
+
+目前接口固定输出96个15min点。连续时间数学形式可扩展到其他查询网格，但未实现/验证的任意查询接口与其他分辨率精度不能作为已完成实验。
+
+## 训练
+
+第一阶段以观测15min转移的高斯近似NLL初始化天气编码和局部动力学，慢偏移不进入此损失。第二阶段模拟完整轨迹，优化15min fair CRPS、小时平均fair CRPS与ES/sqrt(96)。第二阶段联合更新参数，因而两阶段设计**不保证**快慢成分统计可辨识或绝不互相补偿。
+
+fair CRPS使用M(M−1)分母；训练模拟M=4，早停评分使用另行配置的集合，评价主表M=200。这三个成员数不可混同。参数和早停细节以 `nll_phase`、`crps_phase` 及实际主模型分支为准，不执行脚本来阅读。
+
+## 关键源文件
+
+| 目标 | 仓库路径与定位 |
+|---|---|
+| 最终变体、协议开关、共享训练 | `code/sde/swode_joint.py`：ABL、make_abl_head、head_feats、nll_phase、crps_phase及文件末尾主训练分支 |
+| 天气/历史编码、漂移/扩散、采样、损失 | `code/sde/swode2.py`：Herm、WODE、CDEHead、simulate、onestep_nll、ens_loss |
+| UTC/BJT、数据、QC | `code/sde/proto_data2.py`、`roll_data.py`、`data_quality2.py`及其依赖 |
+| 概率/确定性基线 | `code/sde/baselines_joint.py`、`det_joint.py`、`ts_baselines.py` |
+| 冻结模型评价 | `code/sde/odd_eval.py` |
+| 55场汇总与bootstrap | `code/sde/fig_data_pooled.py`、`pool20.py`、`pool20c.py`、`pool20nb.py` |
+| 成员数与dropout检查 | `code/probability_audit/` |
+
+代码是完整原文件，包括对照分支和共享依赖，没有为了讲故事重写。运行需要私有数据、权重和服务器路径；这是证据阅读包，不是下载即可训练的独立软件包。
+
+===== END FILE docs/02_MODEL_AND_CODE_MAP_CN.md =====
+
+===== BEGIN FILE code/sde/swode_joint.py =====
+SHA256: 0c65a0e04a0b64fe4dce29feb6480dc66ff41f9555aeb521abbc9b887e463d38
+BYTES: 39096
+
+"""Joint (cluster) training of the promising S-WODE structures on 53 farms, evaluated per farm on the single-farm protocol.
+
+Farms: all 56 stations except 40, 47, 51 (capacity level shift in 2024). Training samples: rolling origins (rolldata_J53.npz,
+same construction as the single-farm rolling data); validation / test: the daily 23:00 BJT protocol of dataset2 with exactly
+the single-farm sample masks, so per-farm test sets are identical to the single-farm experiments.
+Farm identity: per-farm standardisation of the Pangu features + a one-hot farm code appended to every hourly knot (enters the
+BiLSTM weather encoder, hence the latent weather path H and every head that reads H). Model classes are those of swode2.py.
+
+variants (argv[1], comma separated; env SEED):
+  J_WODE_cop  joint stage-1 WODE (MSE) + per-farm level-binned Gaussian + validation PIT copula
+  J_SW        joint stage-1 WODE + joint SW head (one-step NLL, then multi-step CRPS/ES)
+  J_SW_e2e    J_SW fine-tuned end to end (WODE + head) with the multi-step CRPS/ES loss
+  J_SW_free   FreeHead + WODE encoder from scratch (NLL, then CRPS/ES)
+  J_SW_cdea   direct power-space CDE-SDE with autonomous term (CDEHead(auto)), from scratch
+  J_U_scr_ancd unified latent SDE (usde U_scr_ancd: from scratch, decaying anchor), joint
+  J_SW_ft     J_SW_e2e fine-tuned separately on each farm (per-farm transfer), the 18 evaluation farms only
+outputs per farm f: ens_f{f}_{V}_roll[_infl]_s{SEED}.npy, result_f{f}_s{SEED}_roll_{V}.json (V = variant name)
+env: JSMOKE=1 (3 farms, tiny epochs, code test only), EPN (training samples per epoch, default 40000)"""
+import os, sys, json, time, math, copy
+from pathlib import Path
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+_argv = sys.argv; sys.argv = [_argv[0], '0', 'none']
+import swode2 as S          # loads farm 0 only to provide the model classes and helpers
+sys.argv = _argv
+if os.environ.get('REQUIRE_GPU') == '1' and not torch.cuda.is_available(): sys.exit('REQUIRE_GPU=1 but no CUDA device')
+from swode2 import DEV, K, NK, simulate, onestep_nll, ens_loss, evaluate, fair_crps_np, pit_corr, seed_all, save_json
+import usde as U
+import baselines_joint as B
+
+VARIANTS = [a for a in sys.argv[1:] if a != 'J53'][0].split(',');   # argv may carry a 'J53' placeholder (queue format: script farm variants)
+VARIANTS = VARIANTS; SEED = int(os.environ.get('SEED', '0')); SMOKE = os.environ.get('JSMOKE') == '1'
+P, R = S.P, S.R
+FARMS = [s for s in range(56) if s not in (40, 47, 51)]
+EVAL18 = [0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 15, 17, 19, 22, 26, 27, 37, 46]
+if os.environ.get('REGION') == 'FJ':   # Fujian: all 37 selected farms are trained jointly and all are evaluated
+    FARMS = list(range(37)); EVAL18 = list(FARMS)
+    FJDROP = [int(x) for x in os.environ.get('FJDROP', '').split(',') if x]   # farms removed from training AND evaluation (e.g. 6,32,35,36)
+    if FJDROP:   # a separate output tree is required so the 37-farm results are never overwritten
+        assert 'drop' in os.environ.get('PROTO_OUT', ''), 'FJDROP needs its own PROTO_OUT (name containing "drop")'
+        FARMS = [f for f in FARMS if f not in FJDROP]; EVAL18 = list(FARMS)
+if os.environ.get('REGION') == 'JLHO':   # 15 Jilin held-out farms (transfer targets; never trained on)
+    FARMS = list(range(15)); EVAL18 = list(FARMS)
+if os.environ.get('REGION') in ('JX', 'JXREF'):   # Jiangxi cold-start targets (29) / regional reference farms (8); inference only
+    FARMS = list(range(29 if os.environ['REGION'] == 'JX' else 8)); EVAL18 = list(FARMS)
+if SMOKE: FARMS, EVAL18 = [0, 2, 3], [0, 2]
+# farm identity for the transfer experiment (defaults = original model):
+#   FCODE=oh one-hot (original) | cf low-dim learned farm vector c_f = onehot @ C, C [NF, CF_DIM], Gaussian prior LAMC*||c_f||^2
+#   | none no farm code;  META=1 appends 8 power-free farm statistics of the NWP input (training-period mean / std of spd925, spd10,
+#   u100_dec, gpow_dec), standardised over the source farms (META_NORM json: written by the training run, read by target runs)
+FCODE = os.environ.get('FCODE', 'oh'); CF_DIM = int(os.environ.get('CF_DIM', '4')); META = os.environ.get('META') == '1'
+LAMC = float(os.environ.get('LAMC', '0.01')); META_NORM = os.environ.get('META_NORM')
+NB = 17; MIDX = [2, 0, 10, 11]; NM = 2 * len(MIDX) if META else 0
+JNT = os.environ.get('JNT') == '1'     # clean drift split: no lead / hour channels in the weather path (dH = 0 when the weather does
+                                       # not change); time enters only the autonomous term a(u, H, c_y, tau, hour)
+RSEED = os.environ.get('RSEED') == '1'   # seed-dependent evaluation noise, validation subset and held-out week phase (HOLDOFF)
+HOLDOFF = int(os.environ.get('HOLDOFF', '3'))
+JESI = os.environ.get('JESI') == '1'   # training-only protocol: every 6th week of the rolling training samples held out
+ALLDAYS = os.environ.get('ALLDAYS') == '1'   # inference only: DATA[9] = every 2024 daily 23:00 origin with complete input (no cleaning; y may be NaN)
+ODDTEST = os.environ.get('ODDTEST') == '1'   # independent final test: also build the 2024 odd months (dataset2 split 1) as DATA[3]
+if ODDTEST:   # split 1 is not used at all under JESI (early stopping / copulas use held-out weeks of the training period)
+    assert JESI and 'odd' in os.environ.get('PROTO_OUT', ''), 'ODDTEST needs JESI=1 and its own PROTO_OUT (name containing "odd")'
+TARGETS = None   # ODDTEST: list of (output dir, data split, ensemble members) every evaluation is written to (see odd_eval.py)
+NF = len(FARMS); EPN = int(os.environ.get('EPN', '3000' if SMOKE else '40000'))
+torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '4')))
+
+
+# ------------------------------------------------------------------ data (CPU tensors; batches are moved to the GPU)
+def farm_meta(Z):
+    """[NF, 8] raw power-free farm statistics of the hourly NWP knots over the training period (all days with finite NWP)"""
+    out = []
+    for f in FARMS:
+        W = Z['cond'][:, f, :, :12].astype(np.float64); KN = np.concatenate([((W[:, 0] - 0.25 * W[:, 3]) / 0.75)[:, None], W[:, 3::4]], 1)
+        x = KN[(Z['split'] == 0) & np.isfinite(KN).all((1, 2))][..., MIDX].reshape(-1, len(MIDX)); out.append(np.r_[x.mean(0), x.std(0)])
+    return np.array(out)
+
+
+def build():
+    Z = dict(np.load(P / 'dataset2.npz')); MK = dict(np.load(P / 'sample_masks2.npz')); RD = dict(np.load(P / 'rolldata_J53.npz'))   # each array read once
+    split, org = Z['split'], Z['origin_unix']; jj = np.arange(NK)
+    global META_RAW, META_Z
+    META_RAW = farm_meta(Z)
+    if META_NORM and Path(META_NORM).exists(): mn = json.loads(Path(META_NORM).read_text()); mmu, msd = np.array(mn['mu']), np.array(mn['sd'])
+    else:
+        mmu, msd = META_RAW.mean(0), META_RAW.std(0) + 1e-6
+        if META_NORM and not SMOKE: Path(META_NORM).write_text(json.dumps(dict(mu=mmu.tolist(), sd=msd.tolist(), raw=META_RAW.tolist())))
+    META_Z = (META_RAW - mmu) / msd
+    doy_all = ((org + 8 * 3600) % (365.25 * 86400)) / (365.25 * 86400)
+    SPL = ((0, 1, 2, 3) if ODDTEST else (0, 1, 2)) + ((9,) if ALLDAYS else ())
+    out = {s: {k: [] for k in ('kx', 'hist', 'y', 'doy', 'farm', 'day')} for s in SPL}
+    for fi, f in enumerate(FARMS):
+        cond = Z['cond'][:, f].astype(np.float64); yy = Z['y'][:, f]; hist = Z['hist'][:, f]
+        keep = MK['nan_free'][:, f] & (MK['opfrac'][:, f] == 0) & ~MK['ophist'][:, f]
+        W = cond[..., :12]; F23 = (W[:, 0] - 0.25 * W[:, 3]) / 0.75; KN = np.concatenate([F23[:, None], W[:, 3::4]], 1)
+        ok = keep & np.isfinite(KN).all((1, 2)) & np.isfinite(hist).all(1)
+        idx = {s: np.flatnonzero(ok & (split == s)) for s in (0, 1, 2)}
+        if ODDTEST: idx[3] = np.flatnonzero(ok & (split == 1))   # 2024 odd months, same 23:00 origins and masks as the test split
+        if ALLDAYS: idx[9] = np.flatnonzero(np.isfinite(KN).all((1, 2)) & np.isfinite(hist).all(1) & (org >= 1704034800))   # every 2024 origin (target day 2024-01-01 onward), no cleaning
+        mu = KN[idx[0]].reshape(-1, 12).mean(0); sd = KN[idx[0]].reshape(-1, 12).std(0) + 1e-6
+        oneh = np.zeros(NF, np.float32); oneh[fi] = 1
+
+        def kx_of(KNa, oh, dy):
+            hodk = (oh[:, None] + jj[None]) % 24; tmul = 0.0 if JNT else 1.0
+            base = np.concatenate([(KNa - mu) / sd, tmul * np.stack([np.broadcast_to(jj / 24, hodk.shape), np.sin(2 * np.pi * hodk / 24),
+                                                               np.cos(2 * np.pi * hodk / 24)], -1),
+                                   np.broadcast_to(np.stack([np.sin(2 * np.pi * dy), np.cos(2 * np.pi * dy)], -1)[:, None], (len(KNa), NK, 2))], -1)
+            parts_ = [base] + ([np.broadcast_to(META_Z[fi].astype(np.float32), (len(KNa), NK, NM))] if META else [])
+            if FCODE != 'none': parts_.append(np.broadcast_to(oneh, (len(KNa), NK, NF)))
+            return np.concatenate(parts_, -1).astype(np.float32)
+
+        sel = RD['farm'] == f
+        parts = {0: (RD['kn'][sel].astype(np.float64), RD['hist'][sel], RD['y'][sel], RD['oh'][sel].astype(float), RD['doy'][sel], np.arange(sel.sum()))}
+        if JESI:   # internal early-stopping / copula set: every 6th week (BJT); samples within 1 day of a held-out day dropped
+            dd = (RD['origin'][sel] + 8 * 3600) // 86400; held = (dd // 7) % 6 == HOLDOFF; hd = set(dd[held].tolist())
+            near = np.array([(d - 1 in hd) or (d + 1 in hd) for d in dd]); trn = ~held & ~near
+            parts[1] = tuple(x[held] for x in parts[0]); parts[0] = tuple(x[trn] for x in parts[0])
+        for s in ((2, 3) if ODDTEST else (2,) if JESI else (1, 2)) + ((9,) if ALLDAYS else ()):
+            parts[s] = (KN[idx[s]], np.nan_to_num(hist[idx[s]]), yy[idx[s]], np.full(len(idx[s]), 23.0), doy_all[idx[s]], idx[s])
+        for s, (kn, hi, y, oh, dy, day) in parts.items():
+            if SMOKE and s == 0: kn, hi, y, oh, dy, day = kn[:400], hi[:400], y[:400], oh[:400], dy[:400], day[:400]
+            out[s]['kx'].append(kx_of(kn, oh, dy)); out[s]['hist'].append(hi.astype(np.float32)); out[s]['y'].append(y.astype(np.float32))
+            out[s]['doy'].append(np.concatenate([np.stack([dy, oh], -1), S.hctx(hi)], -1).astype(np.float32))
+            out[s]['farm'].append(np.full(len(y), f)); out[s]['day'].append(day)
+    D = {}
+    for s in SPL:
+        D[s] = {k: (torch.from_numpy(np.concatenate(v)) if k in ('kx', 'hist', 'y', 'doy') else np.concatenate(v)) for k, v in out[s].items()}
+    return D
+
+
+DATA = build(); FIN = DATA[0]['kx'].shape[-1]; S.FIN = FIN      # WODE reads the module-level FIN at construction
+print('joint farms', NF, 'n train/val/test', [len(DATA[s]['farm']) for s in (0, 1, 2)], 'FIN', FIN, 'device', DEV, flush=True)
+g = lambda s, k, b: DATA[s][k][b].to(DEV, non_blocking=True)
+RT = ('_roll_esw' if JESI else '_roll') + ('_nt' if JNT else '')
+CTAG = '' if (FCODE == 'oh' and not META) else '_' + {'oh': 'oh', 'none': 'none', 'cf': f'cf{CF_DIM}'}[FCODE] + ('m' if META else '')
+if CTAG: R = P / ('swode' + CTAG); R.mkdir(parents=True, exist_ok=True)
+if ODDTEST and os.environ.get('TRAINTEST') == '1':   # extra seeds: train once, evaluate even months (check_even/, 50 members) and odd months (NENS)
+    (R / 'check_even').mkdir(exist_ok=True); TARGETS = [(R / 'check_even', 2, 50), (R, 3, int(os.environ.get('NENS', '200')))]
+
+
+class CodeWODE(S.WODE):
+    """WODE whose weather encoder sees [weather/time (17), meta (NM), farm code]; the farm code is c_f = onehot @ C (FCODE=cf),
+    absent (none) or the one-hot itself (oh). Only wencode reads kx, so nothing else changes."""
+    def __init__(self, nf, **kw):
+        S.FIN = NB + NM + {'cf': CF_DIM, 'none': 0, 'oh': nf}[FCODE]; super().__init__(**kw)
+        if FCODE == 'cf': self.set_codes(0.01 * torch.randn(nf, CF_DIM))
+
+    def set_codes(self, C, lam=None):
+        """replace the code table (e.g. by target-farm rows); Gaussian prior lam * mean_f ||c_f||^2 added to the gradient"""
+        lam = LAMC if lam is None else lam
+        self.C = nn.Parameter(torch.as_tensor(C, dtype=torch.float32, device=next(self.parameters()).device))
+        if lam > 0: self.C.register_hook(lambda g_, C_=self.C: g_ + 2 * lam / C_.shape[0] * C_.detach())
+
+    def wencode(self, kx):
+        if FCODE == 'cf': kx = torch.cat([kx[..., :NB + NM], kx[..., NB + NM:] @ self.C], -1)
+        elif FCODE == 'none': kx = kx[..., :NB + NM]
+        return super().wencode(kx)
+
+
+def make_net(spline=False, nf=None):
+    return CodeWODE(NF if nf is None else nf, spline=spline).to(DEV)
+
+
+class CDEHeadK(S.CDEHead):
+    """explicit autonomous term: a = -kappa(u, c_y, tau, hour) * (u - u_star(H, c_y)); kappa > 0 is the relaxation rate of the power
+    state (1/kappa = memory time), u_star the power level supported by the current weather state (no weather change involved)"""
+    def __init__(self, dh=32):
+        super().__init__(dh=dh, auto=False); self.auto = True
+        self.kap = nn.Sequential(nn.Linear(1 + dh + 3, 64), nn.GELU(), nn.Linear(64, 1))
+        self.ust = nn.Sequential(nn.Linear(2 * dh, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 1))
+        with torch.no_grad(): self.kap[-1].bias.fill_(math.log(math.exp(0.3) - 1))   # initial relaxation rate 0.3 /h
+
+    def coef(self, u, mu, rate, H, t, doy):
+        d = self.dh; Hl, Hd, cy = self.hn(H[:, :d]), H[:, d:2 * d], H[:, 2 * d:3 * d]; x = torch.cat([u[:, None], Hl, cy], -1)
+        dr = (torch.tanh(self.F(x)) * Fn.softplus(self.F_scale) * Hd).sum(-1)
+        hod = (doy[:, 1] + t) % 24
+        kap = Fn.softplus(self.kap(torch.cat([u[:, None], cy, torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None],
+                                              torch.cos(2 * math.pi * hod / 24)[:, None]], -1))[:, 0])
+        ust = torch.sigmoid(self.ust(torch.cat([Hl, cy], -1))[:, 0])
+        return dr - kap * (u - ust), Fn.softplus(self.b(x)[:, 0])
+
+
+class RandU0(nn.Module):
+    """initial slow component only: U(0) = w . c_H + s xi (xi ~ N(0,1) per member), used with gamma = 0 (no injection after t = 0)"""
+    def __init__(self):
+        super().__init__(); self.lin = nn.Linear(3, 1); self.s = nn.Parameter(torch.tensor(math.log(math.exp(0.05) - 1)))
+        with torch.no_grad(): self.lin.weight.zero_(); self.lin.bias.zero_()
+
+    def forward(self, x):
+        return self.lin(x) + Fn.softplus(self.s) * torch.randn(len(x), 1, device=x.device)
+
+
+# component ablations of the direct power-space SDE (all with the clean split JNT=1):
+# name -> (drift head, slow OU noise, modifier). modifiers: noF = no weather-change drive (F . dH/dt removed, weather still enters a),
+# nb = no fast noise in the multi-step phase (b = 0 after the one-step NLL), i0 = slow component only as a random initial offset
+# (gamma = 0), cs = state-independent diffusion shape (b instead of b sqrt(u(1-u)+delta))
+ABL = {'J_SW_free': ('free', False, ''), 'J_SW_freeU': ('free', True, ''), 'J_SW_cdea': ('a', False, ''), 'J_SW_cdeaU': ('a', True, ''),
+       'J_SW_cdeaK': ('K', False, ''), 'J_SW_cdeaKU': ('K', True, ''), 'J_SW_cde': ('cde', False, ''), 'J_SW_cdeU': ('cde', True, ''),
+       'J_SW_aU': ('a', True, 'noF'), 'J_SW_cdeaU_nb': ('a', True, 'nb'), 'J_SW_cdeaU_i0': ('a', True, 'i0'), 'J_SW_cdeaU_cs': ('a', True, 'cs'),
+       # round 3 (reviewer-driven): slow time constant fixed at T hours (dU = -U/T dt + gam dB; gam free = s_U sqrt(2/T)),
+       # lead-dependent single diffusion (no U), extra training scores on the joint structure, history-conditioned random U(0),
+       # single unsplit drift
+       'J_SW_cdeaU_T6': ('a', True, 'T6'), 'J_SW_cdeaU_T12': ('a', True, 'T12'), 'J_SW_cdeaU_T24': ('a', True, 'T24'),
+       'J_SW_cdea_bt': ('a', False, 'bt'), 'J_SW_cdeaU_inc': ('a', True, 'inc'), 'J_SW_cdeaU_day': ('a', True, 'day'),
+       'J_SW_cdeaU_h0': ('a', True, 'h0'), 'J_SW_sgU': ('sg', True, ''),
+       'J_SW_cdea_inc': ('a', False, 'inc'),
+       # contribution 2: which inputs the fast diffusion needs: b = const / b(u) / b(H) (full model: b(u, H, c_y))
+       'J_SW_cdeaU_b0': ('a', True, 'b0'), 'J_SW_cdeaU_bu': ('a', True, 'bu'), 'J_SW_cdeaU_bH': ('a', True, 'bH'),
+       # contribution 1: weather path = Hermite spline of the learned hourly knots only (no learned intra-hour residual ODE)
+       'J_SW_cdeaU_spl': ('a', True, 'spl'),
+       # strict split: the weather response F(H, c_y) does not see the power state, so state relaxation can only come from a(.)
+       'J_SW_cdeaU_Fnu': ('a', True, 'Fnu'), 'J_SW_cdeU_Fnu': ('cde', True, 'Fnu'),
+       # slow-forcing strength depends on weather activity: gam(t) = gam * exp(g(H, |dH/dt|)), g zero at init (= full model at init)
+       'J_SW_cdeaU_gH': ('a', True, 'gH'),
+       'J_SW_cdea_car': ('a', False, 'car'), 'J_SW_cdeaU_car': ('a', True, 'car'),
+       # component ablations on the CAR main model (modifiers combined with '+')
+       'J_SW_cdea_car_nb': ('a', False, 'car+nb'), 'J_SW_cdea_car_noF': ('a', False, 'car+noF'), 'J_SW_cdea_car_Fnu': ('a', False, 'car+Fnu'),
+       'J_SW_cde_car_Fnu': ('cde', False, 'car+Fnu'), 'J_SW_cde_car': ('cde', False, 'car'), 'J_SW_sg_car': ('sg', False, 'car'),
+       'J_SW_cdea_car_spl': ('a', False, 'car+spl'), 'J_SW_cdea_car_cs': ('a', False, 'car+cs')}   # car: stationary slow level offset (instead of / on top of the rate forcing U)   # single diffusion + increment loss: does U add value once the loss supervises the structure?
+
+
+class SingleHead(S.CDEHead):
+    """single unsplit drift: du = f(u, H, dH/dt, c_y, tau, hour) dt + b(u, H, c_y) sqrt(u(1-u)+delta) dW (+ U dt)"""
+    def __init__(self, dh=32):
+        super().__init__(dh=dh, auto=False); self.auto = True
+        self.f = nn.Sequential(nn.Linear(1 + 3 * dh + 3, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 1))
+        with torch.no_grad(): self.f[-1].weight.mul_(0.1); self.f[-1].bias.zero_()
+
+    def coef(self, u, mu, rate, H, t, doy):
+        d = self.dh; Hl, Hd, cy = self.hn(H[:, :d]), H[:, d:2 * d], H[:, 2 * d:3 * d]; hod = (doy[:, 1] + t) % 24
+        xf = torch.cat([u[:, None], Hl, Hd, cy, torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None],
+                        torch.cos(2 * math.pi * hod / 24)[:, None]], -1)
+        return 2.0 * torch.tanh(self.f(xf)[:, 0]), Fn.softplus(self.b(torch.cat([u[:, None], Hl, cy], -1))[:, 0])
+
+
+class HistU0(nn.Module):
+    """U(0) | history: w . [season/hour enc, c_y] + s xi (random part per member)"""
+    def __init__(self, dh=32):
+        super().__init__(); self.lin = nn.Linear(3 + dh, 1); self.s = nn.Parameter(torch.tensor(math.log(math.exp(0.05) - 1)))
+        with torch.no_grad(): self.lin.weight.zero_(); self.lin.bias.zero_()
+
+    def forward(self, x):
+        return self.lin(x) + Fn.softplus(self.s) * torch.randn(len(x), 1, device=x.device)
+
+
+def extra_loss(mod, ens, y):
+    """inc: fair CRPS of power increments over 1, 3, 6, 12 h within the forecast day; day: fair CRPS of the daily mean power"""
+    M = ens.shape[1]; msk = torch.isfinite(y); yv = torch.nan_to_num(y)
+    def fcrps(E, o, mk):
+        a = (E - o[:, None]).abs().mean(1); bs = (E[:, :, None] - E[:, None]).abs().sum((1, 2)) / (M * (M - 1))
+        v = (a - 0.5 * bs)[mk]; return v.mean() if v.numel() else E.sum() * 0
+    if mod == 'inc':
+        return sum(fcrps(ens[..., L:] - ens[..., :-L], yv[:, L:] - yv[:, :-L], msk[:, L:] & msk[:, :-L]) for L in (4, 12, 24, 48)) / 4
+    if mod == 'day':
+        return fcrps(ens.mean(-1, keepdim=True), yv.mean(-1, keepdim=True), msk.all(1, keepdim=True))
+    return 0.0
+
+
+def make_abl_head(v):
+    kind, ou, mod = ABL[v]; mods = set(mod.split('+'))
+    head = SingleHead() if kind == 'sg' else CDEHeadK() if kind == 'K' else S.CDEHead(auto=(kind == 'a')) if kind in ('a', 'cde') else S.FreeHead()
+    if ou: head = S.add_ou(head)   # U: slow OU error component (Iversen et al. 2017)
+    if 'noF' in mods:
+        with torch.no_grad(): head.F_scale.fill_(-40.0)
+        head.F_scale.requires_grad_(False)
+    if 'i0' in mods:
+        with torch.no_grad(): head.gam.fill_(-40.0)
+        head.gam.requires_grad_(False); head.U0 = RandU0()
+    if mods & {'T6', 'T12', 'T24'}:
+        T = float(next(x for x in mods if x in ('T6', 'T12', 'T24'))[1:])
+        with torch.no_grad(): head.lam.fill_(math.log(math.exp(1.0 / T) - 1))
+        head.lam.requires_grad_(False)
+    if 'h0' in mods: head.u0h = True; head.U0 = HistU0()
+    if 'bt' in mods:   # diffusion amplitude multiplied by exp(g(tau, hour, u, c_y)), g zero at init
+        head.bt = nn.Sequential(nn.Linear(1 + 32 + 3, 64), nn.GELU(), nn.Linear(64, 1))
+        with torch.no_grad(): head.bt[-1].weight.zero_(); head.bt[-1].bias.zero_()
+        orig_bt = head.coef
+        def coef_bt(u, mu, rate, H, t, doy):
+            dr, b = orig_bt(u, mu, rate, H, t, doy); hod = (doy[:, 1] + t) % 24
+            z = torch.cat([u[:, None], H[:, 64:96], torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None],
+                           torch.cos(2 * math.pi * hod / 24)[:, None]], -1)
+            return dr, b * torch.exp(head.bt(z)[:, 0].clamp(-3, 3))
+        head.coef = coef_bt
+    if 'Fnu' in mods:
+        def coef_fnu(u, mu, rate, H, t, doy):
+            d = head.dh; Hl, Hd, cy = head.hn(H[:, :d]), H[:, d:2 * d], H[:, 2 * d:3 * d]; x = torch.cat([u[:, None], Hl, cy], -1)
+            xF = torch.cat([torch.zeros_like(u[:, None]), Hl, cy], -1)
+            dr = (torch.tanh(head.F(xF)) * Fn.softplus(head.F_scale) * Hd).sum(-1)
+            if head.auto:
+                hod = (doy[:, 1] + t) % 24
+                xa = torch.cat([x, torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None], torch.cos(2 * math.pi * hod / 24)[:, None]], -1)
+                dr = dr + 2.0 * torch.tanh(head.a(xa)[:, 0])
+            return dr, Fn.softplus(head.b(x)[:, 0])
+        head.coef = coef_fnu
+    if mods & {'b0', 'bu', 'bH'}:
+        mb = next(x for x in mods if x in ('b0', 'bu', 'bH')); orig_b = head.coef
+        def coef_bin(u, mu, rate, H, t, doy):
+            dr, _ = orig_b(u, mu, rate, H, t, doy); d = head.dh; Hl, cy = head.hn(H[:, :d]), H[:, 2 * d:3 * d]
+            uu = u[:, None] if mb == 'bu' else torch.zeros_like(u[:, None]); Hl = Hl if mb == 'bH' else torch.zeros_like(Hl)
+            return dr, Fn.softplus(head.b(torch.cat([uu, Hl, torch.zeros_like(cy)], -1))[:, 0])
+        head.coef = coef_bin
+    if 'gH' in mods:   # weather-activity-dependent slow forcing: dU = -lam U dt + gam exp(g(H, |dH/dt|)) dB
+        d = head.dh; head.gH = nn.Sequential(nn.Linear(2 * d, 32), nn.GELU(), nn.Linear(32, 1))
+        with torch.no_grad(): head.gH[-1].weight.zero_(); head.gH[-1].bias.zero_()
+        head.gmul = lambda Hn: torch.exp(head.gH(torch.cat([head.hn(Hn[:, :d]), Hn[:, d:2 * d].abs()], -1))[:, 0].clamp(-3, 3))
+    if 'car' in mods:   # stationary slow level offset of the observed power, CAR(2) (Brockwell 2001; Benth & Saltyte Benth 2009 for wind)
+        isp = lambda x: math.log(math.exp(x) - 1)   # init: memory 1/lv = 6 h, response 1/kx = 1 h, stationary std of V = 0.05
+        head.car = True; head.clam = nn.Parameter(torch.tensor(isp(1 / 6))); head.ckap = nn.Parameter(torch.tensor(isp(1.0)))
+        head.cgam = nn.Parameter(torch.tensor(isp(0.05 * math.sqrt(2 / 6))))
+    if 'cs' in mods:
+        orig = head.coef
+        def coef_cs(u, mu, rate, H, t, doy):
+            dr, b = orig(u, mu, rate, H, t, doy); return dr, b / torch.sqrt(u * (1 - u) + S.DELTA)
+        head.coef = coef_cs
+    return head.to(DEV), mod
+
+
+def drop_fast_noise(head):
+    orig = head.coef
+    def coef_nb(u, mu, rate, H, t, doy):
+        dr, b = orig(u, mu, rate, H, t, doy); return dr, b * 0.0
+    head.coef = coef_nb
+
+
+def epoch_idx(N):
+    return torch.randperm(N)[:min(N, EPN)]
+
+
+def dHt(H):
+    return torch.cat([H[:, 1:] - H[:, :-1], H[:, -1:] - H[:, -2:-1]], 1) / 0.25
+
+
+def head_feats(variant, net, m, H):
+    """(m, H) as read by each head: SW heads read the WODE mean path and H; free / CDE heads get [H, dH/dt(, c_y)] and no m"""
+    if variant in ('J_SW', 'J_SW_e2e', 'J_SW_ft'): return m, H
+    if variant.startswith(('J_SW_cde', 'J_SW_aU', 'J_SW_sg')): return torch.zeros_like(m), torch.cat([H, dHt(H), net._cy[:, None].expand(-1, H.shape[1], -1)], -1)
+    return torch.zeros_like(m), torch.cat([H, dHt(H)], -1)
+
+
+@torch.no_grad()
+def paths(net, s, rows=None, bs=512):
+    """WODE mean path m and weather path H for split s (CPU, float32)"""
+    net.eval(); rows = np.arange(len(DATA[s]['farm'])) if rows is None else rows; ms, Hs = [], []
+    for st in range(0, len(rows), bs):
+        b = torch.from_numpy(rows[st:st + bs]); m, H = net(g(s, 'kx', b), g(s, 'hist', b)); ms.append(m.cpu()); Hs.append(H.cpu())
+    return torch.cat(ms), torch.cat(Hs)
+
+
+@torch.no_grad()
+def sim_split(head, net, variant, s, M, rows=None, bs=256):
+    (net or head).eval(); rows = np.arange(len(DATA[s]['farm'])) if rows is None else rows; out = []
+    for st in range(0, len(rows), bs):
+        b = torch.from_numpy(rows[st:st + bs])
+        if variant.startswith('J_U'): out.append(head.simulate(g(s, 'kx', b), g(s, 'hist', b), M).cpu()); continue   # head = USDE model
+        m, H = net(g(s, 'kx', b), g(s, 'hist', b)); m, H = head_feats(variant, net, m, H)
+        out.append(simulate(head, g(s, 'hist', b)[:, -1], m, H, g(s, 'doy', b), M).cpu())
+    return torch.cat(out).numpy()
+
+
+VALROWS = np.random.default_rng(SEED + 5 if RSEED else 5).permutation(len(DATA[1]['farm']))[:300 if SMOKE else 3000]   # validation subset for early stopping
+
+
+def val_crps(head, net, variant):
+    torch.manual_seed(SEED + 97 if RSEED else 97); E = sim_split(head, net, variant, 1, 16, VALROWS); o = DATA[1]['y'][VALROWS].numpy(); m = np.isfinite(o)
+    return float(fair_crps_np(E, np.nan_to_num(o))[m].mean())
+
+
+snap = lambda mod: {k: x.detach().clone() for k, x in mod.state_dict().items()}
+
+
+# ------------------------------------------------------------------ training stages
+def train_stage1():
+    path = R / f'stage1_J53{RT}_s{SEED}.pt'; net = S.WODE().to(DEV)
+    if path.exists() and not SMOKE: net.load_state_dict(torch.load(path, map_location=DEV)); net.eval(); return net
+    seed_all(SEED); opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4); N = len(DATA[0]['farm'])
+    best, bst, bad = 1e9, None, 0
+    for ep in range(2 if SMOKE else 30):
+        net.train(); t0 = time.time()
+        for b in epoch_idx(N).split(1024):
+            m, _ = net(g(0, 'kx', b), g(0, 'hist', b)); l = S.masked_mse(m[:, 1:], g(0, 'y', b))
+            opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+        mv, _ = paths(net, 1); yv = DATA[1]['y']; k = torch.isfinite(yv); v = float(((mv[:, 1:] - yv)[k] ** 2).mean())
+        print('stage1', ep, round(l.item(), 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+        if v < best - 1e-6: best, bst, bad = v, snap(net), 0
+        else:
+            bad += 1
+            if bad >= 4: break
+    net.load_state_dict(bst); net.eval()
+    if not SMOKE: torch.save(bst, path)
+    return net
+
+
+def nll_phase(head, net, variant, train_net, lr_net, epochs, bs):
+    params = [{'params': head.parameters(), 'lr': 3e-3}] + ([{'params': net.parameters(), 'lr': lr_net}] if train_net else [])
+    opt = torch.optim.Adam(params); N = len(DATA[0]['farm']); best, bst, bad = 1e9, None, 0
+    vr = torch.from_numpy(VALROWS)
+    for ep in range(1 if SMOKE else epochs):
+        net.train(train_net); t0 = time.time()
+        for b in epoch_idx(N).split(bs):
+            with torch.set_grad_enabled(train_net):
+                m, H = net(g(0, 'kx', b), g(0, 'hist', b))
+            m, H = head_feats(variant, net, m, H)
+            l = onestep_nll(head, g(0, 'hist', b)[:, -1], m, H, g(0, 'doy', b), g(0, 'y', b))
+            opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_([p for gr in params for p in gr['params']], 1.0); opt.step()
+        with torch.no_grad():
+            net.eval(); vs = []
+            for b in vr.split(512):
+                m, H = net(g(1, 'kx', b), g(1, 'hist', b)); m, H = head_feats(variant, net, m, H)
+                vs.append(onestep_nll(head, g(1, 'hist', b)[:, -1], m, H, g(1, 'doy', b), g(1, 'y', b)).item() * len(b))
+            v = sum(vs) / len(vr)
+        print(variant, 'nll', ep, round(l.item(), 4), round(v, 4), round(time.time() - t0, 1), flush=True)
+        if v < best - 1e-5: best, bst, bad = v, (snap(head), snap(net)), 0
+        else:
+            bad += 1
+            if bad >= 3: break
+    head.load_state_dict(bst[0]); net.load_state_dict(bst[1]); return best
+
+
+def crps_phase(head, net, variant, train_net, lr_net, lr_head, epochs, bs, M=4):
+    params = [{'params': head.parameters(), 'lr': lr_head}] + ([{'params': net.parameters(), 'lr': lr_net}] if train_net else [])
+    opt = torch.optim.Adam(params); N = len(DATA[0]['farm'])
+    best = val_crps(head, net, variant); bst = (snap(head), snap(net)); bad = 0; log = [('init', best)]
+    for ep in range(1 if SMOKE else epochs):
+        net.train(train_net); t0 = time.time(); tl = []
+        for b in epoch_idx(N).split(bs):
+            with torch.set_grad_enabled(train_net):
+                m, H = net(g(0, 'kx', b), g(0, 'hist', b))
+            m, H = head_feats(variant, net, m, H)
+            ens = simulate(head, g(0, 'hist', b)[:, -1], m, H, g(0, 'doy', b), M); l = ens_loss(ens, g(0, 'y', b))
+            if variant in ABL and ABL[variant][2] in ('inc', 'day'): l = l + extra_loss(ABL[variant][2], ens, g(0, 'y', b))
+            opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_([p for gr in params for p in gr['params']], 1.0); opt.step(); tl.append(l.item())
+        v = val_crps(head, net, variant); log.append((ep, float(np.mean(tl)), v, time.time() - t0))
+        print(variant, 'crps', ep, round(float(np.mean(tl)), 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+        if v < best - 1e-5: best, bst, bad = v, (snap(head), snap(net)), 0
+        else:
+            bad += 1
+            if bad >= 3: break
+    head.load_state_dict(bst[0]); net.load_state_dict(bst[1]); return log
+
+
+# ------------------------------------------------------------------ per-farm evaluation (identical protocol to swode2.py)
+GRID = np.round(np.arange(0.8, 2.51, 0.05), 2)
+
+
+def crps_sc(E, o):
+    m = np.isfinite(o); c = fair_crps_np(E, np.nan_to_num(o))[m].mean()
+    eh = E.reshape(*E.shape[:2], 24, 4).mean(-1); oh = o.reshape(-1, 24, 4); mh = np.isfinite(oh).all(-1)
+    return c + fair_crps_np(eh, np.nan_to_num(oh.mean(-1)))[mh].mean()
+
+
+def save_farm(f, V, r, extra=None, s=2):
+    resf = R / f'result_f{f}_s{SEED}{RT}_{V}.json'; res = json.loads(resf.read_text()) if resf.exists() else {}
+    res[V + RT] = r
+    if extra: res.update(extra)
+    save_json(resf, res)
+    if not (R / f'testobs_f{f}.npy').exists():
+        rows = np.flatnonzero(DATA[s]['farm'] == f)
+        np.save(R / f'testdays_f{f}.npy', DATA[s]['day'][rows]); np.save(R / f'testobs_f{f}.npy', DATA[s]['y'][rows].numpy())
+
+
+def eval_sde(head, net, V, variant, farms):
+    if JESI: return eval_ens(V, lambda s, rows, M: sim_split(head, net, variant, s, M, rows), farms)
+    for f in farms:
+        rv, rt = np.flatnonzero(DATA[1]['farm'] == f), np.flatnonzero(DATA[2]['farm'] == f)
+        torch.manual_seed(98); ev = sim_split(head, net, variant, 1, 50, rv)
+        torch.manual_seed(99); ens = sim_split(head, net, variant, 2, 50, rt)
+        ov, obs = DATA[1]['y'][rv].numpy(), DATA[2]['y'][rt].numpy(); day = DATA[2]['day'][rt]
+        mvv = ev.mean(1, keepdims=True); lam = float(GRID[int(np.argmin([crps_sc(np.clip(mvv + l_ * (ev - mvv), 0, 1.05), ov) for l_ in GRID]))])
+        mt = ens.mean(1, keepdims=True); ei = np.clip(mt + lam * (ens - mt), 0, 1.05)
+        r = evaluate(ens, obs, day); ri = evaluate(ei, obs, day); ri['lambda_val'] = lam
+        if not SMOKE:
+            np.save(R / f'ens_f{f}_{V}{RT}_s{SEED}.npy', ens.astype(np.float16)); np.save(R / f'ens_f{f}_{V}{RT}_infl_s{SEED}.npy', ei.astype(np.float16))
+            save_farm(f, V, r, {V + RT + '_infl': ri})
+        print('RESULT', f, V, round(r['CRPS_15min'], 4), 'infl', round(ri['CRPS_15min'], 4), 'lam', lam, flush=True)
+
+
+def eval_ens(V, fn, farms):
+    """training-only protocol: raw 50-member test ensembles, no inflation (ODDTEST: once per entry of TARGETS)"""
+    global R
+    R0 = R
+    for Rt, s, M in (TARGETS or [(R0, 2, 50)]):
+        R = Rt
+        for f in farms:
+            rt = np.flatnonzero(DATA[s]['farm'] == f); torch.manual_seed(SEED + 99 if RSEED else 99); ens = fn(s, rt, M)
+            obs, day = DATA[s]['y'][rt].numpy(), DATA[s]['day'][rt]; r = evaluate(ens, obs, day)
+            if not SMOKE: np.save(R / f'ens_f{f}_{V}{RT}_s{SEED}.npy', ens.astype(np.float16)); save_farm(f, V, r, s=s)
+            print('RESULT', f, V, 'split', s, 'M', M, round(r['CRPS_15min'], 4), 'cover80', round(r['cover80'], 3), flush=True)
+    R = R0
+
+
+def eval_cop(net, V, farms):
+    global R
+    R0 = R
+    for Rt, s, M in (TARGETS or [(R0, 2, 50)]):
+        R = Rt; _eval_cop(net, V, farms, s, M)
+    R = R0
+
+
+def _eval_cop(net, V, farms, s2, M):
+    for f in farms:
+        rv, rt = np.flatnonzero(DATA[1]['farm'] == f), np.flatnonzero(DATA[s2]['farm'] == f)
+        mv = paths(net, 1, rv)[0][:, 1:].numpy(); ov = DATA[1]['y'][rv].numpy(); ev = ov - mv
+        qb = np.quantile(mv[np.isfinite(ev)], np.linspace(0, 1, 11)); qb[0], qb[-1] = -1, 2
+        bi = lambda x: np.clip(np.digitize(x, qb) - 1, 0, 9)
+        sig = np.array([np.nanstd(ev[bi(mv) == i]) if (bi(mv) == i).any() else np.nanstd(ev) for i in range(10)]) + 1e-3
+        C = pit_corr(ev / sig[bi(mv)]); L = np.linalg.cholesky(C + 1e-6 * np.eye(K))
+        m = paths(net, s2, rt)[0][:, 1:].numpy(); zz = np.random.default_rng(1).standard_normal((len(m), M, K)) @ L.T
+        ens = np.clip(m[:, None] + sig[bi(m)][:, None] * zz, 0, 1.05); obs = DATA[s2]['y'][rt].numpy(); r = evaluate(ens, obs, DATA[s2]['day'][rt])
+        k = np.isfinite(obs); r['det_MAE'] = float(np.abs(m - obs)[k].mean()); r['det_RMSE'] = float(np.sqrt(((m - obs)[k] ** 2).mean()))
+        if not SMOKE:
+            np.save(R / f'ens_f{f}_{V}{RT}_s{SEED}.npy', ens.astype(np.float16)); save_farm(f, V, r, s=s2)
+        print('RESULT', f, V, 'split', s2, round(r['CRPS_15min'], 4), 'detMAE', round(r['det_MAE'], 4), flush=True)
+
+
+def per_farm_ft(head0, net0, farms):
+    """J_SW_ft: start from the joint end-to-end model, fine-tune WODE + head on one farm (multi-step CRPS/ES), evaluate"""
+    global DATA, VALROWS
+    full, vfull = DATA, VALROWS
+    for f in farms:
+        DATA = {s: {k: (v[torch.from_numpy(np.flatnonzero(full[s]['farm'] == f))] if torch.is_tensor(v) else v[full[s]['farm'] == f])
+                    for k, v in full[s].items()} for s in (0, 1, 2)}
+        VALROWS = np.arange(len(DATA[1]['farm']))
+        head, net = copy.deepcopy(head0), copy.deepcopy(net0); seed_all(SEED + 31)
+        crps_phase(head, net, 'J_SW_ft', True, 1e-4, 3e-4, 6, 64)
+        eval_sde(head, net, 'J_SW_ft', 'J_SW_ft', [f])
+    DATA, VALROWS = full, vfull
+
+
+# ------------------------------------------------------------------ main
+if __name__ == '__main__':
+    t00 = time.time(); evf = FARMS
+    need1 = any(v in VARIANTS for v in ('J_WODE_cop', 'J_SW', 'J_SW_e2e', 'J_SW_ft'))
+    net1 = train_stage1() if need1 else None
+    if 'J_WODE_cop' in VARIANTS: eval_cop(net1, 'J_WODE_cop', evf)
+    if any(v in VARIANTS for v in ('J_SW', 'J_SW_e2e', 'J_SW_ft')):
+        hp = R / f'head_J53_J_SW{RT}_s{SEED}.pt'; head = S.SDEHead('neural').to(DEV)
+        if hp.exists() and not SMOKE: head.load_state_dict(torch.load(hp, map_location=DEV))
+        else:
+            seed_all(SEED + 7); net1.requires_grad_(False)
+            nll_phase(head, net1, 'J_SW', False, 0, 30, 4096)
+            crps_phase(head, net1, 'J_SW', False, 0, 1e-3, 8, 256)
+            net1.requires_grad_(True)
+            if not SMOKE: torch.save(snap(head), hp)
+        if 'J_SW' in VARIANTS: eval_sde(head, net1, 'J_SW', 'J_SW', evf)
+        if 'J_SW_e2e' in VARIANTS or 'J_SW_ft' in VARIANTS:
+            ep = R / f'joint_J53_J_SW_e2e{RT}_s{SEED}.pt'; net2, head2 = copy.deepcopy(net1), copy.deepcopy(head)
+            if ep.exists() and not SMOKE:
+                st = torch.load(ep, map_location=DEV); net2.load_state_dict(st['net']); head2.load_state_dict(st['head'])
+            else:
+                seed_all(SEED + 11); crps_phase(head2, net2, 'J_SW_e2e', True, 1e-4, 3e-4, 6, 128)
+                if not SMOKE: torch.save({'net': snap(net2), 'head': snap(head2)}, ep)
+            if 'J_SW_e2e' in VARIANTS: eval_sde(head2, net2, 'J_SW_e2e', 'J_SW_e2e', evf)
+            if 'J_SW_ft' in VARIANTS: per_farm_ft(head2, net2, EVAL18)
+    for v in ABL:
+        if v not in VARIANTS: continue
+        seed_all(SEED + 11); net = make_net(spline=('spl' in ABL[v][2].split('+')))
+        head, mod = make_abl_head(v)
+        nll_phase(head, net, v, True, 1e-3, 15, 512)
+        if 'nb' in mod.split('+'): drop_fast_noise(head)
+        crps_phase(head, net, v, True, 3e-4, 1e-3, 8, 128)
+        if not SMOKE: torch.save({'net': snap(net), 'head': snap(head)}, R / f'joint_J53_{v}{RT}_s{SEED}.pt')
+        eval_sde(head, net, v, v, evf)
+    if 'J_U_scr_ancd' in VARIANTS:   # usde U_scr_ancd: latent SDE in the WODE state, from scratch, decaying anchor x_obs(0) - D(z_0)
+        v = 'J_U_scr_ancd'; seed_all(SEED + 21); model = U.USDE(S.WODE(auto='zHt'), 'zH', 64, 'decay').to(DEV)
+        c = dict(loss='crps', lam=0.3); cm, cc = 0.021, 0.090   # normalising constants: typical validation MSE / MAE of the stage-1 WODE
+        opt = torch.optim.Adam(model.parameters(), lr=1e-3); N = len(DATA[0]['farm']); vr = VALROWS
+        def vloss():
+            model.eval(); torch.manual_seed(1234)
+            with torch.no_grad(): return U.loss_fn(c, torch.from_numpy(sim_split(model, None, v, 1, 16, vr)), DATA[1]['y'][vr], cm, cc).item()
+        best = vloss(); bst = snap(model); bad = 0
+        for ep in range(1 if SMOKE else 10):
+            model.train(); t0 = time.time(); tl = []
+            for b in epoch_idx(N).split(128):
+                ens = model.simulate(g(0, 'kx', b), g(0, 'hist', b), U.M_TR); l = U.loss_fn(c, ens, g(0, 'y', b), cm, cc)
+                opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); tl.append(l.item())
+            vl = vloss(); print(v, ep, round(float(np.mean(tl)), 5), round(vl, 5), round(time.time() - t0, 1), flush=True)
+            if vl < best - 1e-5: best, bst, bad = vl, snap(model), 0
+            else:
+                bad += 1
+                if bad >= 3: break
+        model.load_state_dict(bst); model.eval()
+        if not SMOKE: torch.save(bst, R / f'joint_J53_{v}{RT}_s{SEED}.pt')
+        eval_sde(model, None, v, v, evf)
+    import det_joint as DJ
+    for v in DJ.DET:
+        if v in VARIANTS: DJ.run(v, sys.modules[__name__], evf)
+    for v in ('J_HET', 'J_HETa', 'J_QR', 'J_DAR', 'J_DARc'):
+        if v in VARIANTS: B.run_nn_baseline(v, sys.modules[__name__], evf)
+    if 'J_CDIF' in VARIANTS: B.run_cdif(sys.modules[__name__], train_stage1(), evf)
+    print('DONE', round(time.time() - t00), flush=True)
+
+===== END FILE code/sde/swode_joint.py =====
+
+===== BEGIN FILE code/sde/swode2.py =====
+SHA256: e7a3b7d0ba86aba971fe6f2c1c31b2144b871424326d517785142b62d125dfa4
+BYTES: 55559
+
+"""S-WODE: NWP-controlled neural SDE for single-farm day-ahead probabilistic wind power (96 x 15 min).
+
+Per farm (single-farm models only):
+  stage 1  WODE-lite mean path m(t): hourly Pangu knots (25 frames, 23:00 D-1 .. 23:00 D) -> BiLSTM latent knots ->
+           Hermite spline (backward differences) + knot-preserving gated residual ODE (gate a(h_k,h_k+1) s^2(1-s)^2)
+           -> state-aware Neural CDE dz = f(z,H) dH -> m = 1.05 sigmoid(D(z)); RK4 step 15 min; MSE loss.
+           variant 'spline' : gate = 0 (fixed Hermite path, WODE-Spline ablation)
+  stage 2  SDE in u = x/1.05 in [0,1] (projected Euler-Maruyama, 5-min substeps):
+           du = [ dm/dt + kappa(.) (m - u) ] dt + b(.) sqrt(u(1-u)+delta) dW
+           kappa, b = softplus(MLP(u, m, dm/dt, P H(t), lead, hour-of-day, day-of-year))
+           2a one-step transition likelihood on all observed 15-min transitions (Iversen et al. 2016 / Xu et al. 2025)
+           2b multi-step fine-tuning: fair CRPS (15 min + hourly) + fair energy score of simulated 24 h trajectories
+  variants : SW (full) | SW_noderiv (no dm/dt tracking term) | SW_const (kappa, b constants: parametric
+             derivative-tracking Jacobi SDE of Caballero et al. / Moller et al. with the WODE path) | SW_auto (autonomous
+             nonparametric SDE du = f(u)dt + g(u)dW, Xu et al. 2025 style, no NWP in the SDE) | SW_nllonly (2a only) |
+             SW_crpsonly (2b only) | SW_spline (stage 1 with fixed Hermite path) | WODE_det | WODE_cop (WODE mean +
+             level-dependent Gaussian + validation copula)
+  added    : SW_k0 (kappa = 0: du = dm/dt dt + b dW, minimal ODE->SDE change) | SW_bu / SW_but / SW_buH (diffusion b
+             conditioned only on u / u + time (lead, hour, doy) / u + NWP (m, dm/dt, P H); kappa keeps full inputs) |
+             SW_cH (kappa, b also see history context: 15-min increment std over last 2 h and 6 h, last-1 h change) |
+             SW_M8 (8 training members instead of 4) | SW_latent (latent neural SDE in the WODE state z:
+             dz = [F(z,H) dH/dt + b(z,H)] dt + diag sigma(z,H) dW, decoded by the WODE decoder; initialised from stage 1,
+             trained end-to-end with the multi-step CRPS/ES loss)
+  latent family (unified WODE-SDE, no mean path; all with validation inflation):
+             SW_latent (F dH + b(z,H) + Sigma(z,H), init stage 1) | SW_lat_b0 (no autonomous drift b) |
+             SW_lat_cH (b, Sigma, also see the WODE history context c_H) | SW_lat_U (SW_lat_cH + OU stochastic trend
+             A U dt, dU = -lam U dt + Gamma(H, c_H) dB^U, U0 = phi(c_H)) | SW_lat_Uonly (SW_lat_U without direct diffusion)
+             | SW_lat_scratch (SW_lat_cH trained from random initialisation, no stage-1 WODE)
+  SW_U     : power-space S-WODE + scalar OU stochastic trend in the drift (Iversen et al. 2016 style), init from SW, CRPS
+  SW_Ue2e  : SW_U trained end to end with the WODE (like SW_e2e); env ESINT=1: training-only protocol (internal early stopping)
+  autonomous power-evolution term in stage 1 (suffix _A<form> on WODE_det / WODE_cop / SW, e.g. SW_Az):
+             dz = F(z,H) dH + a(.) dt, a not driven by the weather change dH; forms: z  a = tanh(MLP(z)) s (pure neural
+             ODE, weather-free) | zc  a(z, c_y) (also the power-history context) | zH  a(z, H) (weather level, not its
+             change: Neural CDE with time as a control channel, Kidger et al. 2020) | lin  a = -lam (z - z_eq(c_y))
+             (diagonal exponential decay toward a history-dependent equilibrium, GRU-D / Nielsen et al. 1998 style) |
+             zHt  a(z, H, tau) (+ lead time tau = t/24) | zHct  a(z, H, c_y, tau)
+  WODE options (used by usde.py): pw (pointwise per-hour MLP knots, no BiLSTM, fixed Hermite path) ; dz (latent size)
+usage: python swode.py <farm> <variant,variant,...>    env: SEED, PROTO_OUT, ROLL (unused here)"""
+import os, sys, json, time, math, re
+from pathlib import Path
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+
+OUT = Path(os.environ.get('PROTO_OUT', '/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output'))
+P = OUT / 'proto'; R = P / 'swode'; R.mkdir(parents=True, exist_ok=True)
+DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+FARM = int(sys.argv[1]); VARIANTS = sys.argv[2].split(','); SEED = int(os.environ.get('SEED', '0'))
+torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '4')))
+K = 96; NK = 25; DELTA = 0.01; DT = 1.0 / 12; NSUB = 3
+
+
+def seed_all(s):
+    torch.manual_seed(s); np.random.seed(s)
+
+
+def save_json(p, obj):
+    tmp = p.with_suffix('.tmp'); tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=float) + chr(10)); tmp.replace(p)
+
+
+# ------------------------------------------------------------------ data (one farm)
+Z = np.load(P / 'dataset2.npz'); MK = np.load(P / 'sample_masks2.npz')
+cond = Z['cond'][:, FARM].astype(np.float64); yy = Z['y'][:, FARM]; hist = Z['hist'][:, FARM]; split = Z['split']; org = Z['origin_unix']
+keep = MK['nan_free'][:, FARM] & (MK['opfrac'][:, FARM] == 0) & ~MK['ophist'][:, FARM]
+W = cond[..., :12]                                   # 10 Pangu station features + u100_dec + gpow_dec (15-min, linear in time)
+F23 = (W[:, 0] - 0.25 * W[:, 3]) / 0.75              # frame at the origin (23:00 D-1) recovered from the linear interpolation
+KN = np.concatenate([F23[:, None], W[:, 3::4]], 1)   # [D, 25, 12] hourly Pangu knots 23:00 D-1 .. 23:00 D
+ok = keep & np.isfinite(KN).all((1, 2)) & np.isfinite(hist).all(1)
+doy = ((org + 8 * 3600) % (365.25 * 86400)) / (365.25 * 86400)
+idx = {s: np.flatnonzero(ok & (split == s)) for s in (0, 1, 2)}
+mu_k = KN[idx[0]].reshape(-1, 12).mean(0); sd_k = KN[idx[0]].reshape(-1, 12).std(0) + 1e-6
+ROLL = os.environ.get('ROLL', '0') == '1'
+RT = '_roll' if ROLL else ''
+NT = os.environ.get('NOTIME') == '1'     # mechanism test: zero the lead / hour-of-day channels of the weather path input
+PW = os.environ.get('STAGE1') == 'pw'    # mechanism test: pointwise per-hour knots (no BiLSTM, no residual ODE) -> dH = 0 when weather is constant
+RT += ('_nt' if NT else '') + ('_pw' if PW else '')
+ESINT = os.environ.get('ESINT', '0')   # training-only protocol: '1' internal hold-out block 2023-10..12; '2' every 6th week held out
+RT += {'1': '_esi', '2': '_esw'}.get(ESINT, '')
+jj = np.arange(NK)
+
+
+def make_kx(KNa, oh, dy):
+    hodk = (oh[:, None] + jj[None]) % 24; tm = 0.0 if NT else 1.0
+    return np.concatenate([(KNa - mu_k) / sd_k,
+                           tm * np.stack([np.broadcast_to(jj / 24, hodk.shape), np.sin(2 * np.pi * hodk / 24), np.cos(2 * np.pi * hodk / 24)], -1),
+                           np.broadcast_to(np.stack([np.sin(2 * np.pi * dy), np.cos(2 * np.pi * dy)], -1)[:, None], (len(KNa), NK, 2))], -1).astype(np.float32)
+
+
+oh_d = np.full(len(KN), 23.0)
+kx = make_kx(KN, oh_d, doy)
+FIN = kx.shape[-1]
+
+
+def T(a): return torch.from_numpy(np.ascontiguousarray(a)).to(DEV)
+
+
+def hctx(h):
+    """history context c_H: std of 15-min increments over the last 2 h and 6 h, change over the last hour (scaled to ~O(1))"""
+    h = np.nan_to_num(h).astype(np.float64); d = np.diff(h, axis=1)
+    return np.stack([10 * d[:, -8:].std(1), 10 * d[:, -24:].std(1), 5 * (h[:, -1] - h[:, -5])], -1)
+
+
+DATA = {s: dict(kx=T(kx[idx[s]]), hist=T(np.nan_to_num(hist[idx[s]]).astype(np.float32)), y=T(yy[idx[s]].astype(np.float32)),
+                doy=T(np.concatenate([np.stack([doy[idx[s]], oh_d[idx[s]]], -1), hctx(hist[idx[s]])], -1).astype(np.float32)),
+                day=idx[s]) for s in (0, 1, 2)}
+if ROLL:   # rolling-origin training samples (8 origins per Pangu issue, training period only); val/test unchanged
+    RD = np.load(P / 'rolldata.npz'); sel = RD['farm'] == FARM
+    rk, rh, ry, ro, rd = RD['kn'][sel], RD['hist'][sel], RD['y'][sel], RD['oh'][sel].astype(float), RD['doy'][sel]
+    DATA[0] = dict(kx=T(make_kx(rk.astype(np.float64), ro, rd)), hist=T(rh.astype(np.float32)), y=T(ry.astype(np.float32)),
+                   doy=T(np.concatenate([np.stack([rd, ro], -1), hctx(rh)], -1).astype(np.float32)), day=np.arange(len(ry)))
+if ESINT == '1':   # hold-out block 2023-10-01 .. 2023-12-31 (BJT) of the rolling training samples replaces the 2024 validation set;
+    # training samples whose 24 h history / target window touches the block (origin within 2 days before it) are dropped
+    assert ROLL, 'ESINT needs ROLL=1'
+    org_r = RD['origin'][sel]; cut = 1696060800
+    iv, it = np.flatnonzero(org_r >= cut), np.flatnonzero(org_r < cut - 2 * 86400)
+    _sub = lambda d, ix: {k: (v[torch.from_numpy(ix).to(DEV)] if torch.is_tensor(v) else v[ix]) for k, v in d.items()}
+    DATA[1] = _sub(DATA[0], iv); DATA[0] = _sub(DATA[0], it)
+elif ESINT == '2':   # every 6th week (BJT) of the training period held out for early stopping; training samples whose
+    # 24 h history or 24 h target window reaches a held-out day (origin day within +-1 day) are dropped; all seasons stay in training
+    org_r = RD['origin'][sel]; dd = (org_r + 8 * 3600) // 86400; held = (dd // 7) % 6 == 3
+    hd = set(dd[held].tolist()); near = np.array([(d - 1 in hd) or (d + 1 in hd) for d in dd])
+    iv, it = np.flatnonzero(held), np.flatnonzero(~held & ~near)
+    _sub = lambda d, ix: {k: (v[torch.from_numpy(ix).to(DEV)] if torch.is_tensor(v) else v[ix]) for k, v in d.items()}
+    DATA[1] = _sub(DATA[0], iv); DATA[0] = _sub(DATA[0], it)
+print('farm', FARM, 'ROLL', ROLL, 'n train/val/test', [len(DATA[s]['day']) for s in (0, 1, 2)], 'device', DEV, flush=True)
+
+
+# ------------------------------------------------------------------ stage 1: WODE-lite
+class Herm:
+    """cubic Hermite spline through knots h [B, NK, d] at t = 0..NK-1 with backward-difference derivatives."""
+    def __init__(self, h):
+        self.h = h; d = torch.cat([h[:, 1:2] - h[:, 0:1], h[:, 1:] - h[:, :-1]], 1); self.d = d
+
+    def __call__(self, t):
+        k = min(int(math.floor(t)), NK - 2); s = t - k
+        h0, h1, d0, d1 = self.h[:, k], self.h[:, k + 1], self.d[:, k], self.d[:, k + 1]
+        s2, s3 = s * s, s * s * s
+        v = (2 * s3 - 3 * s2 + 1) * h0 + (s3 - 2 * s2 + s) * d0 + (-2 * s3 + 3 * s2) * h1 + (s3 - s2) * d1
+        dv = (6 * s2 - 6 * s) * h0 + (3 * s2 - 4 * s + 1) * d0 + (-6 * s2 + 6 * s) * h1 + (3 * s2 - 2 * s) * d1
+        return v, dv, k, s
+
+
+class WODE(nn.Module):
+    def __init__(self, dh=32, dz=16, hid=64, spline=False, p=0.1, auto=None, pw=False):
+        super().__init__()
+        self.dh, self.dz, self.spline, self.auto, self.pw = dh, dz, spline or pw, auto, pw
+        if pw: self.kpw = nn.Sequential(nn.Linear(FIN, dh), nn.GELU(), nn.Linear(dh, dh))
+        if auto in ('z', 'zc', 'zH', 'zHt', 'zHct'):   # autonomous drift a(.) dt, not driven by dH; zero output at init (= pure CDE)
+            self.a = nn.Sequential(nn.Linear(dz + {'z': 0, 'zc': 32, 'zH': dh, 'zHt': dh + 1, 'zHct': dh + 33}[auto], hid), nn.GELU(), nn.Linear(hid, dz))
+            self.a_scale = nn.Parameter(torch.full((dz,), -1.5))
+            with torch.no_grad(): self.a[-1].weight.zero_(); self.a[-1].bias.zero_()
+        elif auto == 'lin':             # -lam (z - z_eq(c_y)), lam > 0 per latent dimension
+            self.a_lam = nn.Parameter(torch.full((dz,), math.log(math.exp(0.1) - 1))); self.a_eq = nn.Linear(32, dz)
+        self.henc = nn.LSTM(1, 32, batch_first=True); self.hsum = nn.Sequential(nn.Linear(64, 32), nn.GELU(), nn.Dropout(p))
+        self.wenc = nn.LSTM(FIN, dh, batch_first=True, bidirectional=True)
+        self.knot = nn.Sequential(nn.Linear(2 * dh, dh), nn.GELU(), nn.Dropout(p), nn.Linear(dh, dh))
+        self.wsum = nn.Sequential(nn.Linear(3 * dh, dh), nn.GELU(), nn.Dropout(p), nn.Linear(dh, dh))
+        self.init_p = nn.Sequential(nn.Linear(32 + dh, 32), nn.GELU(), nn.Linear(32, 1))
+        self.p2z = nn.Sequential(nn.Linear(1, dz), nn.GELU(), nn.Linear(dz, dz))
+        self.zres = nn.Sequential(nn.Linear(32 + dh, dz), nn.GELU(), nn.Linear(dz, dz))
+        self.r0 = nn.Sequential(nn.Linear(dh, dh), nn.GELU(), nn.Linear(dh, dh))
+        self.g = nn.Sequential(nn.Linear(4 * dh + 1, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, dh))
+        self.g_scale = nn.Parameter(torch.full((dh,), -1.5))
+        self.gate = nn.Linear(2 * dh, 1)
+        self.f = nn.Sequential(nn.Linear(dz + dh, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, dz * dh))
+        self.f_scale = nn.Parameter(torch.full((dz, dh), -1.5))
+        self.zn, self.hn = nn.LayerNorm(dz), nn.LayerNorm(dh)
+        self.dec = nn.Sequential(nn.Linear(dz, 64), nn.GELU(), nn.Linear(64, 1))
+
+    def rhs(self, t, z, r, sp, kn):
+        hb, hbd, k, s = sp(t)
+        if self.spline:
+            H, Hd, rd = hb, hbd, torch.zeros_like(r)
+        else:
+            hk, hk1 = kn[:, k], kn[:, k + 1]
+            rd = torch.tanh(self.g(torch.cat([r, hb, hk, hk1, torch.full_like(r[:, :1], s)], -1))) * Fn.softplus(self.g_scale)
+            a = torch.sigmoid(self.gate(torch.cat([hk, hk1], -1)))
+            gm, gmd = a * s * s * (1 - s) ** 2, a * 2 * s * (1 - s) * (1 - 2 * s)
+            H, Hd = hb + gm * r, hbd + gmd * r + gm * rd
+        Fm = torch.tanh(self.f(torch.cat([self.zn(z), self.hn(H)], -1))).view(-1, self.dz, self.dh) * Fn.softplus(self.f_scale)
+        dz_ = torch.bmm(Fm, Hd.unsqueeze(-1)).squeeze(-1)
+        if self.auto and not getattr(self, 'a_off', False):
+            ad = self.adrift(z, H, t); dz_ = dz_ + ad
+            if getattr(self, '_dg', None) is not None: self._dg.append((ad.norm(dim=-1).mean().item(), (dz_ - ad).norm(dim=-1).mean().item()))
+        return dz_, rd, H
+
+    def adrift(self, z, H, t=0.0):
+        if self.auto == 'lin': return -Fn.softplus(self.a_lam) * (z - self.a_eq(self._cy))
+        tau = lambda: torch.full_like(z[:, :1], t / 24)
+        x = {'z': lambda: [self.zn(z)], 'zc': lambda: [self.zn(z), self._cy], 'zH': lambda: [self.zn(z), self.hn(H)],
+             'zHt': lambda: [self.zn(z), self.hn(H), tau()], 'zHct': lambda: [self.zn(z), self.hn(H), self._cy, tau()]}[self.auto]()
+        return torch.tanh(self.a(torch.cat(x, -1))) * Fn.softplus(self.a_scale)
+
+    def wencode(self, kx):
+        """latent hourly weather knots kn [B, 25, dh] and weather summary cx [B, dh]"""
+        if self.pw:
+            kn = self.kpw(kx); return kn, self.wsum(torch.cat([kn.mean(1), kn[:, 0], kn[:, -1]], -1))
+        ws, (wl, _) = self.wenc(kx); kn = self.knot(ws)
+        return kn, self.wsum(torch.cat([kn.mean(1), wl[-2], wl[-1]], -1))
+
+    def forward(self, kx, hist):
+        """-> m [B, 97] at t = 0, 0.25, ..., 24 h ; H [B, 97, dh] latent weather path at the same times"""
+        hs, (hl, _) = self.henc(hist[..., None]); cy = self.hsum(torch.cat([hs.mean(1), hl[-1]], -1)); self._cy = cy
+        kn, cx = self.wencode(kx)
+        ctx = torch.cat([cy, cx], -1)
+        p0 = hist[:, -1:] + 0.1 * torch.tanh(self.init_p(ctx))
+        z = self.p2z(p0) + self.zres(ctx); r = self.r0(cx)
+        sp = Herm(kn); h = 0.25; ms, Hs = [], []
+        t = 0.0
+        _, _, H0 = self.rhs(0.0, z, r, sp, kn); Hs.append(H0); ms.append(z)
+        for n in range(K):
+            t = n * h
+            k1z, k1r, _ = self.rhs(t, z, r, sp, kn)
+            k2z, k2r, _ = self.rhs(t + h / 2, z + h / 2 * k1z, r + h / 2 * k1r, sp, kn)
+            k3z, k3r, _ = self.rhs(t + h / 2, z + h / 2 * k2z, r + h / 2 * k2r, sp, kn)
+            k4z, k4r, Hn = self.rhs(t + h, z + h * k3z, r + h * k3r, sp, kn)
+            z = z + h / 6 * (k1z + 2 * k2z + 2 * k3z + k4z); r = r + h / 6 * (k1r + 2 * k2r + 2 * k3r + k4r)
+            ms.append(z); Hs.append(Hn)
+        zt = torch.stack(ms, 1)
+        return 1.05 * torch.sigmoid(self.dec(zt)[..., 0]), torch.stack(Hs, 1)
+
+
+def masked_mse(p, y):
+    m = torch.isfinite(y); return ((p - torch.nan_to_num(y)) ** 2)[m].mean()
+
+
+def stage1_path(spline=False, auto=None, pw=False, dz=16):
+    return R / f'stage1_f{FARM}_{"pw" if pw else "spline" if spline else "learned"}{"_A" + auto if auto else ""}{"_dz%d" % dz if dz != 16 else ""}{RT}_s{SEED}.pt'
+
+
+def train_stage1(spline, auto=None, pw=False, dz=16):
+    path = stage1_path(spline, auto, pw, dz)
+    net = WODE(spline=spline, auto=auto, pw=pw, dz=dz).to(DEV)
+    if path.exists():
+        net.load_state_dict(torch.load(path, map_location=DEV)); net.eval(); return net, 'loaded'
+    seed_all(SEED)
+    opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
+    tr, va = DATA[0], DATA[1]; N = len(tr['day']); bs = 256 if ROLL else 128
+    best, bstate, bad, log = 1e9, None, 0, []
+    for ep in range(int(os.environ.get('EP1', 80 if ROLL else 300))):
+        net.train(); perm = torch.randperm(N, device=DEV); t0 = time.time(); tl = 0
+        for st in range(0, N, bs):
+            b = perm[st:st + bs]
+            m, _ = net(tr['kx'][b], tr['hist'][b]); l = masked_mse(m[:, 1:], tr['y'][b])
+            opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step(); tl += l.item() * len(b)
+        net.eval()
+        with torch.no_grad():
+            m, _ = net(va['kx'], va['hist']); v = masked_mse(m[:, 1:], va['y']).item()
+        log.append((ep, tl / N, v, time.time() - t0))
+        if v < best - 1e-6: best, bstate, bad = v, {k: x.clone() for k, x in net.state_dict().items()}, 0
+        else:
+            bad += 1
+            if bad >= (10 if ROLL else 30): break
+        if ROLL or ep % 10 == 0: print('stage1', 'spline' if spline else 'learned', ep, round(tl / N, 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+    net.load_state_dict(bstate); net.eval(); tmp = path.with_suffix('.tmp'); torch.save(bstate, tmp); tmp.replace(path)
+    return net, log
+
+
+# ------------------------------------------------------------------ stage 2: SDE head
+BSUB = {'SW_bu': [0], 'SW_but': [0, 7, 8, 9, 10, 11], 'SW_buH': [0, 1, 2, 3, 4, 5, 6]}   # input columns seen by b (see SDEHead.feats)
+
+
+class SDEHead(nn.Module):
+    def __init__(self, mode='neural', deriv=True, dh=32, k0=False, bsub=None, chist=False, ou=False):
+        super().__init__()
+        self.mode, self.deriv, self.k0, self.bsub, self.chist, self.ou = mode, deriv, k0, bsub, chist, ou
+        if ou:   # dU = -lam U dt + gam dB^U, U0 = w . c_H ; U added to the drift of u
+            self.lam = nn.Parameter(torch.tensor(math.log(math.exp(0.3) - 1))); self.gam = nn.Parameter(torch.tensor(math.log(math.exp(0.05) - 1)))
+            self.U0 = nn.Linear(3, 1)
+            with torch.no_grad(): self.U0.weight.zero_(); self.U0.bias.zero_()
+        ik, ib = math.log(math.exp(0.3) - 1), math.log(math.exp(0.6) - 1)     # kappa ~ 0.3 /h (error decorrelation ~3-4 h), b ~ 0.6
+        if mode == 'neural':
+            self.proj = nn.Linear(dh, 4)
+            self.net = nn.Sequential(nn.Linear(15 if chist else 12, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 2))
+            with torch.no_grad():
+                self.net[-1].weight.mul_(0.1); self.net[-1].bias.copy_(torch.tensor([ik, ib]))
+            if bsub is not None:   # separate diffusion network on a subset of the inputs
+                self.bnet = nn.Sequential(nn.Linear(len(bsub), 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 1))
+                with torch.no_grad():
+                    self.bnet[-1].weight.mul_(0.1); self.bnet[-1].bias.fill_(ib)
+        elif mode == 'const':
+            self.kb = nn.Parameter(torch.tensor([ik, ib]))
+        elif mode == 'auto':   # autonomous: drift f(u), diffusion b(u)
+            self.net = nn.Sequential(nn.Linear(1, 32), nn.GELU(), nn.Linear(32, 32), nn.GELU(), nn.Linear(32, 2))
+            with torch.no_grad():
+                self.net[-1].weight.mul_(0.1); self.net[-1].bias.copy_(torch.tensor([0.0, ib]))
+
+    def feats(self, u, mu, rate, H, t, doy):
+        """columns: 0 u | 1 m | 2 dm/dt*0.25 | 3-6 P H | 7 lead/24 | 8-9 hour sin/cos | 10-11 doy sin/cos | (12-14 history context)"""
+        hod = (doy[:, 1] + t) % 24     # doy = [day-of-year fraction, origin hour BJT, history context x3]
+        x = [u[:, None], mu[:, None], rate[:, None] * 0.25, self.proj(H),
+             torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None], torch.cos(2 * math.pi * hod / 24)[:, None],
+             torch.sin(2 * math.pi * doy[:, 0])[:, None], torch.cos(2 * math.pi * doy[:, 0])[:, None]]
+        if self.chist: x.append(doy[:, 2:5])
+        return torch.cat(x, -1)
+
+    def kapb(self, u, mu, rate, H, t, doy):
+        if self.mode == 'const':
+            return Fn.softplus(self.kb[0]).expand_as(u), Fn.softplus(self.kb[1]).expand_as(u)
+        x = self.feats(u, mu, rate, H, t, doy); o = self.net(x); kap, b = Fn.softplus(o[:, 0]), Fn.softplus(o[:, 1])
+        if self.bsub is not None: b = Fn.softplus(self.bnet(x[:, self.bsub])[:, 0])
+        if self.k0: kap = torch.zeros_like(kap)
+        return kap, b
+
+    def coef(self, u, mu, rate, H, t, doy):
+        """-> drift, diffusion amplitude b (before sqrt(u(1-u)+delta)) ; all [N]"""
+        if self.mode == 'auto':
+            o = self.net(u[:, None]); return 0.3 * torch.tanh(o[:, 0]), Fn.softplus(o[:, 1])
+        kap, b = self.kapb(u, mu, rate, H, t, doy)
+        return (rate if self.deriv else 0.0) + kap * (mu - u), b
+
+
+def make_head(v):
+    mode = 'const' if v == 'SW_const' else 'auto' if v == 'SW_auto' else 'neural'
+    return SDEHead(mode=mode, deriv=(v != 'SW_noderiv'), k0=(v == 'SW_k0'), bsub=BSUB.get(v), chist=(v == 'SW_cH'), ou=(v == 'SW_U')).to(DEV)
+
+
+def simulate(head, x0, m, H, doy, M):
+    """projected Euler-Maruyama, 5-min substeps. x0 [B], m [B,97] (power units), H [B,97,dh] -> ens [B,M,96] (power)
+    (latent head: m = kx, H = hist, see LatentSDE; simulated in chunks of 128 days)"""
+    if getattr(head, 'mode', '') == 'latent':
+        return torch.cat([head.simulate(m[st:st + 128], H[st:st + 128], M) for st in range(0, len(m), 128)])
+    B = len(x0)
+    u = (x0 / 1.05).clamp(0, 1).repeat_interleave(M); mu = (m / 1.05).repeat_interleave(M, 0); Hh = H.repeat_interleave(M, 0)
+    dd = doy.repeat_interleave(M, 0); out = []
+    ou = getattr(head, 'ou', False)
+    if ou: U = (head.U0(torch.cat([dd[:, 2:5], Hh[:, 0, -32:]], -1)) if getattr(head, 'u0h', False) else head.U0(dd[:, 2:5]))[:, 0]   # u0h: U(0) | c_y
+    car = getattr(head, 'car', False)
+    if car:   # stationary slow level offset (CAR(2)): dV = -lv V dt + gv dB', dX = kx (V - X) dt, observed u = clamp(w + s(w) X), X(0)=V(0)=0
+        V = torch.zeros_like(u); X = torch.zeros_like(u)
+        lv, gv, kx = Fn.softplus(head.clam), Fn.softplus(head.cgam), Fn.softplus(head.ckap)
+    for k in range(K):
+        rate = (mu[:, k + 1] - mu[:, k]) / 0.25
+        for j in range(NSUB):
+            fr = j / NSUB; t = k * 0.25 + j * DT
+            mun = mu[:, k] + fr * (mu[:, k + 1] - mu[:, k]); Hn = Hh[:, k] + fr * (Hh[:, k + 1] - Hh[:, k])
+            dr, b = head.coef(u, mun, rate, Hn, t, dd)
+            if ou: dr = dr + U
+            u = (u + dr * DT + b * torch.sqrt(u * (1 - u) + DELTA) * math.sqrt(DT) * torch.randn_like(u)).clamp(0, 1)
+            if ou:
+                gm = head.gmul(Hn) if getattr(head, 'gmul', None) is not None else 1.0   # J_SW_cdeaU_gH: gam(H, |dH/dt|)
+                U = U - Fn.softplus(head.lam) * U * DT + Fn.softplus(head.gam) * gm * math.sqrt(DT) * torch.randn_like(U)
+            if car:
+                X = X + kx * (V - X) * DT; V = V - lv * V * DT + gv * math.sqrt(DT) * torch.randn_like(V)
+        if car: out.append((u + 2.0 * torch.sqrt(u * (1 - u) + DELTA) * X).clamp(0, 1)); continue
+        out.append(u)
+    return 1.05 * torch.stack(out, -1).view(B, M, K)
+
+
+def onestep_nll(head, x0, m, H, doy, y):
+    """Gaussian transition likelihood of the observed 15-min path (one Euler step of 15 min, tracking term integrated exactly)"""
+    uo = torch.cat([x0[:, None], y], 1) / 1.05; mu = m / 1.05; tot, cnt = 0.0, 0
+    for k in range(K):
+        a, b_ = uo[:, k], uo[:, k + 1]; msk = torch.isfinite(a) & torch.isfinite(b_)
+        if msk.sum() == 0: continue
+        a, b_ = a[msk].clamp(0, 1), b_[msk]
+        rate = (mu[msk, k + 1] - mu[msk, k]) / 0.25
+        dr, bb = head.coef(a, mu[msk, k], rate, H[msk, k], k * 0.25, doy[msk])
+        mean = a + dr * 0.25; var = bb ** 2 * (a * (1 - a) + DELTA) * 0.25 + 1e-5
+        tot = tot + (0.5 * torch.log(var) + 0.5 * (b_ - mean) ** 2 / var).sum(); cnt += int(msk.sum())
+    return tot / max(cnt, 1)
+
+
+def ens_loss(ens, y):
+    """fair CRPS 15 min + fair CRPS hourly + fair energy score / sqrt(K); ens [B,M,K]"""
+    M = ens.shape[1]; msk = torch.isfinite(y); yv = torch.nan_to_num(y)
+    def fcrps(E, o, mk):
+        a = (E - o[:, None]).abs().mean(1)
+        bsum = (E[:, :, None] - E[:, None]).abs().sum((1, 2)) / (M * (M - 1))
+        return (a - 0.5 * bsum)[mk].mean()
+    l = fcrps(ens, yv, msk)
+    Eh = ens.view(len(ens), M, 24, 4).mean(-1); oh = yv.view(-1, 24, 4).mean(-1); mh = msk.view(-1, 24, 4).all(-1)
+    l = l + fcrps(Eh, oh, mh)
+    full = msk.all(1)
+    if full.any():
+        E, O = ens[full], yv[full]
+        e1 = torch.linalg.norm(E - O[:, None], dim=-1).mean(1)
+        e2 = torch.linalg.norm(E[:, :, None] - E[:, None], dim=-1).sum((1, 2)) / (M * (M - 1))
+        l = l + ((e1 - 0.5 * e2) / math.sqrt(K)).mean()
+    return l
+
+
+# ------------------------------------------------------------------ evaluation (same metrics as proto_models.evaluate)
+def fair_crps_np(ens, obs):
+    M = ens.shape[1]; a = np.mean(np.abs(ens - obs[:, None]), 1); b = np.zeros_like(a)
+    for i in range(M - 1): b += np.sum(np.abs(ens[:, i:i + 1] - ens[:, i + 1:]), 1)
+    return a - b / (M * (M - 1))
+
+
+def evaluate(ens, obs, dayid):
+    m = np.isfinite(obs); out = {}
+    c = fair_crps_np(ens, np.nan_to_num(obs)); out['CRPS_15min'] = float(c[m].mean())
+    eh = ens.reshape(*ens.shape[:2], 24, 4).mean(-1); oh = obs.reshape(-1, 24, 4); mh = np.isfinite(oh).all(-1); oh = oh.mean(-1)
+    out['CRPS_hourly'] = float(fair_crps_np(eh, np.nan_to_num(oh))[mh].mean())
+    mean = ens.mean(1); med = np.median(ens, 1)
+    out['RMSE_mean'] = float(np.sqrt(np.mean((mean - obs)[m] ** 2))); out['MAE_median'] = float(np.mean(np.abs(med - obs)[m]))
+    for q, nm in [(0.1, '80'), (0.05, '90')]:
+        lo, hi = np.quantile(ens, q, 1), np.quantile(ens, 1 - q, 1)
+        out['cover' + nm] = float(np.mean(((obs >= lo) & (obs <= hi))[m])); out['width' + nm] = float(np.mean((hi - lo)[m]))
+    out['spread_skill'] = float(np.mean(ens.std(1)[m]) / out['RMSE_mean'])
+    full = m.all(1); E, O = ens[full], obs[full]; Mn = E.shape[1]
+    es1 = np.mean(np.linalg.norm(E - O[:, None], axis=2), 1); es2 = np.zeros(len(E))
+    for i in range(Mn): es2 += np.linalg.norm(E[:, i:i + 1] - E, axis=2).sum(1)
+    out['ES'] = float(np.mean(es1 - es2 / (2 * Mn * Mn)))
+    io, jo = np.triu_indices(K, 1); vs = np.zeros(len(E))
+    for st in range(0, len(io), 1000):
+        ii, j2 = io[st:st + 1000], jo[st:st + 1000]
+        vs += np.sum((np.abs(O[:, ii] - O[:, j2]) ** 0.5 - np.mean(np.abs(E[:, :, ii] - E[:, :, j2]) ** 0.5, 1)) ** 2, 1)
+    out['VS_p0.5'] = float(np.mean(vs))
+    dev_e = ens - mean[:, None]; dev_o = obs - mean
+    def ac(x, L):
+        a, b = x[..., :-L].ravel(), x[..., L:].ravel(); k = np.isfinite(a) & np.isfinite(b); return float(np.corrcoef(a[k], b[k])[0, 1])
+    out['autocorr_dev'] = {f'lag{L * 15}min': {'scen': ac(dev_e, L), 'obs': ac(dev_o, L)} for L in [1, 4, 12, 24]}
+    out['std_15min_increment'] = {'scen': float(np.std(np.diff(ens, axis=2))), 'obs': float(np.nanstd(np.diff(obs, axis=1)))}
+    pit = (ens < obs[:, None]).mean(1)[m]; out['PIT_hist10'] = np.histogram(pit, bins=10, range=(0, 1))[0].tolist()
+    out['bound_violation'] = float(np.mean((ens < -1e-6) | (ens > 1.05 + 1e-6)))
+    cd = np.where(m, c, np.nan); out['_per_day_crps'] = {int(d): float(np.nanmean(cd[i])) for i, d in enumerate(dayid)}
+    return out
+
+
+def pit_corr(z):
+    C = np.ma.corrcoef(np.ma.masked_invalid(z), rowvar=False).filled(0)
+    np.fill_diagonal(C, 1); w, V = np.linalg.eigh(C); C = (V * np.clip(w, 1e-4, None)) @ V.T
+    d = np.sqrt(np.diag(C)); return C / d[:, None] / d[None]
+
+
+@torch.no_grad()
+def stage1_diag(net):
+    """mechanism diagnostics of a trained stage-1 WODE on the test set:
+    (1) frozen-weather drift: all hourly weather knots set to the origin frame (time channels unchanged); mean |m(t) - m(0)| at
+        3 / 12 / 24 h = how far the model moves without any weather change (implicit autonomous evolution), vs observed |y(t) - u0|;
+    (2) autonomous models: |a| / |F dH| along the test paths and the forecast change / MAE when a(.) is switched off."""
+    d = DATA[2]; y = d['y'].cpu().numpy(); mk = np.isfinite(y); u0 = d['hist'][:, -1].cpu().numpy(); out = {}
+    def run(kx):
+        return torch.cat([net(kx[st:st + 256], d['hist'][st:st + 256])[0] for st in range(0, len(kx), 256)]).cpu().numpy()
+    m = run(d['kx']); kc = d['kx'].clone(); kc[..., :12] = kc[:, :1, :12]; mc = run(kc); L = {'3h': 12, '12h': 48, '24h': 96}
+    out['frozen_drift'] = {k: float(np.abs(mc[:, i] - mc[:, 0]).mean()) for k, i in L.items()}
+    out['real_drift'] = {k: float(np.abs(m[:, i] - m[:, 0]).mean()) for k, i in L.items()}
+    out['obs_change'] = {k: float(np.nanmean(np.abs(y[:, i - 1] - u0))) for k, i in L.items()}
+    blk = {'0-3h': slice(0, 12), '3-12h': slice(12, 48), '12-24h': slice(48, 96)}; e = np.abs(m[:, 1:] - y)
+    out['MAE_blk'] = {k: float(np.nanmean(np.where(mk, e, np.nan)[:, sl])) for k, sl in blk.items()}
+    if net.auto:
+        net._dg = []; run(d['kx']); g = np.array(net._dg); net._dg = None; out['norm_a'], out['norm_cde'] = float(g[:, 0].mean()), float(g[:, 1].mean())
+        net.a_off = True; m1 = run(d['kx']); net.a_off = False; e1 = np.abs(m1[:, 1:] - y)
+        out['a_off_dm'] = {k: float(np.abs(m1[:, 1:] - m[:, 1:])[:, sl].mean()) for k, sl in blk.items()}
+        out['a_off_MAE_blk'] = {k: float(np.nanmean(np.where(mk, e1, np.nan)[:, sl])) for k, sl in blk.items()}
+    return out
+
+
+@torch.no_grad()
+def mean_path(net, s):
+    d = DATA[s]; ms, Hs = [], []
+    for st in range(0, len(d['day']), 256):
+        m, H = net(d['kx'][st:st + 256], d['hist'][st:st + 256]); ms.append(m); Hs.append(H)
+    return torch.cat(ms), torch.cat(Hs)
+
+
+def val_score(head, mv, Hv, M=16):
+    d = DATA[1]; g = torch.Generator(device=DEV)
+    torch.manual_seed(1234)
+    with torch.no_grad():
+        ens = simulate(head, d['hist'][:, -1], mv, Hv, d['doy'], M).cpu().numpy()
+    obs = d['y'].cpu().numpy(); r = evaluate(ens, obs, d['day'])
+    return r['CRPS_15min'] + r['CRPS_hourly']
+
+
+def train_sde(variant, mpath):
+    head = make_head(variant)
+    seed_all(SEED + 7)
+    (mt, Ht), (mv, Hv) = mpath[0], mpath[1]
+    tr = DATA[0]; N = len(tr['day']); log = []
+    do_nll = variant not in ('SW_crpsonly', 'SW_U'); do_crps = variant != 'SW_nllonly'
+    if variant == 'SW_U':   # start from the trained SW head (U0 = 0, small gamma), fine-tune with the multi-step loss
+        head.load_state_dict(torch.load(R / f'head_f{FARM}_SW{RT}_s{SEED}.pt', map_location=DEV), strict=False); log.append('init_from_SW')
+    if do_nll:   # 2a: one-step transition likelihood (all 15-min transitions)
+        opt = torch.optim.Adam(head.parameters(), lr=3e-3); best, bst, bad = 1e9, None, 0
+        for ep in range(200):
+            l = onestep_nll(head, tr['hist'][:, -1], mt, Ht, tr['doy'], tr['y'])
+            opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(head.parameters(), 1.0); opt.step()
+            with torch.no_grad():
+                v = onestep_nll(head, DATA[1]['hist'][:, -1], mv, Hv, DATA[1]['doy'], DATA[1]['y']).item()
+            if v < best - 1e-5: best, bst, bad = v, {k: x.clone() for k, x in head.state_dict().items()}, 0
+            else:
+                bad += 1
+                if bad >= 20: break
+            if ep % 20 == 0: print(variant, 'nll', ep, round(l.item(), 4), round(v, 4), flush=True)
+        head.load_state_dict(bst); log.append(('nll_best_val', best))
+    if do_crps:  # 2b: multi-step fair CRPS + ES on simulated day-ahead trajectories
+        opt = torch.optim.Adam(head.parameters(), lr=1e-3 if (do_nll or variant == 'SW_U') else 3e-3)
+        best = val_score(head, mv, Hv); bst = {k: x.clone() for k, x in head.state_dict().items()}; bad = 0; log.append(('crps_init_val', best))
+        bs = 64
+        for ep in range(25 if ROLL else 60):
+            perm = torch.randperm(N, device=DEV); t0 = time.time(); tl = 0
+            for st in range(0, N, bs):
+                b = perm[st:st + bs]
+                ens = simulate(head, tr['hist'][b, -1], mt[b], Ht[b], tr['doy'][b], 8 if variant == 'SW_M8' else 4)
+                l = ens_loss(ens, tr['y'][b]); opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(head.parameters(), 1.0); opt.step(); tl += l.item() * len(b)
+            v = val_score(head, mv, Hv); log.append((ep, tl / N, v, time.time() - t0))
+            if v < best - 1e-5: best, bst, bad = v, {k: x.clone() for k, x in head.state_dict().items()}, 0
+            else:
+                bad += 1
+                if bad >= (5 if ROLL else 8): break
+            print(variant, 'crps', ep, round(tl / N, 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+        head.load_state_dict(bst)
+    return head, log
+
+
+# ------------------------------------------------------------------ joint (end-to-end) variants
+def add_ou(head):
+    """slow stochastic component (Iversen et al. 2017, R_t): du += U dt, dU = -lam U dt + gam dB, U(0) = w . c_H (zero init)"""
+    head.ou = True
+    head.lam = nn.Parameter(torch.tensor(math.log(math.exp(0.3) - 1))); head.gam = nn.Parameter(torch.tensor(math.log(math.exp(0.05) - 1)))
+    head.U0 = nn.Linear(3, 1)
+    with torch.no_grad(): head.U0.weight.zero_(); head.U0.bias.zero_()
+    return head
+
+
+class FreeHead(nn.Module):
+    """unstructured drift: du = f(u, NWP latent path, its tendency, time) dt + b(.) sqrt(u(1-u)+delta) dW  (no mean path m, no
+    tracking / reversion structure). H here = [latent weather path, its 15-min tendency] (2 x 32)."""
+    def __init__(self, dh=64):
+        super().__init__(); self.mode, self.deriv = 'free', False
+        self.proj = nn.Linear(dh, 8)
+        self.net = nn.Sequential(nn.Linear(14, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 2))
+        with torch.no_grad():
+            self.net[-1].weight.mul_(0.1); self.net[-1].bias.copy_(torch.tensor([0.0, math.log(math.exp(0.6) - 1)]))
+
+    def coef(self, u, mu, rate, H, t, doy):
+        hod = (doy[:, 1] + t) % 24
+        x = torch.cat([u[:, None], self.proj(H), torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None],
+                       torch.cos(2 * math.pi * hod / 24)[:, None], torch.sin(2 * math.pi * doy[:, 0])[:, None],
+                       torch.cos(2 * math.pi * doy[:, 0])[:, None]], -1)
+        o = self.net(x); return 2.0 * torch.tanh(o[:, 0]), Fn.softplus(o[:, 1])
+
+
+class CDEHead(nn.Module):
+    """direct power-space Neural controlled SDE (no mean path, no power decoder):
+       du = [F(u, H, c_y) . dH/dt + a(u, H, c_y, tau, hour)] dt + b(u, H, c_y) sqrt(u(1-u)+delta) dW ,  u(0) = observed power
+       F: 1 x 32 weather-response vector (state-aware CDE drift, Kidger et al. 2020 in the observable power state);
+       a: autonomous term (variant SW_cdea*, zero output at init) ; H here = [latent weather path, its tendency, c_y] (3 x 32)"""
+    def __init__(self, dh=32, auto=False):
+        super().__init__(); self.mode, self.deriv, self.auto, self.dh = 'free', False, auto, dh
+        self.hn = nn.LayerNorm(dh)
+        self.F = nn.Sequential(nn.Linear(1 + 2 * dh, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, dh))
+        self.F_scale = nn.Parameter(torch.full((dh,), -1.5))
+        self.b = nn.Sequential(nn.Linear(1 + 2 * dh, 64), nn.GELU(), nn.Linear(64, 1))
+        with torch.no_grad(): self.b[-1].weight.mul_(0.1); self.b[-1].bias.fill_(math.log(math.exp(0.6) - 1))
+        if auto:
+            self.a = nn.Sequential(nn.Linear(4 + 2 * dh, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 1))
+            with torch.no_grad(): self.a[-1].weight.zero_(); self.a[-1].bias.zero_()
+
+    def coef(self, u, mu, rate, H, t, doy):
+        d = self.dh; Hl, Hd, cy = self.hn(H[:, :d]), H[:, d:2 * d], H[:, 2 * d:3 * d]
+        x = torch.cat([u[:, None], Hl, cy], -1)
+        Fv = torch.tanh(self.F(x)) * Fn.softplus(self.F_scale)
+        dr = (Fv * Hd).sum(-1)
+        if self.auto:
+            hod = (doy[:, 1] + t) % 24
+            xa = torch.cat([x, torch.full_like(u[:, None], t / 24), torch.sin(2 * math.pi * hod / 24)[:, None], torch.cos(2 * math.pi * hod / 24)[:, None]], -1)
+            dr = dr + 2.0 * torch.tanh(self.a(xa)[:, 0])
+        return dr, Fn.softplus(self.b(x)[:, 0])
+
+
+FREEV = ('SW_free', 'SW_cde', 'SW_cdea', 'SW_cdea_c', 'SW_freeU', 'SW_cdeaU')   # trained from scratch (encoder only provides the weather path)
+
+
+def train_joint(variant, mp, net0):
+    """SW_e2e     : stage-wise model (stage-1 WODE + SW head) fine-tuned jointly end-to-end with the multi-step CRPS/ES loss
+       SW_free    : FreeHead + WODE encoder (only its latent weather path is used) trained end-to-end from scratch
+                    (one-step NLL, then multi-step CRPS/ES), no mean path
+       SW_free_pre: same as SW_free but the encoder is initialised from the stage-1 WODE"""
+    import copy
+    seed_all(SEED + 11)
+    free = variant.startswith(('SW_free', 'SW_cde')); log = []
+    net = WODE().to(DEV) if variant in FREEV else copy.deepcopy(net0)
+    dHt = lambda H: torch.cat([H[:, 1:] - H[:, :-1], H[:, -1:] - H[:, -2:-1]], 1) / 0.25
+    if variant.startswith('SW_cde'):
+        head = CDEHead(auto=variant.startswith('SW_cdea'))
+        head = (add_ou(head) if variant.endswith('U') else head).to(DEV)
+        feats = lambda m, H: (torch.zeros_like(m), torch.cat([H, dHt(H), net._cy[:, None].expand(-1, H.shape[1], -1)], -1))
+    elif free:
+        head = FreeHead()
+        head = (add_ou(head) if variant.endswith('U') else head).to(DEV)
+        feats = lambda m, H: (torch.zeros_like(m), torch.cat([H, dHt(H)], -1))
+    else:
+        head = SDEHead('neural', ou=(variant == 'SW_Ue2e')).to(DEV); hp = R / f'head_f{FARM}_SW{RT}_s{SEED}.pt'
+        if hp.exists(): head.load_state_dict(torch.load(hp, map_location=DEV), strict=False); log.append('init_head_from_SW')
+        else: head, _ = train_sde('SW', mp); log.append('trained_SW_head_first')
+        feats = lambda m, H: (m, H)
+    def fwd(s, b):
+        m, H = net(DATA[s]['kx'][b], DATA[s]['hist'][b]); return feats(m, H)
+    @torch.no_grad()
+    def paths(s):
+        net.eval(); n = len(DATA[s]['day']); out = [fwd(s, torch.arange(st, min(st + 256, n), device=DEV)) for st in range(0, n, 256)]
+        return torch.cat([o[0] for o in out]), torch.cat([o[1] for o in out])
+    snap = lambda: ({k: x.clone() for k, x in net.state_dict().items()}, {k: x.clone() for k, x in head.state_dict().items()})
+    tr = DATA[0]; N = len(tr['day'])
+    if free and variant != 'SW_cdea_c':   # phase A: one-step transition NLL, encoder + head jointly (SW_cdea_c: CRPS only)
+        opt = torch.optim.Adam([{'params': net.parameters(), 'lr': 1e-3 if variant in FREEV else 2e-4}, {'params': head.parameters(), 'lr': 3e-3}])
+        best, bst, bad = 1e9, None, 0
+        for ep in range(60):
+            net.train(); perm = torch.randperm(N, device=DEV)
+            for st in range(0, N, 256):
+                b = perm[st:st + 256]; m, H = fwd(0, b)
+                l = onestep_nll(head, tr['hist'][b, -1], m, H, tr['doy'][b], tr['y'][b])
+                opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(list(net.parameters()) + list(head.parameters()), 1.0); opt.step()
+            mv, Hv = paths(1)
+            with torch.no_grad(): v = onestep_nll(head, DATA[1]['hist'][:, -1], mv, Hv, DATA[1]['doy'], DATA[1]['y']).item()
+            if v < best - 1e-5: best, bst, bad = v, snap(), 0
+            else:
+                bad += 1
+                if bad >= 6: break
+            print(variant, 'nll', ep, round(l.item(), 4), round(v, 4), flush=True)
+        net.load_state_dict(bst[0]); head.load_state_dict(bst[1]); log.append(('nll_best_val', best))
+    # phase B: multi-step fair CRPS + ES on simulated trajectories, gradients through the SDE into the encoder / WODE
+    lr_net = 1e-4 if variant in ('SW_e2e', 'SW_Ue2e') else 1e-3 if variant == 'SW_cdea_c' else 3e-4
+    opt = torch.optim.Adam([{'params': net.parameters(), 'lr': lr_net}, {'params': head.parameters(), 'lr': 3e-4 if variant == 'SW_e2e' else 1e-3}])
+    mv, Hv = paths(1); best = val_score(head, mv, Hv); bst = snap(); bad = 0; log.append(('crps_init_val', best))
+    for ep in range(25 if ROLL else 60):
+        net.train(); perm = torch.randperm(N, device=DEV); t0 = time.time(); tl = 0
+        for st in range(0, N, 64):
+            b = perm[st:st + 64]; m, H = fwd(0, b)
+            ens = simulate(head, tr['hist'][b, -1], m, H, tr['doy'][b], 4)
+            l = ens_loss(ens, tr['y'][b]); opt.zero_grad(); l.backward()
+            nn.utils.clip_grad_norm_(list(net.parameters()) + list(head.parameters()), 1.0); opt.step(); tl += l.item() * len(b)
+        mv, Hv = paths(1); v = val_score(head, mv, Hv); log.append((ep, tl / N, v, time.time() - t0))
+        if v < best - 1e-5: best, bst, bad = v, snap(), 0
+        else:
+            bad += 1
+            if bad >= 5: break
+        print(variant, 'crps', ep, round(tl / N, 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+    net.load_state_dict(bst[0]); head.load_state_dict(bst[1]); net.eval()
+    torch.save(bst[0], R / f'joint_net_f{FARM}_{variant}{RT}_s{SEED}.pt')
+    return head, log, {s: paths(s) for s in (0, 1, 2)}
+
+
+class LatentSDE(nn.Module):
+    """latent neural SDE in the WODE power state z (A3 of the WODE->SDE proposal):
+       dz = [F(z,H) dH/dt + b(z,H)] dt + diag softplus(s(z,H)) dW ,  x = 1.05 sigmoid(D(z))
+    F, D, encoders and weather path from the stage-1 WODE (fine-tuned); the weather residual ODE does not depend on z and
+    is integrated once (RK4, 5-min steps); z by Euler-Maruyama with 5-min steps."""
+    def __init__(self, net, use_b=True, use_sig=True, use_c=False, du=0):
+        super().__init__(); self.mode = 'latent'; self.net = net; dz, dh = net.dz, net.dh
+        self.use_b, self.use_sig, self.use_c, self.du = use_b, use_sig, use_c, du
+        ci = dz + dh + (8 if use_c else 0)
+        if use_c: self.cp = nn.Linear(32, 8)                       # projection of the WODE history context c_H
+        self.b = nn.Sequential(nn.Linear(ci, 64), nn.GELU(), nn.Linear(64, dz))
+        self.s = nn.Sequential(nn.Linear(ci, 64), nn.GELU(), nn.Linear(64, dz))
+        with torch.no_grad():
+            self.b[-1].weight.zero_(); self.b[-1].bias.zero_(); self.s[-1].weight.mul_(0.1); self.s[-1].bias.fill_(-2.0)
+        if du:   # OU stochastic trend: dU = -lam U dt + Gamma(H, c_H) dB^U ; drift += A U ; U0 = phi_U(c_H)
+            self.lam = nn.Parameter(torch.full((du,), math.log(math.exp(0.3) - 1)))
+            self.A = nn.Linear(du, dz, bias=False)
+            self.G = nn.Sequential(nn.Linear(dh + (8 if use_c else 0), 32), nn.GELU(), nn.Linear(32, du))
+            self.U0 = nn.Linear(32, du)
+            with torch.no_grad():
+                self.A.weight.mul_(0.3); self.G[-1].weight.mul_(0.1); self.G[-1].bias.fill_(-1.0); self.U0.weight.mul_(0.1); self.U0.bias.zero_()
+
+    def wpath(self, t, r, sp, kn):
+        n = self.net; hb, hbd, k, s = sp(t); hk, hk1 = kn[:, k], kn[:, k + 1]
+        rd = torch.tanh(n.g(torch.cat([r, hb, hk, hk1, torch.full_like(r[:, :1], s)], -1))) * Fn.softplus(n.g_scale)
+        a = torch.sigmoid(n.gate(torch.cat([hk, hk1], -1)))
+        gm, gmd = a * s * s * (1 - s) ** 2, a * 2 * s * (1 - s) * (1 - 2 * s)
+        return rd, hb + gm * r, hbd + gmd * r + gm * rd
+
+    def simulate(self, kx, hist, M):
+        n = self.net
+        hs, (hl, _) = n.henc(hist[..., None]); cy = n.hsum(torch.cat([hs.mean(1), hl[-1]], -1))
+        ws, (wl, _) = n.wenc(kx); kn = n.knot(ws); cx = n.wsum(torch.cat([kn.mean(1), wl[-2], wl[-1]], -1)); ctx = torch.cat([cy, cx], -1)
+        p0 = hist[:, -1:] + 0.1 * torch.tanh(n.init_p(ctx)); z = n.p2z(p0) + n.zres(ctx); r = n.r0(cx); sp = Herm(kn)
+        Hs, Hds = [], []
+        for j in range(K * NSUB):   # weather path at the start of each 5-min step (RK4 for r)
+            t = j * DT; k1, H, Hd = self.wpath(t, r, sp, kn); Hs.append(H); Hds.append(Hd)
+            k2, _, _ = self.wpath(t + DT / 2, r + DT / 2 * k1, sp, kn); k3, _, _ = self.wpath(t + DT / 2, r + DT / 2 * k2, sp, kn)
+            k4, _, _ = self.wpath(t + DT, r + DT * k3, sp, kn); r = r + DT / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        B = len(kx); z = z.repeat_interleave(M, 0); out = []
+        cc = self.cp(cy).repeat_interleave(M, 0) if self.use_c else None
+        if self.du: U = self.U0(cy).repeat_interleave(M, 0); lam = Fn.softplus(self.lam)
+        for j in range(K * NSUB):
+            H, Hd = Hs[j].repeat_interleave(M, 0), Hds[j].repeat_interleave(M, 0)
+            hn = n.hn(H); zi = torch.cat([n.zn(z), hn] + ([cc] if self.use_c else []), -1)
+            Fm = torch.tanh(n.f(torch.cat([n.zn(z), hn], -1))).view(-1, n.dz, n.dh) * Fn.softplus(n.f_scale)
+            dr = torch.bmm(Fm, Hd.unsqueeze(-1)).squeeze(-1)
+            if self.use_b: dr = dr + self.b(zi)
+            if self.du: dr = dr + self.A(U)
+            z = z + dr * DT
+            if self.use_sig: z = z + Fn.softplus(self.s(zi)) * math.sqrt(DT) * torch.randn_like(z)
+            if self.du:
+                gi = torch.cat([hn] + ([cc] if self.use_c else []), -1)
+                U = U - lam * U * DT + Fn.softplus(self.G(gi)) * math.sqrt(DT) * torch.randn_like(U)
+            if j % NSUB == NSUB - 1: out.append(1.05 * torch.sigmoid(n.dec(z)[..., 0]))
+        return torch.stack(out, -1).view(B, M, K)
+
+
+LAT = {'SW_latent': dict(), 'SW_lat_b0': dict(use_b=False), 'SW_lat_cH': dict(use_c=True), 'SW_lat_U': dict(use_c=True, du=4),
+       'SW_lat_Uonly': dict(use_c=True, du=4, use_sig=False), 'SW_lat_scratch': dict(use_c=True)}
+
+
+def train_latent(net0, variant='SW_latent'):
+    import copy
+    seed_all(SEED + 13); scratch = variant == 'SW_lat_scratch'
+    net = WODE().to(DEV) if scratch else copy.deepcopy(net0); head = LatentSDE(net, **LAT[variant]).to(DEV); log = []
+    newp = [p for nm, p in head.named_parameters() if not nm.startswith('net.')]
+    opt = torch.optim.Adam([{'params': net.parameters(), 'lr': 1e-3 if scratch else 1e-4}, {'params': newp, 'lr': 1e-3}])
+    tr, va = DATA[0], DATA[1]; N = len(tr['day'])
+    def vs():
+        net.eval(); torch.manual_seed(1234)
+        with torch.no_grad(): ens = simulate(head, None, va['kx'], va['hist'], va['doy'], 16).cpu().numpy()
+        r = evaluate(ens, va['y'].cpu().numpy(), va['day']); return r['CRPS_15min'] + r['CRPS_hourly']
+    snap = lambda: {k: x.clone() for k, x in head.state_dict().items()}
+    best = vs(); bst = snap(); bad = 0; log.append(('crps_init_val', best))
+    for ep in range((40 if scratch else 25) if ROLL else 60):
+        net.train(); perm = torch.randperm(N, device=DEV); t0 = time.time(); tl = 0
+        for st in range(0, N, 64):
+            b = perm[st:st + 64]; ens = head.simulate(tr['kx'][b], tr['hist'][b], 4)
+            l = ens_loss(ens, tr['y'][b]); opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(head.parameters(), 1.0); opt.step(); tl += l.item() * len(b)
+        v = vs(); log.append((ep, tl / N, v, time.time() - t0))
+        if v < best - 1e-5: best, bst, bad = v, snap(), 0
+        else:
+            bad += 1
+            if bad >= 5: break
+        print(variant, 'crps', ep, round(tl / N, 5), round(v, 5), round(time.time() - t0, 1), flush=True)
+    head.load_state_dict(bst); net.eval()
+    return head, log
+
+
+@torch.no_grad()
+def onestep_z(head, m, H, s):
+    """one-step standardized residuals of the observed test path under the fitted transition (15-min Euler step)"""
+    if head.mode in ('latent', 'free', 'auto') or getattr(head, 'ou', False): return None
+    d = DATA[s]; uo = torch.cat([d['hist'][:, -1:], d['y']], 1) / 1.05; mu = m / 1.05; zs = []
+    for k in range(K):
+        a, b_ = uo[:, k], uo[:, k + 1]; msk = torch.isfinite(a) & torch.isfinite(b_)
+        if msk.sum() == 0: continue
+        a = a[msk].clamp(0, 1); rate = (mu[msk, k + 1] - mu[msk, k]) / 0.25
+        dr, bb = head.coef(a, mu[msk, k], rate, H[msk, k], k * 0.25, d['doy'][msk])
+        zs.append(((b_[msk] - a - dr * 0.25) / torch.sqrt(bb ** 2 * (a * (1 - a) + DELTA) * 0.25 + 1e-5)).cpu().numpy())
+    z = np.concatenate(zs)
+    return dict(mean=float(z.mean()), std=float(z.std()), q=[float(x) for x in np.quantile(z, [0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99])],
+                frac_abs_gt2=float(np.mean(np.abs(z) > 2)), frac_abs_gt3=float(np.mean(np.abs(z) > 3)))
+
+
+@torch.no_grad()
+def kappa_b_profile(head, m, H, s):
+    """diagnostics: kappa and b along observed test paths, binned by observed power level and by lead hour"""
+    if head.mode in ('auto', 'free', 'latent'): return None
+    d = DATA[s]; y = d['y']; uo = torch.cat([d['hist'][:, -1:], y], 1) / 1.05; mu = m / 1.05
+    ks, bs_, lv, ld = [], [], [], []
+    for k in range(K):
+        a = uo[:, k]; msk = torch.isfinite(a)
+        if msk.sum() == 0: continue
+        rate = (mu[msk, k + 1] - mu[msk, k]) / 0.25
+        hod = (d['doy'][msk, 1] + k * 0.25) % 24
+        kap, b = head.kapb(a[msk].clamp(0, 1), mu[msk, k], rate, H[msk, k], k * 0.25, d['doy'][msk])
+        ks.append(kap.cpu().numpy()); bs_.append((b * torch.sqrt(a[msk] * (1 - a[msk]) + DELTA)).cpu().numpy())
+        lv.append(a[msk].cpu().numpy()); ld.append(np.full(int(msk.sum()), k))
+    ks, bs_, lv, ld = map(np.concatenate, (ks, bs_, lv, ld))
+    bins = np.linspace(0, 1, 11); li = np.clip(np.digitize(lv, bins) - 1, 0, 9)
+    return dict(kappa_by_level=[float(ks[li == i].mean()) if (li == i).any() else None for i in range(10)],
+                diffusion_by_level=[float(bs_[li == i].mean()) if (li == i).any() else None for i in range(10)],
+                kappa_by_lead_hour=[float(ks[ld // 4 == h].mean()) for h in range(24)],
+                diffusion_by_lead_hour=[float(bs_[ld // 4 == h].mean()) for h in range(24)],
+                kappa_mean=float(ks.mean()), kappa_p10_p90=[float(np.quantile(ks, 0.1)), float(np.quantile(ks, 0.9))])
+
+
+if __name__ == '__main__':
+    resf = R / f'result_f{FARM}_s{SEED}{RT}{os.environ.get("RTAG", "")}.json'   # one file per job (parallel jobs per farm)
+    res = json.loads(resf.read_text()) if resf.exists() else {}
+    res['_info'] = dict(farm=FARM, seed=SEED, n=[len(idx[s]) for s in (0, 1, 2)])
+    nets, paths = {}, {}
+    for v in VARIANTS:
+        t0 = time.time()
+        mA = re.match(r'^(.*)_A(z|zc|zH|lin|zHt|zHct)$', v); auto = mA.group(2) if mA else None; vb = mA.group(1) if mA else v
+        spline = vb == 'SW_spline'
+        key = 'spline' if spline else 'learned' + ('_A' + auto if auto else '')
+        if PW or NT: key = ('pw' if PW else 'learned') + ('_nt' if NT else '') + ('_A' + auto if auto else '')
+        if key not in nets:
+            nets[key], lg = train_stage1(spline, auto, pw=PW)
+            paths[key] = {s: mean_path(nets[key], s) for s in (0, 1, 2)}
+            mt = paths[key][2][0][:, 1:].cpu().numpy(); obs = DATA[2]['y'].cpu().numpy(); mk = np.isfinite(obs)
+            res[f'stage1_{key}'] = dict(test_MAE=float(np.abs(mt - obs)[mk].mean()), test_RMSE=float(np.sqrt(((mt - obs) ** 2)[mk].mean())),
+                                        epochs=len(lg) if isinstance(lg, list) else lg)
+            if os.environ.get('DIAG') == '1': res[f'diag_{key}'] = stage1_diag(nets[key])
+        mp = paths[key]; obs = DATA[2]['y'].cpu().numpy(); day = DATA[2]['day']
+        if vb == 'WODE_det':
+            m = mp[2][0][:, 1:].cpu().numpy(); r = evaluate(m[:, None].repeat(2, 1), obs, day)
+        elif vb == 'WODE_cop':
+            mv = mp[1][0][:, 1:].cpu().numpy(); ov = DATA[1]['y'].cpu().numpy(); ev = ov - mv
+            qb = np.quantile(mv[np.isfinite(ev)], np.linspace(0, 1, 11)); qb[0], qb[-1] = -1, 2
+            bi = lambda x: np.clip(np.digitize(x, qb) - 1, 0, 9)
+            sig = np.array([np.nanstd(ev[bi(mv) == i]) for i in range(10)]) + 1e-3
+            C = pit_corr(ev / sig[bi(mv)]); L = np.linalg.cholesky(C + 1e-6 * np.eye(K))
+            m = mp[2][0][:, 1:].cpu().numpy(); zz = np.random.default_rng(1).standard_normal((len(m), 50, K)) @ L.T
+            ens = np.clip(m[:, None] + sig[bi(m)][:, None] * zz, 0, 1.05); r = evaluate(ens, obs, day)
+            np.save(R / f'ens_f{FARM}_{v}{RT}_s{SEED}.npy', ens.astype(np.float16))
+        else:
+            hp = R / f'head_f{FARM}_{v}{RT}_s{SEED}.pt'
+            if v in ('SW_e2e', 'SW_Ue2e', 'SW_free_pre') + FREEV:
+                head, lg, mp = train_joint(v, mp, nets[key])
+                mj = mp[2][0][:, 1:].cpu().numpy()
+                if v == 'SW_e2e': res['stage1_e2e'] = dict(test_MAE=float(np.abs(mj - obs)[np.isfinite(obs)].mean()),
+                                                           test_RMSE=float(np.sqrt(((mj - obs) ** 2)[np.isfinite(obs)].mean())))
+            elif v in LAT:
+                head, lg = train_latent(nets[key], v); mp = {s: (DATA[s]['kx'], DATA[s]['hist']) for s in (0, 1, 2)}
+            elif os.environ.get('REUSE') == '1' and hp.exists():   # evaluation-only: reuse the trained SDE head
+                head = make_head(v); head.load_state_dict(torch.load(hp, map_location=DEV)); lg = 'reused'
+            else:
+                head, lg = train_sde(vb, mp)
+            if os.environ.get('INFL') == '1':   # spread inflation around the ensemble mean, lambda chosen on VALIDATION (CRPS 15 min + hourly)
+                torch.manual_seed(98)
+                with torch.no_grad():
+                    ev = simulate(head, DATA[1]['hist'][:, -1], mp[1][0], mp[1][1], DATA[1]['doy'], 50).cpu().numpy()
+                ov = DATA[1]['y'].cpu().numpy(); mvv = ev.mean(1, keepdims=True); grid = np.round(np.arange(0.8, 2.51, 0.05), 2)
+                def sc(E):
+                    rr = evaluate(E, ov, DATA[1]['day']); return rr['CRPS_15min'] + rr['CRPS_hourly']
+                lam = float(grid[int(np.argmin([sc(np.clip(mvv + l_ * (ev - mvv), 0, 1.05)) for l_ in grid]))])
+            torch.manual_seed(99)
+            with torch.no_grad():
+                ens = simulate(head, DATA[2]['hist'][:, -1], mp[2][0], mp[2][1], DATA[2]['doy'], 50).cpu().numpy()
+            r = evaluate(ens, obs, day); r['train_log'] = lg
+            if os.environ.get('INFL') == '1':
+                mt_ = ens.mean(1, keepdims=True); ei = np.clip(mt_ + lam * (ens - mt_), 0, 1.05)
+                ri = evaluate(ei, obs, day); ri['lambda_val'] = lam; res[v + RT + '_infl'] = ri
+                np.save(R / f'ens_f{FARM}_{v}{RT}_infl_s{SEED}.npy', ei.astype(np.float16))
+                print('RESULT', FARM, v + '_infl', round(ri['CRPS_15min'], 4), 'cover80', round(ri['cover80'], 3), 'lam', lam, flush=True)
+            r['coef_profile'] = kappa_b_profile(head, mp[2][0], mp[2][1], 2); r['onestep_z'] = onestep_z(head, mp[2][0], mp[2][1], 2)
+            np.save(R / f'ens_f{FARM}_{v}{RT}_s{SEED}.npy', ens.astype(np.float16))
+            torch.save(head.state_dict(), R / f'head_f{FARM}_{v}{RT}_s{SEED}.pt')
+        r['sec'] = time.time() - t0; res[v + RT] = r
+        print('RESULT', FARM, v, {k: (round(x, 4) if isinstance(x, float) else x) for k, x in r.items()
+                                  if k in ('CRPS_15min', 'CRPS_hourly', 'RMSE_mean', 'cover80', 'ES', 'VS_p0.5', 'sec')}, flush=True)
+        save_json(resf, res)
+    np.save(R / f'testdays_f{FARM}.npy', DATA[2]['day']); np.save(R / f'testobs_f{FARM}.npy', DATA[2]['y'].cpu().numpy())
+    print('DONE', FARM, flush=True)
+
+===== END FILE code/sde/swode2.py =====
+
+===== BEGIN FILE code/sde/proto_data2.py =====
+SHA256: 136093344d3175efdd70f877037d0c13e7151c61e2d461a7923b71083602177e
+BYTES: 5074
+
+"""Prototype dataset v2: day-ahead 24 h (96 x 15 min), 2022-2024, 24 h history.
+Origin t0 = 15 UTC (23:00 BJT) on D-1; Pangu issue 00 UTC D-1; targets t0 + 15 min * k, k = 1..96.
+Condition per 15-min step: 10 Pangu station features + decoupled u100 (per-farm GBDT Pangu -> ERA5 100 m, fit 2022-2023)
++ its power-curve value g(u100) (isotonic on ERA5 100 m, fit 2022-2023) + hour-of-day sin/cos + step index.
+History: 96 x 15-min power ending at t0 (24 h).
+Split by target day D (BJT): train = 2022-2023; val = 2024 odd months; test = 2024 even months;
+the first and last day of every 2024 month are left out (1-day gap between interleaved val/test months).
+Output: output/proto/dataset2.npz"""
+import datetime as dt, os, time; _t0 = time.time()
+import numpy as np, h5py
+from sklearn.isotonic import IsotonicRegression
+from sklearn.ensemble import HistGradientBoostingRegressor
+from common import *
+from power_tests import station_weather
+
+FEATS = ['spd10', 'spd1000', 'spd925', 'u10', 'v10', 'u925', 'v925', 't2m', 't925', 'msl']
+HL = 96
+
+if __name__ == '__main__':
+    with h5py.File(POWER_H5, 'r') as f:
+        t = f['power/timestamp_unix'][:]; mw = f['power/station_mw'][:]; cap = f['stations/capacity_mw'][:]
+    m = (t >= T0) & (t < T2); t = t[m]
+    cf = mw[m] / cap[None]; cf[(cf < -0.05) | (cf > 1.2)] = np.nan; cf = np.clip(cf, 0, 1.05)
+    n2 = (T2 - T0) // 3600; S = cf.shape[1]
+    Q = np.full((n2 * 4, S), np.nan, np.float32); Q[(t - T0) // 900] = cf
+    n = (T1 - T0) // 3600; hours = T0 + np.arange(n) * 3600; hod = (hours // 3600) % 24
+    cf_h = Q[0:n * 4:4]
+    W = station_weather(); PST, frame_of = W['PST'], W['frame_of']
+    raw, issue, lead = load_pangu()
+    Fn = len(issue); fvalid = issue + lead * 3600; fhod = (fvalid // 3600) % 24
+    PF = np.stack([PST[f] for f in FEATS], -1)
+    U100 = np.full((Fn, S), np.nan, np.float32); GP = np.full((Fn, S), np.nan, np.float32)
+    trw = np.ones(n, bool)                                     # 2022-2023: all training years
+    for s in range(S):
+        u = W['E_spd100'][:, s]
+        a = trw & np.isfinite(u) & np.isfinite(cf_h[:, s])
+        g = power_curve(u[a], cf_h[a, s])
+        Xh = np.stack([W['P_' + f][:, s] for f in FEATS] + [np.sin(2 * np.pi * hod / 24), np.cos(2 * np.pi * hod / 24)], 1)
+        a1 = trw & np.isfinite(Xh).all(1) & np.isfinite(u)
+        m1 = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, random_state=0).fit(Xh[a1], u[a1])
+        Xf = np.concatenate([PF[:, s], np.sin(2 * np.pi * fhod / 24)[:, None], np.cos(2 * np.pi * fhod / 24)[:, None]], 1)
+        ok = np.isfinite(Xf).all(1)
+        U100[ok, s] = m1.predict(Xf[ok]); GP[ok, s] = g.predict(U100[ok, s])
+        print('stage1', s, round(time.time() - _t0), flush=True)
+    if os.environ.get('U100_CACHE'): np.save(os.environ['U100_CACHE'], U100)   # reused by roll_data.py (same GBDT fit)
+    FR = np.concatenate([PF, U100[..., None], GP[..., None]], -1)
+    hours2 = T0 + np.arange(n2) * 3600; hod2 = (hours2 // 3600) % 24
+    org = np.flatnonzero((hod2 == 15) & (np.arange(n2) * 4 >= HL) & (np.arange(n2) + 25 < n2))
+    D = len(org); K = 96
+    iss = ((hours2[org] - 15 * 3600) // 86400) * 86400
+    k = np.arange(1, K + 1)
+    tq = org[:, None] * 4 + k[None]
+    hfl = tq // 4; frac = (tq % 4) / 4.0
+    ld0 = (hours2[hfl] - iss[:, None]) // 3600
+    f0 = frame_of(np.repeat(iss, K), ld0.ravel()).reshape(D, K); f1 = frame_of(np.repeat(iss, K), (ld0 + 1).ravel()).reshape(D, K)
+    ok = (f0 >= 0) & (f1 >= 0)
+    C = (1 - frac)[..., None, None] * FR[np.maximum(f0, 0)] + frac[..., None, None] * FR[np.maximum(f1, 0)]
+    C[~ok] = np.nan
+    th = ((tq * 900 + T0) // 3600 % 24 + (tq % 4) / 4.0)
+    cyc = np.stack([np.sin(2 * np.pi * th / 24), np.cos(2 * np.pi * th / 24), np.broadcast_to(k / K, (D, K))], -1)
+    cond = np.concatenate([C.transpose(0, 2, 1, 3), np.broadcast_to(cyc[:, None], (D, S, K, 3))], -1).astype(np.float32)
+    y = Q[tq].transpose(0, 2, 1).astype(np.float32)
+    hist = Q[org[:, None] * 4 - np.arange(HL - 1, -1, -1)[None]].transpose(0, 2, 1).astype(np.float32)
+    od = np.array([dt.datetime.utcfromtimestamp(int(x) + 8 * 3600 + 3600).date() for x in hours2[org]])   # target day D (BJT)
+    split = np.full(D, -1)
+    split[np.array([d.year in TRAIN_YEARS for d in od])] = 0
+    def edge(d):
+        nxt = d + dt.timedelta(days=1); prv = d - dt.timedelta(days=1)
+        return nxt.month != d.month or prv.month != d.month
+    for i, d in enumerate(od):
+        if d.year == TEST_YEAR and not edge(d):
+            split[i] = 1 if d.month % 2 == 1 else 2
+    (OUT / 'proto').mkdir(exist_ok=True)
+    np.savez_compressed(OUT / 'proto/dataset2.npz', cond=cond, y=y, hist=hist, split=split, origin_unix=hours2[org],
+                        feat_names=np.array(FEATS + ['u100_dec', 'gpow_dec', 'hod_sin', 'hod_cos', 'step']))
+    print('D', D, 'cond', cond.shape, 'hist', hist.shape, 'split counts', [(i, int((split == i).sum())) for i in [-1, 0, 1, 2]],
+          'cond nan', float(np.isnan(cond).mean()), 'y nan', float(np.isnan(y).mean()), flush=True)
+
+===== END FILE code/sde/proto_data2.py =====
+
+===== BEGIN FILE code/sde/roll_data.py =====
+SHA256: 9511e08bf0258f19d49a1885c7644bc1b549896077147d22fdc537121f097f94
+BYTES: 5271
+
+"""Rolling-origin TRAINING samples for single-farm S-WODE (data augmentation against over-fitting).
+For every Pangu issue I (00 UTC, daily) in the training period, origins o = I + {7, 9, ..., 21} h UTC (8 per issue,
+BJT 15:00 .. 05:00; o = I + 15 h is the operational 23:00 BJT day-ahead origin), horizon (o, o + 24 h] at 15 min,
+25 hourly Pangu knots at leads (o - I) .. (o - I) + 24 <= 45 h, 24 h power history ending at o.
+Features per frame: identical to dataset2 (10 Pangu station features + decoupled u100 (GBDT fit 2022-2023, random_state 0)
++ its power-curve value), so the rolling samples share the feature definition of the daily protocol.
+Keep a rolling sample only if every daily-protocol sample whose target window intersects (o - 24 h, o + 24 h] is a training
+sample (split 0) that passed the cleaning (no NaN / outage / curtailment / frozen in target or history).
+Val / test are NOT changed (daily 23:00 BJT protocol, 2024).
+Output: output/proto/rolldata.npz  (farm-indexed arrays)"""
+import numpy as np, h5py
+from sklearn.isotonic import IsotonicRegression
+from sklearn.ensemble import HistGradientBoostingRegressor
+from common import *
+from power_tests import station_weather
+
+FEATS = ['spd10', 'spd1000', 'spd925', 'u10', 'v10', 'u925', 'v925', 't2m', 't925', 'msl']
+FARMS = [0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 15, 17, 19, 22, 26, 27, 37, 46]
+import os
+if os.environ.get('ROLL_FARMS') == 'J53':   # joint cluster training: all 56 stations except 40, 47, 51 (capacity level shift in 2024)
+    FARMS = [s for s in range(56) if s not in (40, 47, 51)]
+if os.environ.get('ROLL_FARMS') == 'ALL':   # every farm in the power file (Fujian: the 37 selected farms)
+    import h5py as _h
+    with _h.File(POWER_H5, 'r') as _f: FARMS = list(range(_f['power/station_mw'].shape[1]))
+ROLL_OUT = os.environ.get('ROLL_OUT', 'rolldata.npz')
+OFFS = [7, 9, 11, 13, 15, 17, 19, 21]
+
+if __name__ == '__main__':
+    with h5py.File(POWER_H5, 'r') as f:
+        t = f['power/timestamp_unix'][:]; mw = f['power/station_mw'][:]; cap = f['stations/capacity_mw'][:]
+    m = (t >= T0) & (t < T2); t = t[m]
+    cf = mw[m] / cap[None]; cf[(cf < -0.05) | (cf > 1.2)] = np.nan; cf = np.clip(cf, 0, 1.05)
+    n2 = (T2 - T0) // 3600; S = cf.shape[1]
+    Q = np.full((n2 * 4, S), np.nan, np.float32); Q[(t - T0) // 900] = cf
+    n = (T1 - T0) // 3600; hours = T0 + np.arange(n) * 3600; hod = (hours // 3600) % 24
+    cf_h = Q[0:n * 4:4]
+    W = station_weather(); PST, frame_of = W['PST'], W['frame_of']
+    raw, issue, lead = load_pangu()
+    fvalid = issue + lead * 3600; fhod = (fvalid // 3600) % 24
+    PF = np.stack([PST[f] for f in FEATS], -1)
+    Z = np.load(OUT / 'proto/dataset2.npz'); MK = np.load(OUT / 'proto/sample_masks2.npz')
+    split, org = Z['split'], Z['origin_unix']
+    keepd = MK['nan_free'] & (MK['opfrac'] == 0) & ~MK['ophist']
+    out = {k: [] for k in ['kn', 'hist', 'y', 'oh', 'doy', 'farm', 'origin']}
+    issues = np.arange(T0 - 86400, T1, 86400)
+    UC = np.load(os.environ['U100_CACHE']) if os.environ.get('U100_CACHE') else None   # GBDT u100 from proto_data2.py
+    for s in FARMS:
+        u = W['E_spd100'][:, s]
+        a = np.isfinite(u) & np.isfinite(cf_h[:, s])
+        g = power_curve(u[a], cf_h[a, s])
+        Xh = np.stack([W['P_' + f][:, s] for f in FEATS] + [np.sin(2 * np.pi * hod / 24), np.cos(2 * np.pi * hod / 24)], 1)
+        a1 = np.isfinite(Xh).all(1) & np.isfinite(u)
+        Xf = np.concatenate([PF[:, s], np.sin(2 * np.pi * fhod / 24)[:, None], np.cos(2 * np.pi * fhod / 24)[:, None]], 1)
+        okf = np.isfinite(Xf).all(1)
+        FR = np.full((len(issue), 12), np.nan, np.float32); FR[okf, :10] = PF[okf, s]
+        if UC is not None: FR[okf, 10] = UC[okf, s]
+        else:
+            m1 = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, random_state=0).fit(Xh[a1], u[a1])
+            FR[okf, 10] = m1.predict(Xf[okf])
+        FR[okf, 11] = g.predict(FR[okf, 10])
+        cnt = 0
+        for I in issues:
+            for o in OFFS:
+                ou = I + o * 3600
+                if ou - 86400 < T0 or ou + 86400 >= T1: continue
+                fr = frame_of(np.full(25, I), o + np.arange(25))
+                if (fr < 0).any(): continue
+                kn = FR[fr]
+                if not np.isfinite(kn).all(): continue
+                k0 = (ou - T0) // 900
+                hi = Q[k0 - 95:k0 + 1, s]; yy = Q[k0 + 1:k0 + 97, s]
+                if not (np.isfinite(hi).all() and np.isfinite(yy).all()): continue
+                dd = np.flatnonzero((org + 86400 > ou - 86400) & (org < ou + 86400))   # daily samples intersecting the window
+                if len(dd) == 0 or not (keepd[dd, s].all() and (split[dd] == 0).all()): continue
+                out['kn'].append(kn); out['hist'].append(hi); out['y'].append(yy)
+                out['oh'].append(((ou // 3600) + 8) % 24); out['doy'].append(((ou + 8 * 3600) % (365.25 * 86400)) / (365.25 * 86400))
+                out['farm'].append(s); out['origin'].append(ou); cnt += 1
+        print('farm', s, 'rolling train samples', cnt, flush=True)
+    np.savez_compressed(OUT / 'proto' / ROLL_OUT, **{k: np.array(v, np.float32 if k in ('kn', 'hist', 'y', 'doy') else np.int64) for k, v in out.items()})
+    print('saved', len(out['farm']), flush=True)
+
+===== END FILE code/sde/roll_data.py =====
+
+===== BEGIN FILE code/sde/data_quality2.py =====
+SHA256: 030874bd864922722d7b5563de7fdacabc89d44befad734960de2dc364220ff1
+BYTES: 5045
+
+"""Data-quality flags for 2022-2024 and sample masks for dataset2 (24 h history).  Same flag rules as data_quality.py:
+runs of >= 8 points (2 h): outage (cf <= 0.01 while g(ERA5 100 m) >= 0.25), flat curtailment (cf < 0.6 g, g >= 0.4,
+std < 0.03), frozen non-zero values, and an opposite-sign control. g is fitted on 2022-2023 only.
+ERA5 is used ONLY to label data for cleaning, never as a forecast input.
+Also: capacity check = monthly 99.5th percentile of cf per farm (expansion / derating shows as a level shift).
+Outputs: output/proto/data_quality2.json, output/proto/sample_masks2.npz"""
+import numpy as np, h5py
+from sklearn.isotonic import IsotonicRegression
+from common import *
+from data_quality import runs_mask, MINRUN
+
+
+if __name__ == '__main__':
+    with h5py.File(POWER_H5, 'r') as f:
+        t = f['power/timestamp_unix'][:]; mw = f['power/station_mw'][:]; cap = f['stations/capacity_mw'][:]
+    m = (t >= T0) & (t < T2); t = t[m]
+    cf = mw[m] / cap[None]; cf[(cf < -0.05) | (cf > 1.2)] = np.nan; cf = np.clip(cf, 0, 1.05)
+    n2 = (T2 - T0) // 3600; S = cf.shape[1]; Tn = n2 * 4
+    Q = np.full((Tn, S), np.nan); Q[(t - T0) // 900] = cf
+    slat, slon, _ = stations(); sr, sc = frac_index(slat, slon)
+    w = np.concatenate([np.load(OUT / 'era5_100m.npy'), np.load(OUT / 'era5_100m_2024.npy')])
+    assert len(w) == n2, (len(w), n2)
+    E = bilinear(speed(w[:, 0], w[:, 1]), np.broadcast_to(sr, (n2, S)), np.broadcast_to(sc, (n2, S)))[0]
+    cfh = Q[0::4]; tr = np.arange(n2) < (T1 - T0) // 3600
+    G = np.full((Tn, S), np.nan)
+    for s in range(S):
+        a = tr & np.isfinite(E[:, s]) & np.isfinite(cfh[:, s])
+        g = IsotonicRegression(out_of_bounds='clip').fit(E[a, s], cfh[a, s])
+        gh = np.full(n2, np.nan); ok = np.isfinite(E[:, s]); gh[ok] = g.predict(E[ok, s])
+        nx = np.r_[gh[1:], gh[-1]]; fr = np.tile(np.arange(4) / 4.0, n2)
+        G[:, s] = (1 - fr) * np.repeat(gh, 4) + fr * np.repeat(nx, 4)
+    F = {k: np.zeros((Tn, S), bool) for k in ['missing', 'outage', 'curtail', 'frozen', 'control']}
+    for s in range(S):
+        x, g = Q[:, s], G[:, s]
+        F['missing'][:, s] = np.isnan(x)
+        F['outage'][:, s] = runs_mask(np.nan_to_num(x, nan=1) <= 0.01, extra=lambda a, b: np.nanmean(g[a:b]) >= 0.25)
+        F['curtail'][:, s] = runs_mask((np.nan_to_num(x, nan=1) < 0.6 * g) & (g >= 0.4), extra=lambda a, b: np.nanstd(x[a:b]) < 0.03)
+        F['control'][:, s] = runs_mask((np.nan_to_num(x, nan=0) > g + 0.35) & (g <= 0.5))
+        same = np.r_[False, np.abs(np.diff(x)) < 1e-9] & (np.nan_to_num(x) > 0.01)
+        F['frozen'][:, s] = runs_mask(same, minrun=MINRUN - 1)
+    bad = F['outage'] | F['curtail'] | F['frozen']
+    yr = np.array([int(np.datetime64(f'{Y}-01-01', 's').astype(np.int64)) for Y in list(TRAIN_YEARS) + [TEST_YEAR]] + [T2])
+    tq = T0 + np.arange(Tn) * 900
+    res = {'by_year': {}}
+    for i, Y in enumerate(list(TRAIN_YEARS) + [TEST_YEAR]):
+        k = (tq >= yr[i]) & (tq < yr[i + 1])
+        res['by_year'][Y] = {kk: float(v[k].mean()) for kk, v in F.items()}
+        res['by_year'][Y]['any_operational'] = float(bad[k].mean())
+    # capacity check: monthly 99.5th percentile of cf
+    import datetime as dt
+    mon = np.array([dt.datetime.utcfromtimestamp(int(x)).strftime('%Y-%m') for x in tq[::4]])
+    um = sorted(set(mon)); p995 = np.full((len(um), S), np.nan)
+    Qh = Q[0::4]
+    for i, mm in enumerate(um):
+        p995[i] = np.nanpercentile(Qh[mon == mm], 99.5, axis=0)
+    jumps = []
+    for s in range(S):
+        v = p995[:, s]; med1 = np.nanmedian(v[:12 * len(TRAIN_YEARS)]); med2 = np.nanmedian(v[12 * len(TRAIN_YEARS):])   # 2022-23 vs 2024
+        if np.isfinite(med1) and np.isfinite(med2) and abs(med2 - med1) > 0.15:
+            jumps.append(dict(farm=s, p995_2022_23=float(med1), p995_2024=float(med2)))
+    res['capacity_level_shift_2024_vs_2022_23(>0.15)'] = jumps
+    res['monthly_p995_mean_over_farms'] = {mm: float(np.nanmean(p995[i])) for i, mm in enumerate(um)}
+    Z = np.load(OUT / 'proto/dataset2.npz')
+    cond, y, hist, split, org = Z['cond'], Z['y'], Z['hist'], Z['split'], Z['origin_unix']
+    D = len(org); HL = hist.shape[2]; k0 = (org - T0) // 900
+    tidx = k0[:, None] + np.arange(1, 97)[None]; hidx = k0[:, None] - np.arange(HL - 1, -1, -1)[None]
+    nan_free = np.isfinite(y).all(2) & np.isfinite(hist).all(2) & np.isfinite(cond).all((2, 3))
+    opfrac = bad[tidx].mean(1); ophist = bad[hidx].any(1)
+    res['samples'] = {}
+    for nm, sp in [('train', 0), ('val', 1), ('test', 2)]:
+        msk = (split == sp)[:, None] & np.ones((1, S), bool)
+        res['samples'][nm] = dict(total=int(msk.sum()), nan_free=int((msk & nan_free).sum()),
+                                  clean=int((msk & nan_free & (opfrac == 0) & ~ophist).sum()))
+    np.savez_compressed(OUT / 'proto/sample_masks2.npz', nan_free=nan_free, opfrac=opfrac.astype(np.float32), ophist=ophist)
+    save_json('proto/data_quality2.json', res)
+    import json; print(json.dumps({k: v for k, v in res.items() if k != 'monthly_p995_mean_over_farms'}, indent=1))
+
+===== END FILE code/sde/data_quality2.py =====
+
+===== BEGIN FILE code/sde/baselines_joint.py =====
+SHA256: e3c2fcc3981494f65e077d57d27a981b2a70a5a742a62ea2cd89ca08943fcdba
+BYTES: 12027
+
+"""Probabilistic baselines for the 53-farm joint training (called from swode_joint.py; same data, encoder, protocol, evaluation).
+
+All neural baselines use the same WODE encoder as the SDE models (BiLSTM weather knots -> continuous weather path H, history
+LSTM summary c_y, WODE mean path m), trained end to end from scratch with the baseline's own loss. Per-step feature
+x_k = [m_k, LN(H_k), c_y, k/96] (66 dims), k = 1..96.
+  J_HET  per-step Gaussian (mu_k, sigma_k), closed-form Gaussian CRPS; trajectories by a per-farm Gaussian copula of the
+         standardised residuals (parametric per-horizon distribution + copula: Pinson et al. 2009; Moller et al. 2016 benchmarks)
+  J_QR   19 non-crossing quantiles (0.05..0.95) per step, pinball loss; trajectories by a per-farm Gaussian copula of the PIT
+         values (quantile regression: Nielsen et al. 2006; Wen et al. 2022)
+  J_DARc same as J_DAR, early stopping / model selection on the validation CRPS of sampled trajectories
+  J_DAR  DeepAR-type autoregressive probabilistic RNN (Salinas et al. 2020): GRU over the 96 steps, input x_k and the previous
+         power, Gaussian output, teacher-forced NLL; trajectories by ancestral sampling
+  J_CDIF deterministic WODE mean + conditional DDPM on the 96-dim residual (two-stage residual diffusion: Dong et al. 2024 CLDM;
+         Chen & Gao 2025), conditioned on m, c_y and the mean weather path; 100 diffusion steps
+Copulas are estimated on the internal hold-out (training period) of each farm."""
+import math, time, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+from scipy.special import ndtr, ndtri
+
+TAUS = np.linspace(0.05, 0.95, 19)
+
+
+def feats(J, net, s, b, anchor=False):
+    m, H = net(J.g(s, 'kx', b), J.g(s, 'hist', b)); cy = net._cy
+    k = torch.arange(1, 97, device=m.device, dtype=m.dtype)[None, :, None].expand(len(m), -1, -1) / 96
+    x = torch.cat([m[:, 1:, None], net.hn(H[:, 1:]), cy[:, None].expand(-1, 96, -1), k], -1)
+    if anchor:   # J_HETa: explicit observed initial power, its gap to the mean path start, and an anchor-decay feature exp(-lead / 2 h)
+        u0 = J.g(s, 'hist', b)[:, -1]
+        x = torch.cat([x, u0[:, None, None].expand(-1, 96, 1), (u0 - m[:, 0])[:, None, None].expand(-1, 96, 1), torch.exp(-k * 96 / 8)], -1)
+    return m[:, 1:], x
+
+
+class StepHead(nn.Module):
+    def __init__(self, nout, din=66):
+        super().__init__(); self.net = nn.Sequential(nn.Linear(din, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, nout))
+
+    def forward(self, x): return self.net(x)
+
+
+class DARHead(nn.Module):
+    def __init__(self, din=66, hid=64):
+        super().__init__(); self.cell = nn.GRUCell(din + 1, hid); self.h0 = nn.Linear(din, hid); self.out = nn.Linear(hid, 2)
+
+    def step(self, h, x, uprev):
+        h = self.cell(torch.cat([x, uprev[:, None]], -1), h); o = self.out(h); return h, o[:, 0], Fn.softplus(o[:, 1]) + 1e-3
+
+
+def gauss_crps(mu, sg, y):
+    """closed-form CRPS of N(mu, sg^2): sg [z (2 Phi(z) - 1) + 2 phi(z) - 1/sqrt(pi)]"""
+    z = (y - mu) / sg
+    return sg * (z * torch.erf(z / math.sqrt(2)) + math.sqrt(2 / math.pi) * torch.exp(-0.5 * z * z) - 1 / math.sqrt(math.pi))
+
+
+def qparams(o, m):
+    base = m + o[..., 0]; inc = Fn.softplus(o[..., 1:]); return base[..., None] + torch.cat([torch.zeros_like(inc[..., :1]), torch.cumsum(inc, -1)], -1)
+
+
+def loss_of(v, J, net, head, s, b):
+    m, x = feats(J, net, s, b, v == 'J_HETa'); y = J.g(s, 'y', b); k = torch.isfinite(y); yv = torch.nan_to_num(y)
+    if v.startswith('J_HET'):
+        o = head(x); mu, sg = m + o[..., 0], Fn.softplus(o[..., 1]) + 1e-3
+        return gauss_crps(mu, sg, yv)[k].mean()
+    if v == 'J_QR':
+        q = qparams(head(x), m); t = torch.as_tensor(TAUS, dtype=q.dtype, device=q.device); d = yv[..., None] - q
+        return (torch.maximum(t * d, (t - 1) * d)).mean(-1)[k].mean()
+    # J_DAR: teacher-forced Gaussian NLL
+    u = J.g(s, 'hist', b)[:, -1]; h = torch.tanh(head.h0(x[:, 0])); nll = []
+    for kk in range(96):
+        h, mu, sg = head.step(h, x[:, kk], u)
+        nll.append(0.5 * torch.log(sg ** 2) + 0.5 * (yv[:, kk] - mu) ** 2 / sg ** 2)
+        u = torch.where(k[:, kk], yv[:, kk], mu.detach())
+    return torch.stack(nll, 1)[k].mean()
+
+
+@torch.no_grad()
+def predict(v, J, net, head, s, rows, bs=512):
+    net.eval(); outs = []
+    for st in range(0, len(rows), bs):
+        b = torch.from_numpy(rows[st:st + bs]); m, x = feats(J, net, s, b, v == 'J_HETa')
+        if v.startswith('J_HET'): o = head(x); outs.append(torch.stack([m + o[..., 0], Fn.softplus(o[..., 1]) + 1e-3], -1).cpu())
+        else: outs.append(qparams(head(x), m).cpu())
+    return torch.cat(outs).numpy()
+
+
+@torch.no_grad()
+def dar_sample(J, net, head, s, rows, M, bs=128):
+    net.eval(); out = []
+    for st in range(0, len(rows), bs):
+        b = torch.from_numpy(rows[st:st + bs]); _, x = feats(J, net, s, b); x = x.repeat_interleave(M, 0)
+        u = J.g(s, 'hist', b)[:, -1].repeat_interleave(M); h = torch.tanh(head.h0(x[:, 0])); path = []
+        for kk in range(96):
+            h, mu, sg = head.step(h, x[:, kk], u); u = (mu + sg * torch.randn_like(mu)).clamp(0, 1.05); path.append(u)
+        out.append(torch.stack(path, 1).view(len(b), M, 96).cpu())
+    return torch.cat(out).numpy()
+
+
+def q_interp(p, q):
+    """p [..., 96] probabilities, q [..., 96, 19] quantiles -> values (linear inside, linear tails to tau 0/1, clipped)"""
+    lo = np.clip(q[..., 0] - (q[..., 1] - q[..., 0]), 0, None); hi = np.clip(q[..., -1] + (q[..., -1] - q[..., -2]), None, 1.05)
+    qq = np.concatenate([lo[..., None], q, hi[..., None]], -1); tt = np.concatenate([[0.0], TAUS, [1.0]])
+    idx = np.clip(np.searchsorted(tt, p) - 1, 0, len(tt) - 2); w = (p - tt[idx]) / (tt[idx + 1] - tt[idx])
+    a = np.take_along_axis(qq, idx[..., None], -1)[..., 0]; c = np.take_along_axis(qq, idx[..., None] + 1, -1)[..., 0]
+    return np.clip(a + w * (c - a), 0, 1.05)
+
+
+def run_nn_baseline(v, J, farms):
+    t0 = time.time(); J.seed_all(J.SEED + 41); net = J.S.WODE().to(J.DEV)
+    head = (StepHead(2, 69) if v == 'J_HETa' else StepHead(2) if v == 'J_HET' else StepHead(19) if v == 'J_QR' else DARHead()).to(J.DEV)
+    opt = torch.optim.Adam([{'params': net.parameters(), 'lr': 1e-3}, {'params': head.parameters(), 'lr': 1e-3}])
+    N = len(J.DATA[0]['farm']); vr = torch.from_numpy(J.VALROWS); best, bst, bad = 1e9, None, 0
+    for ep in range(1 if J.SMOKE else 20):
+        net.train(); head.train(); te = time.time()
+        for b in J.epoch_idx(N).split(512):
+            l = loss_of(v, J, net, head, 0, b); opt.zero_grad(); l.backward()
+            nn.utils.clip_grad_norm_(list(net.parameters()) + list(head.parameters()), 1.0); opt.step()
+        net.eval(); head.eval()
+        if v == 'J_DARc':   # model selection on the sampled-trajectory validation CRPS (teacher-forced NLL does not reflect free-running samples)
+            torch.manual_seed(97); rows = J.VALROWS[:1000]; E = dar_sample(J, net, head, 1, rows, 16)
+            vl = float(J.crps_sc(E, J.DATA[1]['y'][rows].numpy()))
+        else:
+            with torch.no_grad(): vl = float(np.mean([loss_of(v, J, net, head, 1, bb).item() for bb in vr.split(512)]))
+        print(v, ep, round(l.item(), 5), round(vl, 5), round(time.time() - te, 1), flush=True)
+        if vl < best - 1e-6: best, bst, bad = vl, (J.snap(net), J.snap(head)), 0
+        else:
+            bad += 1
+            if bad >= 3: break
+    net.load_state_dict(bst[0]); head.load_state_dict(bst[1]); net.eval(); head.eval()
+    if v.startswith('J_DAR'):
+        J.eval_ens(v, lambda s, rows, M: dar_sample(J, net, head, s, rows, M), farms); return
+    Cs = {}
+    for f in farms:   # per-farm Gaussian copula from the internal hold-out
+        rv = np.flatnonzero(J.DATA[1]['farm'] == f); P = predict(v, J, net, head, 1, rv); y = J.DATA[1]['y'][rv].numpy()
+        if v.startswith('J_HET'): z = (y - P[..., 0]) / P[..., 1]
+        else:
+            tt = np.concatenate([[0.0], TAUS, [1.0]]); lo = np.clip(P[..., 0] - (P[..., 1] - P[..., 0]), 0, None)
+            hi = np.clip(P[..., -1] + (P[..., -1] - P[..., -2]), None, 1.05); qq = np.concatenate([lo[..., None], P, hi[..., None]], -1)
+            pit = np.array([[np.interp(y[i, k], qq[i, k], tt) if np.isfinite(y[i, k]) else np.nan for k in range(96)] for i in range(len(y))])
+            z = ndtri(np.clip(pit, 0.005, 0.995))
+        Cs[f] = np.linalg.cholesky(J.pit_corr(z) + 1e-6 * np.eye(96))
+
+    def fn(s, rows, M):
+        f = int(J.DATA[s]['farm'][rows[0]]); P = predict(v, J, net, head, s, rows)
+        zz = np.random.default_rng(J.SEED + 1 if J.RSEED else 1).standard_normal((len(rows), M, 96)) @ Cs[f].T
+        if v.startswith('J_HET'): return np.clip(P[:, None, :, 0] + P[:, None, :, 1] * zz, 0, 1.05)
+        return q_interp(ndtr(zz), np.broadcast_to(P[:, None], (len(rows), M, 96, 19)))
+    J.eval_ens(v, fn, farms); print(v, 'sec', round(time.time() - t0), flush=True)
+
+
+class Denoiser(nn.Module):
+    def __init__(self, dc=96 + 32 + 32, hid=512):
+        super().__init__(); self.net = nn.Sequential(nn.Linear(96 + dc + 32, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(),
+                                                     nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, 96))
+
+    def forward(self, r, c, t):
+        fr = torch.exp(torch.arange(16, device=r.device) * (-math.log(1000) / 16)); a = t[:, None].float() * fr[None]
+        return self.net(torch.cat([r, c, torch.sin(a), torch.cos(a)], -1))
+
+
+def run_cdif(J, net1, farms, T=100):
+    """residual DDPM on top of the (frozen) joint stage-1 WODE"""
+    t0 = time.time(); J.seed_all(J.SEED + 51); net1.eval(); net1.requires_grad_(False)
+    beta = torch.linspace(1e-4, 0.02, T, device=J.DEV); alpha = 1 - beta; abar = torch.cumprod(alpha, 0)
+
+    @torch.no_grad()
+    def cond(s, b):
+        m, H = net1(J.g(s, 'kx', b), J.g(s, 'hist', b)); return m[:, 1:], torch.cat([m[:, 1:], net1._cy, net1.hn(H[:, 1:]).mean(1)], -1)
+    den = Denoiser().to(J.DEV); opt = torch.optim.Adam(den.parameters(), lr=1e-3); N = len(J.DATA[0]['farm'])
+    vr = torch.from_numpy(J.VALROWS); best, bst, bad = 1e9, None, 0
+
+    def dloss(s, b, gen=None):
+        m, c = cond(s, b); y = J.g(s, 'y', b); full = torch.isfinite(y).all(1); m, c, y = m[full], c[full], y[full]
+        r0 = (y - m) / 0.1; t = torch.randint(0, T, (len(r0),), device=J.DEV, generator=gen); e = torch.randn(r0.shape, device=J.DEV, generator=gen)
+        ab = abar[t][:, None]; return ((den(ab.sqrt() * r0 + (1 - ab).sqrt() * e, c, t) - e) ** 2).mean()
+    for ep in range(1 if J.SMOKE else 30):
+        den.train(); te = time.time()
+        for b in J.epoch_idx(N).split(512):
+            l = dloss(0, b); opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(den.parameters(), 1.0); opt.step()
+        den.eval(); gen = torch.Generator(device=J.DEV).manual_seed(J.SEED + 7 if J.RSEED else 7)
+        with torch.no_grad(): vl = float(np.mean([dloss(1, bb, gen).item() for bb in vr.split(512)]))
+        print('J_CDIF', ep, round(l.item(), 5), round(vl, 5), round(time.time() - te, 1), flush=True)
+        if vl < best - 1e-6: best, bst, bad = vl, J.snap(den), 0
+        else:
+            bad += 1
+            if bad >= 4: break
+    den.load_state_dict(bst); den.eval()
+
+    @torch.no_grad()
+    def fn(s, rows, M, bs=64):
+        out = []
+        for st in range(0, len(rows), bs):
+            b = torch.from_numpy(rows[st:st + bs]); m, c = cond(s, b); m, c = m.repeat_interleave(M, 0), c.repeat_interleave(M, 0)
+            r = torch.randn(len(m), 96, device=J.DEV)
+            for t in range(T - 1, -1, -1):
+                tt = torch.full((len(m),), t, device=J.DEV, dtype=torch.long); eps = den(r, c, tt)
+                r = (r - beta[t] / (1 - abar[t]).sqrt() * eps) / alpha[t].sqrt()
+                if t > 0: r = r + beta[t].sqrt() * torch.randn_like(r)
+            out.append((m + 0.1 * r).clamp(0, 1.05).view(len(b), M, 96).cpu())
+        return torch.cat(out).numpy()
+    J.eval_ens('J_CDIF', fn, farms); print('J_CDIF sec', round(time.time() - t0), flush=True)
+
+===== END FILE code/sde/baselines_joint.py =====
+
+===== BEGIN FILE code/sde/det_joint.py =====
+SHA256: 867b5c4fd7fa663ba1bbdb83867f3a36a98679b39052fd05b026e9343787da64
+BYTES: 8693
+
+"""Contribution-1 controls (continuous vs discrete deterministic dynamics, same inputs), 53-farm joint, training-only protocol.
+J_GRUlin : discrete GRU over the 96 x 15-min steps; weather = hourly knots linearly interpolated to 15 min (no learned path)
+J_GRUhr  : hourly discrete GRU ('O-' adaptation, as in the WODE paper): 24 hourly steps on the raw hourly weather knots, hourly power
+           output linearly interpolated to 15 min (starting from the observed initial power); the standard discrete baseline
+J_GRUH   : discrete GRU over the same steps; weather = the learned continuous weather path H(t) and dH/dt (same encoder as ours)
+J_CDEdet : our continuous drift du = [F(u,H,c_y) dH/dt + a(u,H,c_y,tau,hour)] dt, Euler 5-min substeps, no noise
+All: autoregressive from the observed initial power, MSE on the observed 15-min path (free running), early stopping on the internal
+hold-out. Test outputs: deterministic path (MAE / RMSE) and a uniform probabilistic layer fitted on the internal hold-out:
+per-farm per-lead residual mean and scale + Gaussian copula of the standardised residuals ('_cop'), or independent noise ('_ind').
+Called from swode_joint.py (variants listed in DET)."""
+import math, time, numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
+
+import ts_baselines as TS
+DET = ('J_GRUlin', 'J_GRUhr', 'J_GRUH', 'J_CDEdet', 'J_WODEd', 'J_WODEa') + tuple(TS.FAMILIES)
+# J_TS_*: time-series baselines with the future weather as covariates (ts_baselines.py), same inputs as J_GRUlin
+# J_WODEd: WODE as in its paper (soft initialisation, decoded mean path), MSE, same residual layer as the other controls
+# J_WODEa: same + hard anchoring of the decoded path to the observed initial power, offset (u0 - m(0)) exp(-t / tau), tau learned
+
+
+class GRUDyn(nn.Module):
+    def __init__(self, din, hid=64, own_hist=False, step=0.3):
+        super().__init__(); self.own_hist = own_hist; self.step = step
+        if own_hist: self.henc = nn.LSTM(1, 32, batch_first=True); self.hsum = nn.Linear(64, 32)
+        self.cell = nn.GRUCell(din + 1, hid); self.h0 = nn.Linear(32 + 1, hid); self.out = nn.Linear(hid, 1)
+        with torch.no_grad(): self.out.weight.mul_(0.1); self.out.bias.zero_()
+
+    def forward(self, xs, cy, u0):
+        h = torch.tanh(self.h0(torch.cat([cy, u0[:, None]], -1))); u = u0; path = []
+        for k in range(xs.shape[1]):
+            h = self.cell(torch.cat([xs[:, k], u[:, None]], -1), h); u = (u + self.step * torch.tanh(self.out(h)[:, 0])).clamp(0, 1.05); path.append(u)
+        return torch.stack(path, 1)
+
+
+def time_feats(J, s, b, dev):
+    doy = J.g(s, 'doy', b); k = torch.arange(1, 97, device=dev, dtype=torch.float32)[None].expand(len(b), -1)
+    hod = (doy[:, 1:2] + k / 4) % 24
+    return torch.stack([k / 96, torch.sin(2 * math.pi * hod / 24), torch.cos(2 * math.pi * hod / 24)], -1)
+
+
+def lin_interp(kx):
+    """hourly knots [B, 25, d] -> 96 x 15-min points k = 1..96 (k / 4 hours after the origin), linear"""
+    k = torch.arange(1, 97, device=kx.device); j = torch.div(k, 4, rounding_mode='floor').clamp(max=23); a = ((k - 4 * j) / 4.0)[None, :, None]
+    return (1 - a) * kx[:, j] + a * kx[:, j + 1]
+
+
+class Model(nn.Module):
+    def __init__(self, v, J):
+        super().__init__(); self.v = v; S = J.S
+        if v.startswith('J_TS_'): self.net = None; self.ts = TS.build(v, J.FIN + 3)
+        elif v == 'J_GRUlin': self.net = None; self.dyn = GRUDyn(J.FIN + 3, own_hist=True)
+        elif v == 'J_GRUhr': self.net = None; self.dyn = GRUDyn(J.FIN + 3, own_hist=True, step=0.6)   # hourly steps: larger increment range
+        elif v == 'J_GRUH': self.net = S.WODE(); self.dyn = GRUDyn(2 * 32 + 3)
+        elif v in ('J_WODEd', 'J_WODEa'): self.net = S.WODE(); self.ltau = nn.Parameter(torch.tensor(math.log(math.exp(2.0) - 1)))
+        else:
+            self.net = S.WODE(); self.head = S.CDEHead(auto=True)
+            orig = self.head.coef
+            def coef_det(u, mu, rate, H, t, doy):
+                dr, b = orig(u, mu, rate, H, t, doy); return dr, b * 0.0
+            self.head.coef = coef_det
+
+    def forward(self, J, s, b):
+        hist = J.g(s, 'hist', b); u0 = hist[:, -1]; dev = hist.device
+        if self.v.startswith('J_TS_'): return self.ts(hist, torch.cat([lin_interp(J.g(s, 'kx', b)), time_feats(J, s, b, dev)], -1))
+        if self.v == 'J_GRUhr':   # hourly GRU on the raw knots 1..24, then hourly power -> 15 min (linear, from u0 at the origin)
+            hs, (hl, _) = self.dyn.henc(hist[..., None]); cy = torch.tanh(self.dyn.hsum(torch.cat([hs.mean(1), hl[-1]], -1)))
+            xs = torch.cat([J.g(s, 'kx', b)[:, 1:25], time_feats(J, s, b, dev)[:, 3::4]], -1); ph = self.dyn(xs, cy, u0)
+            return lin_interp(torch.cat([u0[:, None], ph], 1)[..., None])[..., 0]
+        if self.v == 'J_GRUlin':
+            hs, (hl, _) = self.dyn.henc(hist[..., None]); cy = torch.tanh(self.dyn.hsum(torch.cat([hs.mean(1), hl[-1]], -1)))
+            xs = torch.cat([lin_interp(J.g(s, 'kx', b)), time_feats(J, s, b, dev)], -1); return self.dyn(xs, cy, u0)
+        m, H = self.net(J.g(s, 'kx', b), hist)
+        if self.v in ('J_WODEd', 'J_WODEa'):
+            if self.v == 'J_WODEa':
+                t = torch.arange(97, device=dev, dtype=m.dtype)[None] * 0.25
+                m = m + (u0[:, None] - m[:, :1]) * torch.exp(-t / Fn.softplus(self.ltau))
+            return m[:, 1:]
+        if self.v == 'J_GRUH':
+            xs = torch.cat([self.net.hn(H[:, 1:]), J.dHt(H)[:, 1:], time_feats(J, s, b, dev)], -1); return self.dyn(xs, self.net._cy, u0)
+        m, Hf = J.head_feats('J_SW_cdea', self.net, m, H)
+        return J.simulate(self.head, u0, m, Hf, J.g(s, 'doy', b), 1)[:, 0]
+
+
+def mse(P, y):
+    k = torch.isfinite(y); return ((P - torch.nan_to_num(y)) ** 2)[k].mean()
+
+
+@torch.no_grad()
+def predict(model, J, s, rows, bs=256):
+    model.eval(); out = []
+    for st in range(0, len(rows), bs): out.append(model(J, s, torch.from_numpy(rows[st:st + bs])).cpu())
+    return torch.cat(out).numpy()
+
+
+def run(v, J, farms):
+    t0 = time.time(); J.seed_all(J.SEED + 61); model = Model(v, J).to(J.DEV)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3); N = len(J.DATA[0]['farm']); best, bst, bad = 1e9, None, 0
+    ck = getattr(J, 'LOAD_CK', None)   # odd_eval.py: weights of the stored run, no training
+    if ck: bst = torch.load(ck, map_location=J.DEV)
+    for ep in range(0 if ck else 1 if J.SMOKE else 20):
+        model.train(); te = time.time(); tl = []
+        for b in J.epoch_idx(N).split(256):
+            l = mse(model(J, 0, b), J.g(0, 'y', b)); opt.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); tl.append(l.item())
+        P = predict(model, J, 1, J.VALROWS); y = J.DATA[1]['y'][J.VALROWS].numpy(); vl = float(np.nanmean((P - y) ** 2))
+        print(v, ep, round(float(np.mean(tl)), 6), round(vl, 6), round(time.time() - te, 1), flush=True)
+        if vl < best - 1e-7: best, bst, bad = vl, J.snap(model), 0
+        else:
+            bad += 1
+            if bad >= 3: break
+    model.load_state_dict(bst); model.eval()
+    if not J.SMOKE and not ck: torch.save(bst, J.R / f'joint_J53_{v}{J.RT}_s{J.SEED}.pt')
+    cal = {}
+    for f in farms:   # residual layer from the internal hold-out
+        rv = np.flatnonzero(J.DATA[1]['farm'] == f); P = predict(model, J, 1, rv); r = J.DATA[1]['y'][rv].numpy() - P
+        mu = np.nan_to_num(np.nanmean(r, 0)); sd = np.nanstd(r, 0); sd = np.convolve(np.pad(sd, 2, mode='edge'), np.ones(5) / 5, 'valid') + 1e-4
+        z = (r - mu) / sd; cal[f] = (mu, sd, np.linalg.cholesky(J.pit_corr(z) + 1e-6 * np.eye(96)))
+    detres = {}
+    for kind in ('cop', 'ind'):
+        def fn(s, rows, M, kind=kind):
+            f = int(J.DATA[s]['farm'][rows[0]]); P = predict(model, J, s, rows); mu, sd, L = cal[f]
+            zz = np.random.default_rng(J.SEED + 3).standard_normal((len(rows), M, 96))
+            if kind == 'cop': zz = zz @ L.T
+            return np.clip(P[:, None] + mu + sd * zz, 0, 1.05)
+        J.eval_ens(f'{v}_{kind}', fn, farms)
+    for Rt, s2, _ in (J.TARGETS or [(J.R, 2, 50)]):
+        detres = {}
+        for f in farms:
+            rt = np.flatnonzero(J.DATA[s2]['farm'] == f); P = predict(model, J, s2, rt); y = J.DATA[s2]['y'][rt].numpy(); k = np.isfinite(y)
+            detres[int(f)] = dict(MAE=float(np.abs(P - y)[k].mean()), RMSE=float(np.sqrt(((P - y) ** 2)[k].mean())))
+            if not J.SMOKE: np.save(Rt / f'det_f{f}_{v}{J.RT}_s{J.SEED}.npy', P.astype(np.float32))
+        if not J.SMOKE: J.save_json(Rt / f'detresult_{v}{J.RT}_s{J.SEED}.json', detres)
+    print(v, 'det MAE', round(float(np.mean([d['MAE'] for d in detres.values()])), 5), 'sec', round(time.time() - t0), flush=True)
+
+===== END FILE code/sde/det_joint.py =====
+
+===== BEGIN FILE code/sde/ts_baselines.py =====
+SHA256: 01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1
+BYTES: 8014
+
+"""Deterministic time-series baselines with the future weather as covariates, adapted to the day-ahead 96 x 15-min task.
+Structures follow runs/independent_single_farm_20261021_v1 (BASELINE_IMPLEMENTATION_NOTES_CN.md; 'adapted', not official code),
+re-written for history length 96, horizon 96 and Fw covariate channels per 15-min step. Inputs: hist [B, 96] (power, last value =
+observed initial power), W [B, 96, Fw] (station weather linearly interpolated from the hourly knots + farm one-hot + season +
+lead / hour-of-day). Output: [B, 96] power. Trained in det_joint.py with MSE like the other deterministic controls.
+  Transformer : 2-layer history encoder, 2-layer future-weather decoder with cross attention, positional encoding, last-value anchor
+  TFT         : weather variable selection, history / future LSTMs, causal multi-head attention, gated residuals, point head
+  TiDE        : per-step covariate projection, dense residual encoder / decoder, temporal decoder, linear history skip
+  TimeXer     : patched history + learnable global token, variate tokens for the exogenous series, self / cross attention
+  DLinear     : moving-average trend / seasonal decomposition, two linear maps, linear regression on the future weather
+  NBEATSx     : 4 generic backcast / forecast blocks, each re-reading the remaining history and the exogenous trajectory
+  TCN         : dilated history convolutions -> summary; non-causal dilated convolutions over the known future covariates"""
+import math, torch, torch.nn as nn, torch.nn.functional as Fn
+
+L = 96
+
+
+class PE(nn.Module):
+    def __init__(self, d, n=2 * L):
+        super().__init__(); pos = torch.arange(n)[:, None]; div = torch.exp(torch.arange(0, d, 2) * (-math.log(10000.0) / d))
+        pe = torch.zeros(n, d); pe[:, 0::2] = torch.sin(pos * div); pe[:, 1::2] = torch.cos(pos * div); self.register_buffer('pe', pe)
+
+    def forward(self, x, off=0): return x + self.pe[off:off + x.shape[1]][None]
+
+
+def enc(d, n, h=4): return nn.TransformerEncoder(nn.TransformerEncoderLayer(d, h, 2 * d, 0.1, batch_first=True), n)
+
+
+def clock(h): return torch.linspace(-1, 0, L, device=h.device)[None].expand(len(h), -1)
+
+
+class Transformer(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__(); self.hin = nn.Linear(2, d); self.win = nn.Linear(fw, d); self.pe = PE(d); self.enc = enc(d, 2)
+        self.dec = nn.TransformerDecoder(nn.TransformerDecoderLayer(d, 4, 2 * d, 0.1, batch_first=True), 2); self.out = nn.Linear(d, 1)
+
+    def forward(self, h, W):
+        mem = self.enc(self.pe(self.hin(torch.stack([h, clock(h)], -1))))
+        z = self.dec(self.pe(self.win(W), L), mem); return h[:, -1:] + self.out(z)[..., 0]
+
+
+class GRN(nn.Module):
+    def __init__(self, din, d, dout=None):
+        super().__init__(); dout = dout or d; self.a = nn.Linear(din, d); self.b = nn.Linear(d, 2 * dout); self.skip = nn.Linear(din, dout) if din != dout else nn.Identity(); self.ln = nn.LayerNorm(dout)
+
+    def forward(self, x): return self.ln(self.skip(x) + Fn.glu(self.b(Fn.elu(self.a(x))), -1))
+
+
+class TFT(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__(); self.vs = nn.Linear(fw, fw); self.wproj = GRN(fw, d); self.hproj = nn.Linear(2, d)
+        self.lh = nn.LSTM(d, d, batch_first=True); self.lf = nn.LSTM(d, d, batch_first=True); self.g1 = GRN(d, d)
+        self.att = nn.MultiheadAttention(d, 4, batch_first=True); self.g2 = GRN(d, d); self.out = nn.Linear(d, 1)
+
+    def forward(self, h, W):
+        wsel = W * torch.softmax(self.vs(W), -1) * W.shape[-1]
+        eh, st = self.lh(self.hproj(torch.stack([h, clock(h)], -1))); ef, _ = self.lf(self.wproj(wsel), st)
+        seq = self.g1(torch.cat([eh, ef], 1)); n = seq.shape[1]
+        mask = torch.triu(torch.ones(n, n, dtype=torch.bool, device=h.device), 1)
+        a, _ = self.att(seq, seq, seq, attn_mask=mask); z = self.g2(seq + a)[:, L:]; return self.out(z)[..., 0]
+
+
+class TiDE(nn.Module):
+    def __init__(self, fw, d=128, r=8, p=8):
+        super().__init__(); self.p = p; self.proj = nn.Sequential(nn.Linear(fw, d), nn.ReLU(), nn.Linear(d, r))
+        def res(i, o): return nn.ModuleDict(dict(m=nn.Sequential(nn.Linear(i, d), nn.ReLU(), nn.Linear(d, o), nn.Dropout(0.1)), s=nn.Linear(i, o), ln=nn.LayerNorm(o) if o > 1 else nn.Identity()))
+        self.encs = nn.ModuleList([res(L + L * r, d), res(d, d)]); self.decs = nn.ModuleList([res(d, d), res(d, L * p)])
+        self.tdec = res(p + r, 1); self.skip = nn.Linear(L, L)
+
+    @staticmethod
+    def blk(b, x): return b['ln'](b['m'](x) + b['s'](x))
+
+    def forward(self, h, W):
+        pw = self.proj(W); x = torch.cat([h, pw.flatten(1)], -1)
+        for b in self.encs: x = self.blk(b, x)
+        for b in self.decs: x = self.blk(b, x)
+        z = torch.cat([x.view(len(h), L, self.p), pw], -1); return self.blk(self.tdec, z)[..., 0] + self.skip(h)
+
+
+class TimeXer(nn.Module):
+    def __init__(self, fw, d=64, patch=8):
+        super().__init__(); self.patch = patch; n = L // patch; self.pin = nn.Linear(patch, d); self.pe = PE(d); self.glob = nn.Parameter(torch.randn(1, 1, d) * .02)
+        self.exo = nn.Linear(L, d); self.self_att = nn.ModuleList([nn.MultiheadAttention(d, 4, batch_first=True) for _ in range(2)])
+        self.cross = nn.ModuleList([nn.MultiheadAttention(d, 4, batch_first=True) for _ in range(2)]); self.ff = nn.ModuleList([nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d)) for _ in range(2)])
+        self.ln = nn.ModuleList([nn.LayerNorm(d) for _ in range(6)]); self.head = nn.Linear((n + 1) * d, L)
+
+    def forward(self, h, W):
+        mu, sd = h.mean(1, keepdim=True), h.std(1, keepdim=True) + 1e-3; x = (h - mu) / sd
+        tok = torch.cat([self.pe(self.pin(x.view(len(h), -1, self.patch))), self.glob.expand(len(h), -1, -1)], 1); ex = self.exo(W.transpose(1, 2))
+        for i in range(2):
+            tok = self.ln[3 * i](tok + self.self_att[i](tok, tok, tok)[0])
+            g = tok[:, -1:]; g = self.ln[3 * i + 1](g + self.cross[i](g, ex, ex)[0]); tok = torch.cat([tok[:, :-1], g], 1)
+            tok = self.ln[3 * i + 2](tok + self.ff[i](tok))
+        return self.head(tok.flatten(1)) * sd + mu
+
+
+class DLinear(nn.Module):
+    def __init__(self, fw):
+        super().__init__(); self.trend = nn.Linear(L, L); self.season = nn.Linear(L, L); self.wl = nn.Linear(L * fw, L)
+
+    def forward(self, h, W):
+        t = Fn.avg_pool1d(Fn.pad(h[:, None], (2, 2), mode='replicate'), 5, 1)[:, 0]
+        return self.trend(t) + self.season(h - t) + self.wl(W.flatten(1))
+
+
+class NBEATSx(nn.Module):
+    def __init__(self, fw, d=256, r=8):
+        super().__init__(); self.proj = nn.Linear(fw, r)
+        self.blocks = nn.ModuleList([nn.Sequential(nn.Linear(L + L * r, d), nn.ReLU(), nn.Linear(d, d), nn.ReLU(), nn.Linear(d, d), nn.ReLU(), nn.Linear(d, 2 * L)) for _ in range(4)])
+
+    def forward(self, h, W):
+        ex = self.proj(W).flatten(1); r = h; f = 0
+        for b in self.blocks: o = b(torch.cat([r, ex], -1)); r = r - o[:, :L]; f = f + o[:, L:]
+        return f
+
+
+class TCN(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__()
+        self.h = nn.Sequential(nn.Conv1d(2, d, 3, padding=1), nn.GELU(), nn.Conv1d(d, d, 3, padding=2, dilation=2), nn.GELU(),
+                               nn.Conv1d(d, d, 3, padding=4, dilation=4), nn.GELU(), nn.AdaptiveAvgPool1d(1))
+        self.inp = nn.Conv1d(fw + d + 1, d, 1)
+        self.f = nn.ModuleList([nn.Conv1d(d, d, 3, padding=k, dilation=k) for k in (1, 2, 4, 8)]); self.out = nn.Conv1d(d, 1, 1)
+
+    def forward(self, h, W):
+        hs = self.h(torch.stack([h, clock(h)], 1)).expand(-1, -1, L)
+        z = self.inp(torch.cat([W.transpose(1, 2), hs, h[:, -1:, None].expand(-1, 1, L)], 1))
+        for c in self.f: z = z + Fn.gelu(c(z))
+        return self.out(z)[:, 0]
+
+
+FAMILIES = {'J_TS_Transformer': Transformer, 'J_TS_TFT': TFT, 'J_TS_TiDE': TiDE, 'J_TS_TimeXer': TimeXer, 'J_TS_DLinear': DLinear,
+            'J_TS_NBEATSx': NBEATSx, 'J_TS_TCN': TCN}
+
+
+def build(v, fw): return FAMILIES[v](fw)
+
+===== END FILE code/sde/ts_baselines.py =====
+
+===== BEGIN FILE code/sde/odd_eval.py =====
+SHA256: 8ca8e11f8e09f0f41198be10b722b389aa92fea2457163af26b8d6108b621e58
+BYTES: 5591
+
+"""Independent final test on the 2024 odd months (dataset2 split 1). Under the training-only protocol (JESI) split 1 is never read:
+early stopping, copulas and residual layers use held-out weeks of the training period, and every structure decision was taken on
+the even months. Structure frozen (main model J_SW_cdea_car) before this run.
+
+usage (queue format): odd_eval.py J53 <variant>; env as the training job (SEED, JESI=1, JNT, RSEED, HOLDOFF, REGION) plus
+  PROTO_OUT  odd output tree (name contains 'odd'; proto/ holds symlinks to the data files)
+  CKDIRS     ':'-separated directories with the stored checkpoints (the first one that reproduces the stored result is used)
+  RESDIR     directory with the stored even-month results (result_f*.json) of the same runs
+  NENS       members on the odd months (default 200)
+Every model is evaluated twice through its normal evaluation code (swode_joint.TARGETS):
+  <PROTO_OUT>/proto/swode/check_even/  even months, 50 members, same random streams as the stored run -> must reproduce the
+                                        stored CRPS for checkpoint models (|rel. diff| reported in oddcheck_*.json)
+  <PROTO_OUT>/proto/swode/              odd months, NENS members (ens_f*, result_f*, testobs_f* of the odd months)
+Models whose weights were not saved by the original runs (J_HET, J_QR, J_DARc, J_CDIF) are retrained with the same seed and
+protocol; their check_even results are a fresh replicate (compared with the stored run, not expected to match exactly)."""
+import os, sys, json, shutil, numpy as np, torch
+from pathlib import Path
+v = sys.argv[2]; os.environ['ODDTEST'] = '1'
+sys.argv = ['swode_joint.py', 'J53', v]
+import swode_joint as J
+import det_joint as DJ, baselines_joint as B
+CK = [Path(p) for p in os.environ['CKDIRS'].split(':') if p]; RES = Path(os.environ['RESDIR']); OUT = J.R; NENS = int(os.environ.get('NENS', '200'))
+CHK = OUT / 'check_even'; CHK.mkdir(exist_ok=True); farms = J.EVAL18; RT, SEED = J.RT, J.SEED
+log = dict(variant=v, seed=SEED, region=os.environ.get('REGION', 'JL'), nens=NENS, n_odd_rows=int(len(J.DATA[3]['farm'])))
+print('odd test rows', len(J.DATA[3]['farm']), 'even test rows', len(J.DATA[2]['farm']), flush=True)
+
+
+def stored(V, f):
+    p = RES / f'result_f{f}_s{SEED}{RT}_{V}.json'
+    return json.load(open(p))[V + RT]['CRPS_15min'] if p.exists() else None
+
+
+def reldiff(V, fs, d):
+    out = []
+    for f in fs:
+        a, p = stored(V, f), d / f'result_f{f}_s{SEED}{RT}_{V}.json'
+        if a is not None and p.exists(): out.append(abs(json.load(open(p))[V + RT]['CRPS_15min'] / a - 1))
+    return max(out) if out else None
+
+
+def pick(name, trial, V, tol=2e-3):
+    """first candidate checkpoint whose even-month CRPS on two farms reproduces the stored run"""
+    tried = []
+    for d in CK:
+        p = d / name
+        if not p.exists(): continue
+        tmp = OUT / f'check_tmp_{v}_s{SEED}'; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()   # per job (jobs run concurrently)
+        J.TARGETS = [(tmp, 2, 50)]; trial(p, farms[:2]); r = reldiff(V, farms[:2], tmp); tried.append((str(p), r))
+        print('candidate', p, 'max rel diff', r, flush=True)
+        if r is not None and r < tol: shutil.rmtree(tmp, ignore_errors=True); return p, tried
+    raise SystemExit(f'no checkpoint reproduces the stored result: {tried}')
+
+
+TG = lambda: [(CHK, 2, 50), (OUT, 3, NENS)]
+if v in J.ABL:   # SDE variants (our model, OU / noU versions, ablations)
+    def build_sde(p):
+        st = torch.load(p, map_location=J.DEV); mods = J.ABL[v][2].split('+')
+        net = J.S.WODE(spline=('spl' in mods)).to(J.DEV); head, mod = J.make_abl_head(v)
+        net.load_state_dict(st['net']); head.load_state_dict(st['head'])
+        if 'nb' in mod.split('+'): J.drop_fast_noise(head)
+        net.eval(); head.eval(); return net, head
+
+    def run_sde(p, fs):
+        net, head = build_sde(p)
+        with torch.no_grad(): J.eval_ens(v, lambda s, rows, M: J.sim_split(head, net, v, s, M, rows, bs=max(16, 12800 // M)), fs)
+    p, log['candidates'] = pick(f'joint_J53_{v}{RT}_s{SEED}.pt', run_sde, v); J.TARGETS = TG(); run_sde(p, farms); names = [v]
+elif v in DJ.DET:   # deterministic models + residual layer (copula / independent)
+    def run_det(p, fs): J.LOAD_CK = p; DJ.run(v, J, fs)
+    p, log['candidates'] = pick(f'joint_J53_{v}{RT}_s{SEED}.pt', run_det, f'{v}_cop'); J.TARGETS = TG(); run_det(p, farms); names = [f'{v}_cop', f'{v}_ind']
+elif v in ('J_WODE_cop', 'J_CDIF'):   # stage-1 WODE (MSE) + Gaussian copula / residual diffusion; the stage-1 net is shared
+    def load_s1(p):
+        net = J.S.WODE().to(J.DEV); net.load_state_dict(torch.load(p, map_location=J.DEV)); net.eval(); return net
+    run_cop = lambda p, fs: J.eval_cop(load_s1(p), 'J_WODE_cop', fs)
+    p, log['candidates'] = pick(f'stage1_J53{RT}_s{SEED}.pt', run_cop, 'J_WODE_cop'); J.TARGETS = TG()
+    if v == 'J_WODE_cop': run_cop(p, farms); names = ['J_WODE_cop']
+    else: B.run_cdif(J, load_s1(p), farms); names = ['J_CDIF']; log['retrained'] = True
+elif v in ('J_HET', 'J_QR', 'J_DARc'):   # weights not stored: retrain (same seed and protocol)
+    J.TARGETS = TG(); B.run_nn_baseline(v, J, farms); names = [v]; log['retrained'] = True; log['candidates'] = []
+else: raise SystemExit('unknown variant ' + v)
+log['checkpoint'] = None if log.get('retrained') and v != 'J_CDIF' else str(p)
+log['even_check_max_rel_diff'] = {V: reldiff(V, farms, CHK) for V in names}
+J.save_json(OUT / f'oddcheck_{v}_s{SEED}{RT}.json', log); print('ODDCHECK', json.dumps(log['even_check_max_rel_diff']), flush=True)
+print('DONE', flush=True)
+
+===== END FILE code/sde/odd_eval.py =====
+
+===== END BUNDLE 03_MODEL_AND_PROTOCOL_CODE.txt =====

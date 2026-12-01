@@ -1,0 +1,150 @@
+{
+  "protocol": "2024 odd; 55 equally weighted farms; seeds 0-4; M=200; MAE ensemble median; RMSE ensemble mean",
+  "source": "evidence/sde/fig_data_pooled.json/main",
+  "rows": [
+    {
+      "model": "Ours",
+      "CRPS_15min": 0.059049233834851875,
+      "MAE_median": 0.08302864903753454,
+      "RMSE_mean": 0.1210308281399987,
+      "IS80": 0.3776348750023776,
+      "ACE": 0.023306233171037007,
+      "farms_ours_better": 0
+    },
+    {
+      "model": "Gaussian+copula",
+      "CRPS_15min": 0.06003062662382866,
+      "MAE_median": 0.08402259724011978,
+      "RMSE_mean": 0.12178043662987255,
+      "IS80": 0.3881554828620827,
+      "ACE": 0.030338909341370596,
+      "farms_ours_better": 43
+    },
+    {
+      "model": "QR+copula",
+      "CRPS_15min": 0.060692030952046554,
+      "MAE_median": 0.0844045348733716,
+      "RMSE_mean": 0.12205107969305955,
+      "IS80": 0.39663133611135437,
+      "ACE": 0.02862203753317555,
+      "farms_ours_better": 50
+    },
+    {
+      "model": "WODE+copula",
+      "CRPS_15min": 0.062432390786271746,
+      "MAE_median": 0.08790714142637794,
+      "RMSE_mean": 0.12428600559209733,
+      "IS80": 0.3985376273987399,
+      "ACE": 0.038733455669329175,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "Det. CDE+noise",
+      "CRPS_15min": 0.06251533262142477,
+      "MAE_median": 0.08583243383677383,
+      "RMSE_mean": 0.12279706039900459,
+      "IS80": 0.41388975111471416,
+      "ACE": 0.06525129485500535,
+      "farms_ours_better": 54
+    },
+    {
+      "model": "GRU (15 min)+noise",
+      "CRPS_15min": 0.06267919643952215,
+      "MAE_median": 0.08615136531612917,
+      "RMSE_mean": 0.12311762281016317,
+      "IS80": 0.41408503237330657,
+      "ACE": 0.0678409185635892,
+      "farms_ours_better": 54
+    },
+    {
+      "model": "GRU (hourly)+noise",
+      "CRPS_15min": 0.06319180536496039,
+      "MAE_median": 0.08683668635580706,
+      "RMSE_mean": 0.12406121862750419,
+      "IS80": 0.4175895137468759,
+      "ACE": 0.06680090342762854,
+      "farms_ours_better": 54
+    },
+    {
+      "model": "Transformer+noise",
+      "CRPS_15min": 0.06229400775176874,
+      "MAE_median": 0.08540703427730713,
+      "RMSE_mean": 0.12239783686352022,
+      "IS80": 0.4136520104239829,
+      "ACE": 0.06643043325205053,
+      "farms_ours_better": 53
+    },
+    {
+      "model": "TCN+noise",
+      "CRPS_15min": 0.062493658628822925,
+      "MAE_median": 0.08609625276359134,
+      "RMSE_mean": 0.12228968767139567,
+      "IS80": 0.4126840611070889,
+      "ACE": 0.060138514770484236,
+      "farms_ours_better": 54
+    },
+    {
+      "model": "TiDE+noise",
+      "CRPS_15min": 0.06341599181000894,
+      "MAE_median": 0.08723999669757984,
+      "RMSE_mean": 0.12446635458436511,
+      "IS80": null,
+      "ACE": null,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "TFT+noise",
+      "CRPS_15min": 0.06376099740710992,
+      "MAE_median": 0.08743862974388632,
+      "RMSE_mean": 0.12508777984071828,
+      "IS80": null,
+      "ACE": null,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "N-BEATSx+noise",
+      "CRPS_15min": 0.06525478417425976,
+      "MAE_median": 0.08977824985445564,
+      "RMSE_mean": 0.12762474575458838,
+      "IS80": null,
+      "ACE": null,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "TimeXer+noise",
+      "CRPS_15min": 0.08503261482471329,
+      "MAE_median": 0.11743387793064902,
+      "RMSE_mean": 0.16651898822561081,
+      "IS80": null,
+      "ACE": null,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "DLinear+noise",
+      "CRPS_15min": 0.073002549545184,
+      "MAE_median": 0.10244438640338355,
+      "RMSE_mean": 0.1419296490081102,
+      "IS80": null,
+      "ACE": null,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "Residual diffusion",
+      "CRPS_15min": 0.06605608039281585,
+      "MAE_median": 0.08755083774978464,
+      "RMSE_mean": 0.12417937750166112,
+      "IS80": 0.4741180952430717,
+      "ACE": 0.09916711504516532,
+      "farms_ours_better": 55
+    },
+    {
+      "model": "DeepAR",
+      "CRPS_15min": 0.07671721993522211,
+      "MAE_median": 0.10328494770960374,
+      "RMSE_mean": 0.14475672448223287,
+      "IS80": 0.5344863818185445,
+      "ACE": 0.09851549568607246,
+      "farms_ours_better": 55
+    }
+  ]
+}

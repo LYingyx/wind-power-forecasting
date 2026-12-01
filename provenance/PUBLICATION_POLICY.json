@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-01",
+  "purpose": "SDE-only manuscript and evidence reading release",
+  "previous_remote_heads": {
+    "main": "a63a7ccbc252b4e8c975bb96da28185d7e7ea222",
+    "gemini-reading-20261201": "e0634903d05be3f0c21f56d96c479689d6ddd238",
+    "paper-evidence-20261119": "8d9e4b9221bda19ac33e27346c7788f4334acbb7"
+  },
+  "local_archive_sha256": "8b120933ef104baae0f22850be4d8cb146a347b3535812bc9f63278cce748b88",
+  "history_policy": "Consolidation commit retains all three previous tips as parents; normal fast-forward update of main; remove two obsolete remote branch entry points. No history rewrite.",
+  "local_policy": "Original research files are untouched. Clean publication was constructed in a separate directory.",
+  "manuscripts": "Original latest local source and compiled artifacts copied verbatim; no online sync or new compilation in this release.",
+  "not_included": [
+    "raw weather and power archives",
+    "trained checkpoints",
+    "full per-sample prediction arrays",
+    "server credentials",
+    "obsolete non-SDE methods"
+  ]
+}
