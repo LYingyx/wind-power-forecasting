@@ -116,3 +116,9 @@ id_ed25519*
 !docs/gemini_20261201/*.json
 **/.olcli.json
 **/.olauth
+
+# Online-verified bilingual manuscript outputs (2026-12-01).
+!manuscripts/ONLINE_SYNC_20261201.json
+!manuscripts/wpf_powerspace_sde_en/main.pdf
+!manuscripts/wpf_powerspace_sde_zh/main.pdf
+!manuscripts/review_20261201/wpf_powerspace_sde_zh/main.pdf
