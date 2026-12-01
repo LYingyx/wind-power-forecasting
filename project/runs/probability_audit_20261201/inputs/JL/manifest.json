@@ -1,0 +1,97 @@
+{
+  "region": "JL",
+  "farms": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    17,
+    19,
+    22,
+    26,
+    27,
+    37,
+    46
+  ],
+  "days": 1865,
+  "fw": 73,
+  "checkpoints": [
+    {
+      "family": "Transformer",
+      "seed": 0,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s0.pt",
+      "sha256": "a2c506cf99733249dc48e5ae388595a31dc9b0b1bdf72ff061654d14866ff3cd",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_Transformer_s0_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 1,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s1.pt",
+      "sha256": "f0ca1c94ad2f393446c05e2cb4fbfcd70976302dd60fc08975a0a82ca5573abf",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_Transformer_s1_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 2,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s2.pt",
+      "sha256": "a900bfdcf810123d3625949e893f85feec04e385078694a45ba2e85622cd5445",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_Transformer_s2_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 3,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s3.pt",
+      "sha256": "4c45aa08ce424e1194ef698430ef4763bc7ec9f4b2dbbf1f1504cc91c1275db7",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_Transformer_s3_roll_esw_nt.json"
+    },
+    {
+      "family": "Transformer",
+      "seed": 4,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_Transformer_roll_esw_nt_s4.pt",
+      "sha256": "abeb238d49f1b1f3422ded4e80235bab3b537c118b0dffc7b8947813ad7c3af7",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_Transformer_s4_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 0,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s0.pt",
+      "sha256": "6a8d3380f719e70ee221682aa5e794942b7a488ccf8b5978bb082f067bc17e81",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_TiDE_s0_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 1,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s1.pt",
+      "sha256": "ff948eca3ca2b3ceac9d12429f0a758bceeeb4d3026b38db69b9be32d6009b62",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_TiDE_s1_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 2,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s2.pt",
+      "sha256": "ceaf98b520e81c5741d47494f4701e68da80a27deb8332c553ca9850b895d0ab",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_TiDE_s2_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 3,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s3.pt",
+      "sha256": "027e8347670d1d47dd505132ab1fe00b545f5312bf3af7d42f3f222fef953b5b",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_TiDE_s3_roll_esw_nt.json"
+    },
+    {
+      "family": "TiDE",
+      "seed": 4,
+      "source": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output/proto/swode/joint_J53_J_TS_TiDE_roll_esw_nt_s4.pt",
+      "sha256": "960b506319b0a7be87252e9895bdb1f51c088aef30b2e30ccd2e6884d86cf204",
+      "previous_check": "/shared_data_ssd2/liying/wind_cluster_project_20261018/project/runs/alignment_error_diagnostic_20261120/output_odd/proto/swode/oddcheck_J_TS_TiDE_s4_roll_esw_nt.json"
+    }
+  ]
+}

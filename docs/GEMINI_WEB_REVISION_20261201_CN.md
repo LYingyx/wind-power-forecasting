@@ -1,10 +1,12 @@
 # 网页 Gemini：基于实际英文稿分段润色
 
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
+
 本任务供没有终端和 USTC 登录工具的网页 Gemini 使用。**你负责阅读附件、提出并写出可替换的英文段落；Codex 负责核查、合并、回传 latex.ustc.edu.cn 和编译。** 无须请求登录 token，也不要声称已经更新在线项目。
 
-请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
+请使用 [04_WEB_ENGLISH_EDITING_PACKET.txt](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)。单个 UTF-8 附件包含本说明、当前英文 `main.tex` 全文、`refs.bib` 全文以及 `pool20.json`、`pool20c.json` 两份关键汇总结果，以及概率基线与采样补充核查。每个文件有明确的 BEGIN/END 边界、路径和哈希。源码中的图引用不是图像正文；需要查看图表排版时可同时上传[当前英文 PDF](../manuscripts/wpf_powerspace_sde_en/main.pdf)，未看到图像就不要声称已审阅图形。
 
-2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988`。本文不把 Gemini 此前返回的片段应用到论文。
+2026-12-01 已重新从两个 USTC 项目下载 `main.tex`，与附件所依据的修订稿逐字节一致。英文 SHA-256：`dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41`。本文不把 Gemini 此前返回的片段应用到论文。
 
 **最新编辑约定：英文是唯一主稿，英文确认后直接翻译中文，不分别改写。** Codex 已按此完成一轮实际修订；本附件包含更新后的英文。当前主表的 MAE/RMSE 已统一为最终集合中位数/均值，不再混入原始点预测，详见[口径说明](../manuscripts/english_first_20261201/README_CN.md)。若 notebook 只返回片段，直接上传[英文正文单文件](gemini_20261201/05_ENGLISH_MAIN.txt)，不要把检索到的旧摘要当正文。
 

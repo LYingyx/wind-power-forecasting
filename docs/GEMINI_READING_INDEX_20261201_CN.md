@@ -1,5 +1,7 @@
 # Gemini 阅读入口：SDE 论文与实验（2026-12-01）
 
+**新增概率基线与采样核查已完成：** 所有主表模型统一为 200 条轨迹，MAE 取集合中位数、RMSE 取集合均值。50/100/200 敏感性检查及 Transformer/TiDE 的 MC dropout（两省 × 5 seeds，固定训练 dropout p=0.1）见[完整结果](../project/runs/probability_audit_20261201/RESULTS_CN.md)或[06 独立附件](gemini_20261201/06_PROBABILITY_BASELINE_AUDIT.txt)。Dropout 的 RMSE 可更低，但区间严重不足；不得写所有点指标全面最佳，也不得把这一负结果推广到所有 dropout 概率模型。
+
 **改稿任务请从 [Gemini SDE 论文修改任务书](GEMINI_SDE_WRITING_BRIEF_20261201_CN.md) 开始**（[独立 TXT 附件](gemini_20261201/00_GEMINI_SDE_WRITING_BRIEF_CN.txt)）。它说明具体方法逻辑和结果位置，并要求连接两个 USTC 项目，基于当前初稿直接完成修改、回传和编译。
 
 **网页 Gemini 无终端时改用 [分段润色任务](GEMINI_WEB_REVISION_20261201_CN.md)及 [04 英文全文与证据单附件](gemini_20261201/04_WEB_ENGLISH_EDITING_PACKET.txt)**。先审阅英文摘要与引言，由 Codex 校验与同步；不再依赖模型自行打开仓库链接或登录 USTC。

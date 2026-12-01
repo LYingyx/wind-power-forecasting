@@ -1,0 +1,169 @@
+{
+  "checked_at": "2026-12-01T16:14:14.014883+08:00",
+  "sampling_combinations": 1650,
+  "mc_tasks": 20,
+  "mc_ensemble_files": 550,
+  "archive_score_checks": [
+    {
+      "region": "JL",
+      "model": "CAR",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 3.9346871039125375e-09,
+        "MAE": 4.553132593176912e-10,
+        "RMSE": 1.606014039812198e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "no_slow",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.506462654429999e-09,
+        "MAE": 5.691415733144467e-08,
+        "RMSE": 1.7715824973674188e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "Gaussian_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 1.809514734579798e-08,
+        "MAE": 6.531395578546206e-08,
+        "RMSE": 1.7785501596478959e-07
+      }
+    },
+    {
+      "region": "JL",
+      "model": "Transformer_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.7121770641846954e-08,
+        "MAE": 2.043075085500501e-08,
+        "RMSE": 5.873204310391511e-08
+      }
+    },
+    {
+      "region": "JL",
+      "model": "TCN_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.935537878392182e-08,
+        "MAE": 1.706609141505222e-08,
+        "RMSE": 1.4623331577590104e-07
+      }
+    },
+    {
+      "region": "JL",
+      "model": "TiDE_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 4.509246243067366e-08,
+        "MAE": 4.330751393610832e-08,
+        "RMSE": 1.3615119921761565e-07
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "CAR",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 7.147398027596008e-09,
+        "MAE": 1.1498058172243475e-08,
+        "RMSE": 3.4353217562288485e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "no_slow",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 1.7065575973196356e-08,
+        "MAE": 1.6109363842886637e-10,
+        "RMSE": 1.731756572864729e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "Gaussian_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.0742427331299496e-08,
+        "MAE": 2.3905443694016704e-08,
+        "RMSE": 1.0218948333362565e-07
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "Transformer_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.3774778283580655e-07,
+        "MAE": 5.6224993855158445e-08,
+        "RMSE": 7.091214296317538e-09
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "TCN_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.825737157735597e-07,
+        "MAE": 2.3638866614161813e-08,
+        "RMSE": 7.17172303071889e-08
+      }
+    },
+    {
+      "region": "FJ",
+      "model": "TiDE_copula",
+      "absolute_error_from_float16_archive": {
+        "CRPS": 2.523796836795267e-07,
+        "MAE": 2.2569976665387514e-08,
+        "RMSE": 1.0042804510224101e-07
+      }
+    }
+  ],
+  "files": {
+    "summarize.py": {
+      "bytes": 7640,
+      "sha256": "dff66222f95f7a141fcee6f960b07fe44c2d98ae506b385331f6e6a7cf86b3ba"
+    },
+    "run_queue.py": {
+      "bytes": 2761,
+      "sha256": "1f0082510e3c4bacc3a2bbb5e77a7e6033c3fd831720735c403ef015eabd274f"
+    },
+    "mc_dropout.py": {
+      "bytes": 4424,
+      "sha256": "4904292011fa056aa279d3ab3cd26c5842ce9ac9ed9046928e6a4c20f5e178c2"
+    },
+    "sampling_audit.py": {
+      "bytes": 2469,
+      "sha256": "8822437295f26a3e3f705b8aeb28ed52b03f9da4a534ae06f31890f6c0bf106b"
+    },
+    "export_inputs.py": {
+      "bytes": 2461,
+      "sha256": "8065d9fa2f66b90e74af8a5cd354aaf3355613e376be3e1ce128af6aee87dddd"
+    },
+    "metrics.py": {
+      "bytes": 2053,
+      "sha256": "528403bc14f32fc048be4f1a8b6a03136026272b0ce2d74068f74e1d3a803174"
+    },
+    "ts_baselines.py": {
+      "bytes": 8014,
+      "sha256": "01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1"
+    },
+    "PLAN_CN.md": {
+      "bytes": 2018,
+      "sha256": "5d36d7bb72448a265c5baa63ae184dab5b4af2924da34ef8bd01a7b6914d134d"
+    },
+    "SAMPLING_SUMMARY.json": {
+      "bytes": 86714,
+      "sha256": "b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae"
+    },
+    "MC_DROPOUT_SUMMARY.json": {
+      "bytes": 14293,
+      "sha256": "5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e"
+    },
+    "inputs/JL/manifest.json": {
+      "bytes": 5432,
+      "sha256": "4e3b7aaf1368c214eaadd527768d0fa25a3f0797e91a4b9061f8e3158473c2e6"
+    },
+    "inputs/FJ/manifest.json": {
+      "bytes": 4169,
+      "sha256": "f8eddd73dc1fb1fa81e3ff5efa3915e2e1c5048392f967771be57b5271012fb5"
+    }
+  },
+  "original_results_read_only": true,
+  "training_performed": false,
+  "note": "SDE and baseline archive ensembles are float16; MC ensembles are saved float32. Maximum archive metric roundtrip discrepancies are recorded above."
+}

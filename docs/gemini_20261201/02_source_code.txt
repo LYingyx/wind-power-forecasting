@@ -16697,3 +16697,550 @@ print('    std by season ' + ' '.join(f'{k} {md(lambda r: r["std_by_season"][k])
 print('(3) acf 1/3/6/12 h ' + ' '.join(f'{md(lambda r: r["acf"][L]):.2f}' for L in (1, 3, 6, 12)))
 
 ===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/export_inputs.py =====
+SHA256: 8065d9fa2f66b90e74af8a5cd354aaf3355613e376be3e1ce128af6aee87dddd
+BYTES: 2461
+
+"""Export the frozen model's original preprocessing, checkpoint provenance and replay references."""
+import os
+import sys
+import json
+import shutil
+import hashlib
+from pathlib import Path
+import numpy as np
+import torch
+
+HERE = Path(__file__).resolve().parent
+OLD = HERE.parent / 'alignment_error_diagnostic_20261120'
+region = sys.argv[1]
+data_root = OLD / 'output_odd' if region == 'JL' else Path('/shared_data_ssd3/liying/fujian_proto/output_odd')
+os.environ.update(PROTO_OUT=str(data_root), REGION=region, JESI='1', JNT='1', ODDTEST='1', ROLL='1', TORCH_THREADS='2', SEED='0')
+sys.path.insert(0, str(OLD/'code'))
+sys.argv = ['export_inputs.py', 'J53', 'none']
+import swode_joint as J
+import det_joint as D
+
+dest = HERE / 'inputs' / region
+dest.mkdir(parents=True, exist_ok=True)
+rows = np.flatnonzero(np.isin(J.DATA[3]['farm'], J.EVAL18))
+b = torch.from_numpy(rows)
+W = torch.cat([D.lin_interp(J.g(3,'kx',b)), D.time_feats(J,3,b,J.DEV)], -1).cpu().numpy()
+arrays = dict(W=W, hist=J.DATA[3]['hist'][b].numpy(), y=J.DATA[3]['y'][b].numpy(),
+              farm=J.DATA[3]['farm'][rows], day=J.DATA[3]['day'][rows])
+for farm in J.EVAL18:
+    ix = arrays['farm'] == farm
+    np.testing.assert_array_equal(arrays['day'][ix], np.load(data_root/'proto/swode'/f'testdays_f{farm}.npy'))
+    np.testing.assert_allclose(arrays['y'][ix], np.load(data_root/'proto/swode'/f'testobs_f{farm}.npy'), rtol=0, atol=0, equal_nan=True)
+for key, value in arrays.items(): np.save(dest/f'{key}.npy', value)
+manifest = dict(region=region, farms=J.EVAL18, days=int(len(rows)), fw=int(W.shape[-1]), checkpoints=[])
+for family in ('Transformer','TiDE'):
+    variant = 'J_TS_' + family
+    for seed in range(5):
+        report = data_root/'proto/swode'/f'oddcheck_{variant}_s{seed}_roll_esw_nt.json'
+        original = Path(json.loads(report.read_text())['checkpoint'])
+        ck = dest/f'{family}_s{seed}.pt'; shutil.copy2(original, ck)
+        prediction = np.concatenate([np.load(data_root/'proto/swode'/f'det_f{farm}_{variant}_roll_esw_nt_s{seed}.npy') for farm in J.EVAL18])
+        assert len(prediction) == len(rows)
+        np.save(dest/f'{family}_s{seed}_det.npy', prediction)
+        manifest['checkpoints'].append(dict(family=family, seed=seed, source=str(original), sha256=hashlib.sha256(ck.read_bytes()).hexdigest(), previous_check=str(report)))
+(dest/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
+print('EXPORTED', region, len(rows), W.shape, flush=True)
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/mc_dropout.py =====
+SHA256: 4904292011fa056aa279d3ab3cd26c5842ce9ac9ed9046928e6a4c20f5e178c2
+BYTES: 4424
+
+"""Frozen native-dropout checkpoints; 200 stochastic forward passes per origin."""
+import argparse
+import hashlib
+import json
+import time
+from pathlib import Path
+import numpy as np
+import torch
+from torch import nn
+import ts_baselines as TS
+from metrics import metrics
+
+
+def enable_dropout(model):
+    model.eval()
+    active = []
+    for name, layer in model.named_modules():
+        if isinstance(layer, (nn.Dropout, nn.MultiheadAttention, nn.TransformerEncoderLayer, nn.TransformerDecoderLayer)):
+            # Container flag also disables fused inference paths that skip child dropout.
+            layer.training = True
+            if isinstance(layer, nn.Dropout): active.append((name, layer.p))
+            if isinstance(layer, nn.MultiheadAttention): active.append((name, layer.dropout))
+    assert active and all(p > 0 for _, p in active)
+    assert not any(isinstance(m, nn.modules.batchnorm._BatchNorm) and m.training for m in model.modules())
+    return active
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--region', required=True); ap.add_argument('--family', required=True)
+    ap.add_argument('--seed', type=int, required=True); ap.add_argument('--batch', type=int, default=128)
+    args = ap.parse_args()
+    torch.set_num_threads(2)
+    assert torch.cuda.is_available(), 'GPU required'
+    device = torch.device('cuda')
+    here = Path(__file__).resolve().parent; inp = here/'inputs'/args.region
+    out = here/'mc_dropout'/args.region/f'{args.family}_s{args.seed}'; out.mkdir(parents=True, exist_ok=True)
+    done = out/'result.json'
+    if done.exists(): print('already complete', done); return
+    start = time.time()
+    h = np.load(inp/'hist.npy', mmap_mode='r'); w = np.load(inp/'W.npy', mmap_mode='r')
+    y = np.load(inp/'y.npy'); farms = np.load(inp/'farm.npy'); days = np.load(inp/'day.npy')
+    ck = inp/f'{args.family}_s{args.seed}.pt'
+    model = TS.build('J_TS_'+args.family, w.shape[-1]).to(device)
+    state = torch.load(ck, map_location='cpu', weights_only=True)
+    assert all(k.startswith('ts.') for k in state)
+    model.load_state_dict({k[3:]: v for k,v in state.items()}, strict=True)
+    model.requires_grad_(False); model.eval()
+    def forward(indices):
+        return model(torch.tensor(np.asarray(h[indices]), device=device), torch.tensor(np.asarray(w[indices]), device=device))
+    with torch.inference_mode():
+        deterministic = np.concatenate([forward(np.arange(st,min(st+args.batch,len(h)))).cpu().numpy() for st in range(0,len(h),args.batch)])
+    reference = np.load(inp/f'{args.family}_s{args.seed}_det.npy')
+    max_error = float(np.max(np.abs(deterministic-reference)))
+    np.testing.assert_allclose(deterministic, reference, rtol=1e-4, atol=2e-5)
+    active = enable_dropout(model)
+    print('deterministic replay max error',max_error,'active dropout',active,flush=True)
+    results = {}
+    with torch.inference_mode():
+        for farm in sorted(np.unique(farms)):
+            ix = np.flatnonzero(farms == farm)
+            torch.manual_seed(20261201 + args.seed * 1009 + int(farm)*101)
+            trajectory_indices = np.repeat(ix, 200)
+            e = np.concatenate([forward(trajectory_indices[st:st+args.batch]).clamp(0,1.05).cpu().numpy()
+                                for st in range(0,len(trajectory_indices),args.batch)]).reshape(len(ix),200,96)
+            assert float(e.var(1).mean()) > 1e-10, 'dropout accidentally inactive'
+            results[str(farm)] = metrics(e,y[ix])
+            # float32 preserves the predictions used for scores exactly.
+            np.save(out/f'ens_f{farm}.npy',e)
+            np.save(out/f'days_f{farm}.npy',days[ix])
+            print('farm',farm,'CRPS',results[str(farm)]['CRPS'],'seconds',round(time.time()-start,1),flush=True)
+    record = dict(region=args.region,family=args.family,seed=args.seed,members=200,dropout=active,
+                  checkpoint_sha256=hashlib.sha256(ck.read_bytes()).hexdigest(),deterministic_replay_max_abs=max_error,
+                  rows=len(h),elapsed_seconds=time.time()-start,peak_cuda_mb=torch.cuda.max_memory_allocated()/2**20,per_farm=results,
+                  mean={key:float(np.mean([row[key] for row in results.values()])) for key in next(iter(results.values()))})
+    tmp=done.with_suffix('.tmp'); tmp.write_text(json.dumps(record,indent=2)+'\n'); tmp.replace(done)
+    print('DONE',record['mean'],flush=True)
+
+
+if __name__ == '__main__': main()
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/metrics.py =====
+SHA256: 528403bc14f32fc048be4f1a8b6a03136026272b0ce2d74068f74e1d3a803174
+BYTES: 2053
+
+"""Pure NumPy ensemble metrics, in P/C units. No training or parameter selection."""
+import numpy as np
+
+
+def crps(e, y, ordered=None):
+    m = e.shape[1]
+    z = np.sort(e, axis=1) if ordered is None else ordered
+    weights = (2 * np.arange(1, m + 1) - m - 1).reshape(1, m, 1)
+    return np.abs(e - y[:, None]).mean(1) - (z * weights).sum(1) / (m * (m - 1))
+
+
+def metrics(e, y):
+    e = np.asarray(e, dtype=np.float32)
+    y = np.asarray(y, dtype=np.float32)
+    assert e.ndim == 3 and e.shape[0] == len(y) and e.shape[2] == y.shape[1]
+    assert e.shape[1] > 1 and np.isfinite(e).all()
+    valid = np.isfinite(y)
+    ordered = np.sort(e, axis=1)
+    def q(p):
+        pos = (e.shape[1] - 1) * p
+        lo, hi = int(np.floor(pos)), int(np.ceil(pos))
+        return (1 - (pos - lo)) * ordered[:, lo] + (pos - lo) * ordered[:, hi]
+    mean = e.mean(1)
+    out = dict(CRPS=float(crps(e, np.nan_to_num(y), ordered)[valid].mean()),
+               MAE=float(np.abs(q(.5) - y)[valid].mean()),
+               RMSE=float(np.sqrt(((mean - y) ** 2)[valid].mean())))
+    errors = []
+    for level in (.1, .2, .3, .4, .5, .6, .7, .8, .9, .95):
+        lo, hi = q((1 - level) / 2), q((1 + level) / 2)
+        coverage = float(((y >= lo - 1e-6) & (y <= hi + 1e-6))[valid].mean())
+        errors.append(abs(coverage - level))
+        if level == .8:
+            score = hi - lo + 2 / (1 - level) * (np.maximum(lo - y, 0) + np.maximum(y - hi, 0))
+            out.update(cover80=coverage, width80=float((hi - lo)[valid].mean()), IS80=float(score[valid].mean()))
+    out['ACE'] = float(np.mean(errors))
+    out['spread_skill'] = float(e.std(1)[valid].mean() / out['RMSE'])
+    complete = valid.all(1)
+    out['daily_CRPS'] = float(crps(e[complete].mean(-1, keepdims=True), y[complete].mean(-1, keepdims=True)).mean())
+    for lag in (24, 48):
+        observed = np.abs(y[:, lag:] - y[:, :-lag]) ** .5
+        predicted = (np.abs(e[:, :, lag:] - e[:, :, :-lag]) ** .5).mean(1)
+        out[f'VS_{lag//4}h'] = float(np.nanmean((observed - predicted) ** 2))
+    return out
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/run_queue.py =====
+SHA256: 1f0082510e3c4bacc3a2bbb5e77a7e6033c3fd831720735c403ef015eabd274f
+BYTES: 2761
+
+"""Two inference processes per idle GPU; never place work alongside unrelated GPU PIDs."""
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+JOBS = [(region,family,seed) for family in ('Transformer','TiDE') for seed in range(5) for region in ('JL','FJ')]
+pending = [j for j in JOBS if not (HERE/'mc_dropout'/j[0]/f'{j[1]}_s{j[2]}'/'result.json').exists()]
+active = {}; failures=[]; (HERE/'logs').mkdir(exist_ok=True)
+
+
+def gpu_status():
+    raw = subprocess.check_output(['nvidia-smi','--query-gpu=index,uuid,memory.free','--format=csv,noheader,nounits'],text=True)
+    cards={}
+    for line in raw.strip().splitlines():
+        index, uuid, free = (x.strip() for x in line.split(',')); cards[uuid]=dict(index=int(index),free=int(free),pids=set())
+    raw = subprocess.check_output(['nvidia-smi','--query-compute-apps=gpu_uuid,pid','--format=csv,noheader,nounits'],text=True)
+    for line in raw.strip().splitlines():
+        uuid,pid=(x.strip() for x in line.split(','))
+        if uuid in cards: cards[uuid]['pids'].add(int(pid))
+    return cards.values()
+
+
+while pending or active:
+    for pid,item in list(active.items()):
+        if item['p'].poll() is not None:
+            code=item['p'].returncode; item['log'].close()
+            if code: failures.append(dict(job=item['job'],returncode=code))
+            print('finished',item['job'],'exit',code,flush=True); del active[pid]
+    ours=set(active)
+    for gpu in gpu_status():
+        same=[v for v in active.values() if v['gpu']==gpu['index']]
+        if not pending or len(same)>=2 or gpu['free']<6000 or (gpu['pids']-ours): continue
+        # Wait for the first worker's CUDA allocations to appear before filling its second slot.
+        if same and time.time()-max(v['start'] for v in same)<20: continue
+        region,family,seed=pending.pop(0)
+        log=(HERE/'logs'/f'{region}_{family}_s{seed}.log').open('w')
+        env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu['index']),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
+        proc=subprocess.Popen([sys.executable,'mc_dropout.py','--region',region,'--family',family,'--seed',str(seed)],cwd=HERE,env=env,stdout=log,stderr=subprocess.STDOUT)
+        active[proc.pid]=dict(p=proc,job=(region,family,seed),gpu=gpu['index'],log=log,start=time.time())
+        print('started',region,family,seed,'GPU',gpu['index'],'PID',proc.pid,flush=True)
+    status=dict(pending=pending,active=[dict(pid=pid,job=x['job'],gpu=x['gpu']) for pid,x in active.items()],failures=failures)
+    (HERE/'queue_status.json').write_text(json.dumps(status,indent=2)+'\n')
+    if pending or active: time.sleep(10)
+print('QUEUE DONE',len(failures),'failures',flush=True)
+sys.exit(bool(failures))
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/sampling_audit.py =====
+SHA256: 8822437295f26a3e3f705b8aeb28ed52b03f9da4a534ae06f31890f6c0bf106b
+BYTES: 2469
+
+"""Read existing 200-member ensembles; evaluate nested subsets with no refit."""
+import argparse
+import concurrent.futures
+import json
+from pathlib import Path
+import numpy as np
+from metrics import metrics
+
+HERE = Path(__file__).resolve().parent
+OLD = HERE.parent / 'alignment_error_diagnostic_20261120'
+ROOTS = {'JL': OLD / 'output_odd/proto/swode',
+         'FJ': Path('/shared_data_ssd3/liying/fujian_proto/output_odd/proto/swode')}
+FARMS = {'JL': [0,2,3,4,6,8,10,11,12,14,15,17,19,22,26,27,37,46], 'FJ': list(range(37))}
+TAGS = {'CAR':'J_SW_cdea_car_roll_esw_nt', 'no_slow':'J_SW_cdea_roll_esw_nt',
+        'Gaussian_copula':'J_HET_roll_esw', 'Transformer_copula':'J_TS_Transformer_cop_roll_esw_nt',
+        'TCN_copula':'J_TS_TCN_cop_roll_esw_nt', 'TiDE_copula':'J_TS_TiDE_cop_roll_esw_nt'}
+
+
+def one(task):
+    region, model, seed, farm = task
+    dest = HERE / 'sampling' / f'{region}_{model}_s{seed}_f{farm}.json'
+    if dest.exists(): return str(dest)
+    root = ROOTS[region]
+    path = root / f'ens_f{farm}_{TAGS[model]}_s{seed}.npy'
+    e = np.load(path).astype(np.float32)
+    y = np.load(root / f'testobs_f{farm}.npy').astype(np.float32)
+    assert e.shape == (len(y), 200, 96), (path, e.shape)
+    rows = []
+    for repeat in range(5):
+        rng = np.random.default_rng(np.random.SeedSequence([20261201, seed, farm, repeat, region == 'FJ']))
+        ix = rng.permutation(200)
+        for members in (50, 100):
+            rows.append(dict(members=members, repeat=repeat, **metrics(e[:, ix[:members]], y)))
+    rows.append(dict(members=200, repeat=0, **metrics(e, y)))
+    record = dict(region=region, model=model, seed=seed, farm=farm, days=len(y), source=str(path), metrics=rows)
+    tmp = dest.with_suffix('.tmp')
+    tmp.write_text(json.dumps(record, indent=2) + '\n'); tmp.replace(dest)
+    return str(dest)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(); parser.add_argument('--workers', type=int, default=6); args = parser.parse_args()
+    (HERE/'sampling').mkdir(exist_ok=True)
+    tasks = [(r,m,s,f) for r in ROOTS for m in TAGS for s in range(5) for f in FARMS[r]]
+    for r,m,s,f in tasks:
+        assert (ROOTS[r]/f'ens_f{f}_{TAGS[m]}_s{s}.npy').exists(), (r,m,s,f)
+    with concurrent.futures.ProcessPoolExecutor(args.workers) as pool:
+        for i, result in enumerate(pool.map(one, tasks), 1):
+            if i % 50 == 0: print('completed', i, '/', len(tasks), flush=True)
+    print('DONE', len(tasks), flush=True)
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/summarize.py =====
+SHA256: dff66222f95f7a141fcee6f960b07fe44c2d98ae506b385331f6e6a7cf86b3ba
+BYTES: 7640
+
+"""Aggregate fixed-protocol diagnostics; no selection or tuning."""
+import csv
+import json
+from pathlib import Path
+import numpy as np
+from sampling_audit import ROOTS,FARMS,TAGS
+
+HERE=Path(__file__).resolve().parent
+METRICS=['CRPS','MAE','RMSE','cover80','IS80','ACE','daily_CRPS','VS_6h','VS_12h']
+
+
+def ci_compare(a,b):
+    # Arrays [training seed, farm]; shared resampled indices preserve pairing.
+    rng=np.random.default_rng(20261201)
+    ns,nf=a.shape; draws=[]
+    for _ in range(2000):
+        si=rng.integers(ns,size=ns); fi=rng.integers(nf,size=nf)
+        draws.append(100*(a[np.ix_(si,fi)].mean()/b[np.ix_(si,fi)].mean()-1))
+    return dict(relative_pct=float(100*(a.mean()/b.mean()-1)),ci95=np.quantile(draws,[.025,.975]).tolist(),
+                farms_improved=int((a.mean(0)<b.mean(0)).sum()),farms=nf)
+
+
+def main():
+    sampling={}; cells={}; flat=[]
+    for region in ROOTS:
+        sampling[region]={}
+        for model in TAGS:
+            records=[json.loads((HERE/'sampling'/f'{region}_{model}_s{s}_f{f}.json').read_text()) for s in range(5) for f in FARMS[region]]
+            sampling[region][model]={}
+            for members in (50,100,200):
+                repetitions=range(1 if members==200 else 5)
+                values={}
+                for key in METRICS:
+                    x=np.array([[[next(row[key] for row in records[s*len(FARMS[region])+i]['metrics'] if row['members']==members and row['repeat']==r)
+                                  for i,f in enumerate(FARMS[region])] for s in range(5)] for r in repetitions])
+                    cells[(region,model,members,key)]=x
+                    replicate_means=x.mean((1,2))
+                    values[key]=dict(mean=float(x.mean()),subset_sd=float(replicate_means.std(ddof=1)) if len(x)>1 else None,
+                                     subset_minmax=[float(replicate_means.min()),float(replicate_means.max())])
+                sampling[region][model][str(members)]=values
+                flat.append(dict(region=region,model=model,members=members,**{k:v['mean'] for k,v in values.items()}))
+    for region,models in sampling.items():
+        for model,counts in models.items():
+            for members,scores in counts.items():
+                for key,value in scores.items():
+                    value['relative_to_200_pct']=100*(value['mean']/counts['200'][key]['mean']-1)
+    (HERE/'SAMPLING_SUMMARY.json').write_text(json.dumps(sampling,indent=2)+'\n')
+    with (HERE/'SAMPLING_SUMMARY.csv').open('w',newline='') as out:
+        writer=csv.DictWriter(out,fieldnames=list(flat[0]),lineterminator='\n'); writer.writeheader(); writer.writerows(flat)
+
+    mc={}; missing=[]
+    for region in ROOTS:
+        mc[region]={}
+        for family in ('Transformer','TiDE'):
+            paths=[HERE/'mc_dropout'/region/f'{family}_s{s}'/'result.json' for s in range(5)]
+            if not all(p.exists() for p in paths):
+                missing.extend(str(p) for p in paths if not p.exists()); continue
+            records=[json.loads(p.read_text()) for p in paths]
+            entry=dict(seeds=5,members=200,farms=len(FARMS[region]),mean={},versus_copula={},versus_CAR={},
+                       max_deterministic_replay_error=max(d['deterministic_replay_max_abs'] for d in records),
+                       peak_cuda_mb=max(d['peak_cuda_mb'] for d in records))
+            for key in METRICS:
+                a=np.array([[rec['per_farm'][str(f)][key] for f in FARMS[region]] for rec in records])
+                entry['mean'][key]=float(a.mean())
+                if key in ('CRPS','MAE','RMSE','IS80','ACE','daily_CRPS'):
+                    entry['versus_copula'][key]=ci_compare(a,cells[(region,family+'_copula',200,key)][0])
+                    entry['versus_CAR'][key]=ci_compare(a,cells[(region,'CAR',200,key)][0])
+            mc[region][family]=entry
+    (HERE/'MC_DROPOUT_SUMMARY.json').write_text(json.dumps(dict(results=mc,missing=missing),indent=2)+'\n')
+    lines=['# 概率基线与集合成员数核查结果','',
+           '结论：统一 200 成员的主表口径应保留。50/100/200 的附录检查有必要：50 相对 200 的 fair CRPS 变化不足 0.06%，但 MAE 高 0.85%–1.48%、RMSE 高 0.52%–0.78%，80% 覆盖率低 1.54–2.45 个百分点。100 相对 200 的 MAE 仍高 0.29%–0.51%、RMSE 高 0.17%–0.25%。不能把这些小幅点指标差异一概解释为模型结构优势。', '',
+           '新增 MC dropout 的 20 个固定检查点评价已经完成。相对同骨干 copula，RMSE 降低约 0.50%–1.00%，但 CRPS 增加 21.81%–32.79%，名义 80% 覆盖率只有 8.1%–23.0%。保留 copula 概率基线，同时完整报告 dropout 的点指标优势和区间不足。吉林 Transformer + MC dropout 的 RMSE 为 0.121713，低于 SDE 的 0.122398；相对差为 −0.56%，95% 配对区间 [−1.51%, 0.37%]，差异未明确。该区间不是非劣效检验。', '',
+           '口径：2024 奇数月；吉林 18 站、福建 37 站；seeds 0–4；各站等权、再对种子平均。所有模型使用最终集合：MAE 取逐时刻集合中位数，RMSE 取逐时刻集合均值。数值单位为 P/C。', '',
+           '## 50 / 100 / 200 成员','',
+           '固定原模型及已保存的 200 成员集合。50/100 为五次随机排列下的嵌套无放回子集平均，200 为完整集合；fair CRPS 使用 M(M−1) 分母。没有重训。子集重复不是新的训练 seed，不能估计 200 成员相对无限集合的绝对偏差。','',
+           '| 省份 | 模型 | 成员 | CRPS | MAE | RMSE | 80%覆盖 | 日均CRPS |',
+           '|---|---|---:|---:|---:|---:|---:|---:|']
+    for row in flat:
+        lines.append(f"| {row['region']} | {row['model']} | {row['members']} | {row['CRPS']:.6f} | {row['MAE']:.6f} | {row['RMSE']:.6f} | {row['cover80']:.4f} | {row['daily_CRPS']:.6f} |")
+    lines+=['','## MC dropout','',
+            '复用相同 Transformer / TiDE 检查点和训练 dropout p=0.1，不附加 copula、不拟合方差放大系数。每个随机前向同时输出 96 步完整轨迹，每个样本 200 成员。独立控制 dropout 与 attention dropout，所有参数冻结；关闭 dropout 时先与原始逐样本点预测核对。', '',
+            '| 省份 | 模型 | CRPS | MAE | RMSE | 80%覆盖 | CRPS相对同骨干copula | MAE相对copula | RMSE相对copula |',
+            '|---|---|---:|---:|---:|---:|---:|---:|---:|']
+    for region,families in mc.items():
+        for family,entry in families.items():
+            x=entry['mean']; c=entry['versus_copula']
+            lines.append(f"| {region} | {family} + MC dropout | {x['CRPS']:.6f} | {x['MAE']:.6f} | {x['RMSE']:.6f} | {x['cover80']:.4f} | {c['CRPS']['relative_pct']:+.2f}% | {c['MAE']['relative_pct']:+.2f}% | {c['RMSE']['relative_pct']:+.2f}% |")
+    lines+=['','相对差采用 100 × (MC dropout / 对照 − 1)，正值表示 MC dropout 误差更大。配对两级 bootstrap 区间及逐站胜率见 MC_DROPOUT_SUMMARY.json，区间覆盖 seed 与站点变异、条件于现有日期。', '',
+            '这些结果属于事后稳健性检查与新增固定设置基线，不用于重选主模型。MC dropout 未显式加入观测噪声；若覆盖不足，应描述为本设置的不确定性不足，不能泛化成所有 dropout 概率模型无效。', '',
+            f'完成情况：采样 {len(flat)} 个汇总单元；MC dropout 完整组合 {sum(map(len,mc.values()))}/4；缺失任务 {len(missing)}。']
+    (HERE/'RESULTS_CN.md').write_text('\n'.join(lines)+'\n')
+    print('summary ready; missing MC jobs:',len(missing),flush=True)
+
+
+if __name__=='__main__': main()
+
+===== END FILE =====
+
+===== BEGIN FILE project/runs/probability_audit_20261201/ts_baselines.py =====
+SHA256: 01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1
+BYTES: 8014
+
+"""Deterministic time-series baselines with the future weather as covariates, adapted to the day-ahead 96 x 15-min task.
+Structures follow runs/independent_single_farm_20261021_v1 (BASELINE_IMPLEMENTATION_NOTES_CN.md; 'adapted', not official code),
+re-written for history length 96, horizon 96 and Fw covariate channels per 15-min step. Inputs: hist [B, 96] (power, last value =
+observed initial power), W [B, 96, Fw] (station weather linearly interpolated from the hourly knots + farm one-hot + season +
+lead / hour-of-day). Output: [B, 96] power. Trained in det_joint.py with MSE like the other deterministic controls.
+  Transformer : 2-layer history encoder, 2-layer future-weather decoder with cross attention, positional encoding, last-value anchor
+  TFT         : weather variable selection, history / future LSTMs, causal multi-head attention, gated residuals, point head
+  TiDE        : per-step covariate projection, dense residual encoder / decoder, temporal decoder, linear history skip
+  TimeXer     : patched history + learnable global token, variate tokens for the exogenous series, self / cross attention
+  DLinear     : moving-average trend / seasonal decomposition, two linear maps, linear regression on the future weather
+  NBEATSx     : 4 generic backcast / forecast blocks, each re-reading the remaining history and the exogenous trajectory
+  TCN         : dilated history convolutions -> summary; non-causal dilated convolutions over the known future covariates"""
+import math, torch, torch.nn as nn, torch.nn.functional as Fn
+
+L = 96
+
+
+class PE(nn.Module):
+    def __init__(self, d, n=2 * L):
+        super().__init__(); pos = torch.arange(n)[:, None]; div = torch.exp(torch.arange(0, d, 2) * (-math.log(10000.0) / d))
+        pe = torch.zeros(n, d); pe[:, 0::2] = torch.sin(pos * div); pe[:, 1::2] = torch.cos(pos * div); self.register_buffer('pe', pe)
+
+    def forward(self, x, off=0): return x + self.pe[off:off + x.shape[1]][None]
+
+
+def enc(d, n, h=4): return nn.TransformerEncoder(nn.TransformerEncoderLayer(d, h, 2 * d, 0.1, batch_first=True), n)
+
+
+def clock(h): return torch.linspace(-1, 0, L, device=h.device)[None].expand(len(h), -1)
+
+
+class Transformer(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__(); self.hin = nn.Linear(2, d); self.win = nn.Linear(fw, d); self.pe = PE(d); self.enc = enc(d, 2)
+        self.dec = nn.TransformerDecoder(nn.TransformerDecoderLayer(d, 4, 2 * d, 0.1, batch_first=True), 2); self.out = nn.Linear(d, 1)
+
+    def forward(self, h, W):
+        mem = self.enc(self.pe(self.hin(torch.stack([h, clock(h)], -1))))
+        z = self.dec(self.pe(self.win(W), L), mem); return h[:, -1:] + self.out(z)[..., 0]
+
+
+class GRN(nn.Module):
+    def __init__(self, din, d, dout=None):
+        super().__init__(); dout = dout or d; self.a = nn.Linear(din, d); self.b = nn.Linear(d, 2 * dout); self.skip = nn.Linear(din, dout) if din != dout else nn.Identity(); self.ln = nn.LayerNorm(dout)
+
+    def forward(self, x): return self.ln(self.skip(x) + Fn.glu(self.b(Fn.elu(self.a(x))), -1))
+
+
+class TFT(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__(); self.vs = nn.Linear(fw, fw); self.wproj = GRN(fw, d); self.hproj = nn.Linear(2, d)
+        self.lh = nn.LSTM(d, d, batch_first=True); self.lf = nn.LSTM(d, d, batch_first=True); self.g1 = GRN(d, d)
+        self.att = nn.MultiheadAttention(d, 4, batch_first=True); self.g2 = GRN(d, d); self.out = nn.Linear(d, 1)
+
+    def forward(self, h, W):
+        wsel = W * torch.softmax(self.vs(W), -1) * W.shape[-1]
+        eh, st = self.lh(self.hproj(torch.stack([h, clock(h)], -1))); ef, _ = self.lf(self.wproj(wsel), st)
+        seq = self.g1(torch.cat([eh, ef], 1)); n = seq.shape[1]
+        mask = torch.triu(torch.ones(n, n, dtype=torch.bool, device=h.device), 1)
+        a, _ = self.att(seq, seq, seq, attn_mask=mask); z = self.g2(seq + a)[:, L:]; return self.out(z)[..., 0]
+
+
+class TiDE(nn.Module):
+    def __init__(self, fw, d=128, r=8, p=8):
+        super().__init__(); self.p = p; self.proj = nn.Sequential(nn.Linear(fw, d), nn.ReLU(), nn.Linear(d, r))
+        def res(i, o): return nn.ModuleDict(dict(m=nn.Sequential(nn.Linear(i, d), nn.ReLU(), nn.Linear(d, o), nn.Dropout(0.1)), s=nn.Linear(i, o), ln=nn.LayerNorm(o) if o > 1 else nn.Identity()))
+        self.encs = nn.ModuleList([res(L + L * r, d), res(d, d)]); self.decs = nn.ModuleList([res(d, d), res(d, L * p)])
+        self.tdec = res(p + r, 1); self.skip = nn.Linear(L, L)
+
+    @staticmethod
+    def blk(b, x): return b['ln'](b['m'](x) + b['s'](x))
+
+    def forward(self, h, W):
+        pw = self.proj(W); x = torch.cat([h, pw.flatten(1)], -1)
+        for b in self.encs: x = self.blk(b, x)
+        for b in self.decs: x = self.blk(b, x)
+        z = torch.cat([x.view(len(h), L, self.p), pw], -1); return self.blk(self.tdec, z)[..., 0] + self.skip(h)
+
+
+class TimeXer(nn.Module):
+    def __init__(self, fw, d=64, patch=8):
+        super().__init__(); self.patch = patch; n = L // patch; self.pin = nn.Linear(patch, d); self.pe = PE(d); self.glob = nn.Parameter(torch.randn(1, 1, d) * .02)
+        self.exo = nn.Linear(L, d); self.self_att = nn.ModuleList([nn.MultiheadAttention(d, 4, batch_first=True) for _ in range(2)])
+        self.cross = nn.ModuleList([nn.MultiheadAttention(d, 4, batch_first=True) for _ in range(2)]); self.ff = nn.ModuleList([nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d)) for _ in range(2)])
+        self.ln = nn.ModuleList([nn.LayerNorm(d) for _ in range(6)]); self.head = nn.Linear((n + 1) * d, L)
+
+    def forward(self, h, W):
+        mu, sd = h.mean(1, keepdim=True), h.std(1, keepdim=True) + 1e-3; x = (h - mu) / sd
+        tok = torch.cat([self.pe(self.pin(x.view(len(h), -1, self.patch))), self.glob.expand(len(h), -1, -1)], 1); ex = self.exo(W.transpose(1, 2))
+        for i in range(2):
+            tok = self.ln[3 * i](tok + self.self_att[i](tok, tok, tok)[0])
+            g = tok[:, -1:]; g = self.ln[3 * i + 1](g + self.cross[i](g, ex, ex)[0]); tok = torch.cat([tok[:, :-1], g], 1)
+            tok = self.ln[3 * i + 2](tok + self.ff[i](tok))
+        return self.head(tok.flatten(1)) * sd + mu
+
+
+class DLinear(nn.Module):
+    def __init__(self, fw):
+        super().__init__(); self.trend = nn.Linear(L, L); self.season = nn.Linear(L, L); self.wl = nn.Linear(L * fw, L)
+
+    def forward(self, h, W):
+        t = Fn.avg_pool1d(Fn.pad(h[:, None], (2, 2), mode='replicate'), 5, 1)[:, 0]
+        return self.trend(t) + self.season(h - t) + self.wl(W.flatten(1))
+
+
+class NBEATSx(nn.Module):
+    def __init__(self, fw, d=256, r=8):
+        super().__init__(); self.proj = nn.Linear(fw, r)
+        self.blocks = nn.ModuleList([nn.Sequential(nn.Linear(L + L * r, d), nn.ReLU(), nn.Linear(d, d), nn.ReLU(), nn.Linear(d, d), nn.ReLU(), nn.Linear(d, 2 * L)) for _ in range(4)])
+
+    def forward(self, h, W):
+        ex = self.proj(W).flatten(1); r = h; f = 0
+        for b in self.blocks: o = b(torch.cat([r, ex], -1)); r = r - o[:, :L]; f = f + o[:, L:]
+        return f
+
+
+class TCN(nn.Module):
+    def __init__(self, fw, d=64):
+        super().__init__()
+        self.h = nn.Sequential(nn.Conv1d(2, d, 3, padding=1), nn.GELU(), nn.Conv1d(d, d, 3, padding=2, dilation=2), nn.GELU(),
+                               nn.Conv1d(d, d, 3, padding=4, dilation=4), nn.GELU(), nn.AdaptiveAvgPool1d(1))
+        self.inp = nn.Conv1d(fw + d + 1, d, 1)
+        self.f = nn.ModuleList([nn.Conv1d(d, d, 3, padding=k, dilation=k) for k in (1, 2, 4, 8)]); self.out = nn.Conv1d(d, 1, 1)
+
+    def forward(self, h, W):
+        hs = self.h(torch.stack([h, clock(h)], 1)).expand(-1, -1, L)
+        z = self.inp(torch.cat([W.transpose(1, 2), hs, h[:, -1:, None].expand(-1, 1, L)], 1))
+        for c in self.f: z = z + Fn.gelu(c(z))
+        return self.out(z)[:, 0]
+
+
+FAMILIES = {'J_TS_Transformer': Transformer, 'J_TS_TFT': TFT, 'J_TS_TiDE': TiDE, 'J_TS_TimeXer': TimeXer, 'J_TS_DLinear': DLinear,
+            'J_TS_NBEATSx': NBEATSx, 'J_TS_TCN': TCN}
+
+
+def build(v, fw): return FAMILIES[v](fw)
+
+===== END FILE =====

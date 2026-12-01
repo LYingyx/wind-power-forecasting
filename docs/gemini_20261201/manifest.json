@@ -3,66 +3,71 @@
   "status": "snapshot; both USTC online manuscripts synchronized and compiled",
   "attachments": {
     "00_GEMINI_SDE_WRITING_BRIEF_CN.txt": {
-      "bytes": 25394,
-      "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0",
+      "bytes": 25981,
+      "sha256": "9ba85203362bd798c8a76f2bf089e8b645c4e88c2b2e7cfcce9327a6e137b9fc",
       "source": {
         "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-        "bytes": 25394,
-        "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0"
+        "bytes": 25981,
+        "sha256": "9ba85203362bd798c8a76f2bf089e8b645c4e88c2b2e7cfcce9327a6e137b9fc"
       }
     },
     "05_ENGLISH_MAIN.txt": {
-      "bytes": 34912,
-      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988",
+      "bytes": 40342,
+      "sha256": "dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41",
       "source": {
         "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
-        "bytes": 34912,
-        "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
+        "bytes": 40342,
+        "sha256": "dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41"
       }
     }
   },
   "bundles": {
     "01_paper_and_evidence.txt": {
-      "bytes": 550813,
-      "sha256": "110ea30a33399d4e35179150e441a8cc6b80fcb6eb720d572ced32d9c7255157",
-      "source_count": 22
+      "bytes": 569383,
+      "sha256": "9983162e35f4f8acfeeab508293801551b2ad7cbcf2988ee2eb4de75a285b51b",
+      "source_count": 23
     },
     "02_source_code.txt": {
-      "bytes": 1266358,
-      "sha256": "9a2bf945c4c0fd0c665599d716cc8e06108295f53f7dc52e4918d370bb86445a",
-      "source_count": 229
+      "bytes": 1297486,
+      "sha256": "c9f9905785a2bbf3584711ca62a8bab93dc7b0d85472a6e24d46674726da3dbc",
+      "source_count": 236
     },
     "03_aggregate_results.txt": {
-      "bytes": 1573662,
-      "sha256": "a040841262ebc8403245248f309e58a2aebe665593a26a60355ae0cfaa20b75b",
-      "source_count": 65
+      "bytes": 1675061,
+      "sha256": "5a117ea9e6a1950f78ea8551f53fc081ddb895ae2f3b0618802f0ac3b714e914",
+      "source_count": 67
     },
     "04_WEB_ENGLISH_EDITING_PACKET.txt": {
-      "bytes": 101441,
-      "sha256": "f82b6a0dea0974ff9c086e348e5753a1beb2b2381fc50eb90b247122269511b8",
+      "bytes": 222243,
+      "sha256": "fb4349d45c254785fdb5cbca285d0ad1895bd5f05205acc2f3c0681f78e07f07",
+      "source_count": 10
+    },
+    "06_PROBABILITY_BASELINE_AUDIT.txt": {
+      "bytes": 114909,
+      "sha256": "524004fe6545ca9f8dffc3feeaf60db01ca029b771f93db44b5adf9c986b03c4",
       "source_count": 5
     }
   },
   "files": [
     {
       "path": "docs/GEMINI_SDE_WRITING_BRIEF_20261201_CN.md",
-      "bytes": 25394,
-      "sha256": "8194e61e2e22ce83a79280bd420b4d83f7264139c0ceba3d50917490cfe0c4b0"
+      "bytes": 25981,
+      "sha256": "9ba85203362bd798c8a76f2bf089e8b645c4e88c2b2e7cfcce9327a6e137b9fc"
     },
     {
       "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
-      "bytes": 9338,
-      "sha256": "0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878"
+      "bytes": 9944,
+      "sha256": "da0097d45a251d9b15ddd36df039674b9e2f9db9cd8c75ef67a79c6abb2348d2"
     },
     {
       "path": "docs/GEMINI_READING_INDEX_20261201_CN.md",
-      "bytes": 7054,
-      "sha256": "3eee0b1168c0153afd262d101343f8adccffffbfe8394b954bffa07d9add7358"
+      "bytes": 7618,
+      "sha256": "57abee8826181a09b3a2fe846cc57f030c4560554683f2a39ff13d4e7b9322a8"
     },
     {
       "path": "manuscripts/english_first_20261201/README_CN.md",
-      "bytes": 4209,
-      "sha256": "da4145753355eb9292b22d293c264acc7497cc0e3a382b70d4d2ca3684eadbde"
+      "bytes": 4566,
+      "sha256": "84eee5e042de65dcedba56210529bbb3a982a5f35dcf82d44473c273147afc82"
     },
     {
       "path": "manuscripts/review_20261201/README_CN.md",
@@ -71,18 +76,23 @@
     },
     {
       "path": "manuscripts/ONLINE_SYNC_20261201.json",
-      "bytes": 1375,
-      "sha256": "aa0dae729b45e1b41f0403f4d6d4758c8c5153cf91412af7ee25f21ba90fe82e"
+      "bytes": 1412,
+      "sha256": "d962ebae127bec2e98e70becb927759d1296e5504c4af07e10461c30c7b1b5a0"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/RESULTS_CN.md",
+      "bytes": 5896,
+      "sha256": "c45328f98f2f63fb7f0dbb25f7267aac2e3933818bbbb2e959601b640e386fae"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
-      "bytes": 34912,
-      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
+      "bytes": 40342,
+      "sha256": "dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_zh/main.tex",
-      "bytes": 30700,
-      "sha256": "83b9f37ff8a85c5f88d002d0e756f3105bdf92f6b4989e69ec84f8ee980818b2"
+      "bytes": 35607,
+      "sha256": "01af96e0aee9d7eadb0be97124e2addc31fbd374eb69ccb24dcc4fb7cbece699"
     },
     {
       "path": "manuscripts/review_20261201/wpf_powerspace_sde_en/main.tex",
@@ -1300,6 +1310,51 @@
       "sha256": "3a9a7ead27f46f33c1e657e352f08c7e9bb0dc03431f86ba1b31df38bc8dbe63"
     },
     {
+      "path": "project/runs/probability_audit_20261201/export_inputs.py",
+      "bytes": 2461,
+      "sha256": "8065d9fa2f66b90e74af8a5cd354aaf3355613e376be3e1ce128af6aee87dddd"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/mc_dropout.py",
+      "bytes": 4424,
+      "sha256": "4904292011fa056aa279d3ab3cd26c5842ce9ac9ed9046928e6a4c20f5e178c2"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/metrics.py",
+      "bytes": 2053,
+      "sha256": "528403bc14f32fc048be4f1a8b6a03136026272b0ce2d74068f74e1d3a803174"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/run_queue.py",
+      "bytes": 2761,
+      "sha256": "1f0082510e3c4bacc3a2bbb5e77a7e6033c3fd831720735c403ef015eabd274f"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/sampling_audit.py",
+      "bytes": 2469,
+      "sha256": "8822437295f26a3e3f705b8aeb28ed52b03f9da4a534ae06f31890f6c0bf106b"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/summarize.py",
+      "bytes": 7640,
+      "sha256": "dff66222f95f7a141fcee6f960b07fe44c2d98ae506b385331f6e6a7cf86b3ba"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/ts_baselines.py",
+      "bytes": 8014,
+      "sha256": "01e870f8ec89cbce2f058ef6a86ca6fc7a3eee90953cb70f2c816f26078290d1"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/MC_DROPOUT_SUMMARY.json",
+      "bytes": 14293,
+      "sha256": "5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/SAMPLING_SUMMARY.json",
+      "bytes": 86714,
+      "sha256": "b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae"
+    },
+    {
       "path": "project/runs/alignment_error_diagnostic_20261120/output/D1_D4_errors.json",
       "bytes": 131817,
       "sha256": "3cc3de9895494b1599204569670ea4bbd622bec339253420d0669bdf642ea63e"
@@ -1635,13 +1690,13 @@
     },
     {
       "path": "docs/GEMINI_WEB_REVISION_20261201_CN.md",
-      "bytes": 9338,
-      "sha256": "0ae0dcdad8cbd963ce15ccde71a3950bbba199dc7dcc70191a4776ccfcb64878"
+      "bytes": 9944,
+      "sha256": "da0097d45a251d9b15ddd36df039674b9e2f9db9cd8c75ef67a79c6abb2348d2"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/main.tex",
-      "bytes": 34912,
-      "sha256": "92f11ba0c5dcda28d53aa119748cd8faa21f5ae3986220411018ae0d551dd988"
+      "bytes": 40342,
+      "sha256": "dcf74cfdcf714912afffb04005f646bffe63ccbf3ed8c72a23c351a92c167e41"
     },
     {
       "path": "manuscripts/wpf_powerspace_sde_en/refs.bib",
@@ -1657,6 +1712,56 @@
       "path": "project/runs/alignment_error_diagnostic_20261120/output_summary/pool20c.json",
       "bytes": 20223,
       "sha256": "ef71a9a89e8232cae81e27cd4e5fa4108aaafe2b9fc6f2b4a92f5ef72d79ce35"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/PLAN_CN.md",
+      "bytes": 2018,
+      "sha256": "5d36d7bb72448a265c5baa63ae184dab5b4af2924da34ef8bd01a7b6914d134d"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/RESULTS_CN.md",
+      "bytes": 5896,
+      "sha256": "c45328f98f2f63fb7f0dbb25f7267aac2e3933818bbbb2e959601b640e386fae"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/SAMPLING_SUMMARY.json",
+      "bytes": 86714,
+      "sha256": "b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/MC_DROPOUT_SUMMARY.json",
+      "bytes": 14293,
+      "sha256": "5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/VERIFICATION.json",
+      "bytes": 4894,
+      "sha256": "e76d38cdb386622995fbb5d6f9cf2764fa8cd4102260ac462d5b68750e9e8cf6"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/PLAN_CN.md",
+      "bytes": 2018,
+      "sha256": "5d36d7bb72448a265c5baa63ae184dab5b4af2924da34ef8bd01a7b6914d134d"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/RESULTS_CN.md",
+      "bytes": 5896,
+      "sha256": "c45328f98f2f63fb7f0dbb25f7267aac2e3933818bbbb2e959601b640e386fae"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/SAMPLING_SUMMARY.json",
+      "bytes": 86714,
+      "sha256": "b0556228a71ff6632309260120e56481c47af5bf4a64fdeeafa3f041e787ccae"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/MC_DROPOUT_SUMMARY.json",
+      "bytes": 14293,
+      "sha256": "5469ddb992def19cc86e66c9b85528029b0b1651a4edb747322beab89147bc2e"
+    },
+    {
+      "path": "project/runs/probability_audit_20261201/VERIFICATION.json",
+      "bytes": 4894,
+      "sha256": "e76d38cdb386622995fbb5d6f9cf2764fa8cd4102260ac462d5b68750e9e8cf6"
     }
   ]
 }
