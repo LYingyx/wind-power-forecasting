@@ -1,5 +1,7 @@
 # Gemini 阅读指南
 
+需要 Gemini **直接修改论文**时，先给它 [SDE 论文修改任务书](GEMINI_SDE_WRITING_BRIEF_20261201_CN.md)，或上传[同内容 TXT](gemini_20261201/00_GEMINI_SDE_WRITING_BRIEF_CN.txt)。其中已经给出两份 USTC 在线稿、方法故事线、结果定位、证据边界和回传编译流程，末尾有可复制的启动指令。
+
 最新内容以 [2026-12-01 SDE 阅读入口](GEMINI_READING_INDEX_20261201_CN.md) 为准，包括中英文论文的本地修订、数据协议核查、两省实验及完整阅读附件。
 
 请优先导入 `gemini-reading-20261201` 精简分支，或将 `gemini_20261201/` 下三份 TXT 作为附件。需要追溯历史时，再查看 `paper-evidence-20261119` 的旧入口。两条研究路线的时效、场站集合和评价划分不同，不合并指标。
